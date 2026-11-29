@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>തെയ്യം നോട്ടീസ് അയക്കുക</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b0000">
+  <link rel="icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #faf7f2; color: #222; }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    h2 { color: #8b0000; margin: 4px 0 4px; font-size: 22px; }
+    .sub { color: #666; font-size: 14px; margin-bottom: 16px; }
+    .pick { display: block; text-align: center; padding: 16px; border: 2px dashed #d4af37; border-radius: 10px; background: #fff; font-size: 16px; cursor: pointer; }
+    input[type=file] { display: none; }
+    .item { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 8px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+    .item img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+    .item .meta { flex: 1; font-size: 13px; word-break: break-all; }
+    .item .st { font-size: 13px; margin-top: 3px; }
+    .okc { color: #137333; } .errc { color: #c5221f; }
+    button { width: 100%; margin-top: 16px; padding: 14px; font-size: 17px; background: #8b0000; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    button.sec { background: #555; font-size: 15px; padding: 11px; }
+    button:disabled { background: #999; }
+    #msg { display: none; margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 15px; }
+    .ok { background: #e6f4ea; color: #137333; } .err { background: #fce8e6; color: #c5221f; }
+    #installBox { display: none; margin-top: 22px; padding: 12px; background: #fff4e5; border: 1px solid #f0b34a; border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>തെയ്യം നോട്ടീസ് അയക്കുക</h2>
+  <div class="sub">നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുത്ത് അയച്ചാൽ മതി. വിവരങ്ങൾ ഞങ്ങൾ പരിശോധിച്ച് കലണ്ടറിൽ ചേർക്കും.</div>
+
+  <label class="pick" for="files">📷 ഗാലറിയിൽ നിന്ന് ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക</label>
+  <input type="file" id="files" accept="image/*" multiple>
+
+  <div id="list"></div>
+  <button id="sendBtn" style="display:none" onclick="sendAll()">അയക്കുക</button>
+  <div id="msg"></div>
+
+  <div id="installBox">
+    <b>WhatsApp-ൽ നിന്ന് നേരിട്ട് അയക്കാൻ:</b> ഒരു തവണ ഇൻസ്റ്റാൾ ചെയ്യുക. പിന്നെ WhatsApp-ലെ നോട്ടീസിൽ <b>Share → തെയ്യം കലണ്ടർ</b> തിരഞ്ഞെടുത്താൽ മതി.
+    <button class="sec" id="installBtn">ഹോം സ്ക്രീനിൽ ചേർക്കുക</button>
+  </div>
+</div>
+
+<script>
+  // ★ Apps Script Web App URL ഇവിടെ പേസ്റ്റ് ചെയ്യുക (https://script.google.com/macros/s/.../exec)
+  var APPS_SCRIPT_URL = "PASTE_WEB_APP_URL_HERE";
+
+  var KEEP_ORIGINAL_BYTES = 1.6 * 1024 * 1024; // ഇതിൽ ചെറിയ ഫയൽ വീണ്ടും compress ചെയ്യില്ല
+  var KEEP_ORIGINAL_SIDE = 2400;
+  var MAX_SIDE = 2000, JPEG_QUALITY = 0.9;
+  var CACHE = "share-target-v1";
+  var items = []; // {blob, name, el, st, done}
+
+  function $(id) { return document.getElementById(id); }
+  function msg(t, ok) { var m = $("msg"); m.className = ok ? "ok" : "err"; m.textContent = t; m.style.display = "block"; }
+
+  /* ---------- Service worker + install ---------- */
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredPrompt = e; $("installBox").style.display = "block";
+  });
+  $("installBtn").addEventListener("click", function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; $("installBox").style.display = "none"; });
+  });
+
+  /* ---------- ചിത്രങ്ങൾ ചേർക്കൽ ---------- */
+  function addItem(blob, name) {
+    var it = { blob: blob, name: name || "notice", done: false };
+    var div = document.createElement("div");
+    div.className = "item";
+    var img = document.createElement("img");
+    img.src = URL.createObjectURL(blob);
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = (it.name) + " · " + (blob.size / 1024 / 1024).toFixed(2) + " MB";
+    var st = document.createElement("div");
+    st.className = "st";
+    meta.appendChild(st);
+    div.appendChild(img); div.appendChild(meta);
+    $("list").appendChild(div);
+    it.st = st;
+    items.push(it);
+    $("sendBtn").style.display = "block";
+    $("sendBtn").textContent = "അയക്കുക (" + items.filter(function (x) { return !x.done; }).length + ")";
+  }
+
+  $("files").addEventListener("change", function () {
+    Array.prototype.forEach.call(this.files, function (f) { addItem(f, f.name); });
+    this.value = "";
+  });
+
+  // WhatsApp Share വഴി വന്ന ചിത്രങ്ങൾ (service worker സൂക്ഷിച്ചത്)
+  async function loadShared() {
+    var p = new URLSearchParams(location.search);
+    if (!p.get("shared") || !("caches" in window)) return;
+    try {
+      var cache = await caches.open(CACHE);
+      var keys = await cache.keys();
+      for (var i = 0; i < keys.length; i++) {
+        var res = await cache.match(keys[i]);
+        var blob = await res.blob();
+        var name = new URL(keys[i].url).searchParams.get("name") || "notice";
+        addItem(blob, name);
+      }
+      if (!keys.length) msg("ചിത്രം ലഭിച്ചില്ല. ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക.", false);
+      history.replaceState(null, "", location.pathname);
+    } catch (e) { msg("പങ്കിട്ട ചിത്രം വായിക്കാൻ കഴിഞ്ഞില്ല. ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക.", false); }
+  }
+
+  /* ---------- തയ്യാറാക്കൽ ---------- */
+  function readDataUrl(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(r.result); };
+      r.onerror = function () { rej(new Error("ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല")); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function loadImg(blob) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); res(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല")); };
+      im.src = u;
+    });
+  }
+  function extFor(type) { return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[type] || ""; }
+
+  // ചെറിയ ഫയൽ ഒറിജിനൽ അതേപടി; വലുതെങ്കിൽ മാത്രം JPEG ആക്കി ചെറുതാക്കുന്നു
+  async function prepare(it) {
+    var b = it.blob, ext = extFor(b.type);
+    var im = null;
+    try { im = await loadImg(b); } catch (e) { /* HEIC മുതലായവ: ഒറിജിനൽ അയക്കും */ }
+    if (!im) return { name: "notice_" + Date.now() + "." + (ext || "jpg"), dataUrl: await readDataUrl(b) };
+
+    var side = Math.max(im.width, im.height);
+    if (ext && b.size <= KEEP_ORIGINAL_BYTES && side <= KEEP_ORIGINAL_SIDE) {
+      return { name: "notice_" + Date.now() + "." + ext, dataUrl: await readDataUrl(b) };
+    }
+    var scale = Math.min(1, MAX_SIDE / side);
+    var c = document.createElement("canvas");
+    c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(im, 0, 0, c.width, c.height);
+    return { name: "notice_" + Date.now() + ".jpg", dataUrl: c.toDataURL("image/jpeg", JPEG_QUALITY) };
+  }
+
+  /* ---------- അയക്കൽ ---------- */
+  async function sendOne(it) {
+    it.st.className = "st"; it.st.textContent = "അയക്കുന്നു...";
+    var p = await prepare(it);
+    var res;
+    try {
+      res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ imageName: p.name, imageBase64: p.dataUrl }) // text/plain: preflight വേണ്ട
+      });
+    } catch (e) {
+      it.st.className = "st errc";
+      it.st.textContent = "കണക്ഷൻ പിശക്. വീണ്ടും അയക്കാം (ഇരട്ടിപ്പ് ഉണ്ടാകില്ല).";
+      return false;
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (data && data.ok) {
+      it.done = true;
+      it.st.className = "st okc";
+      it.st.textContent = data.duplicate ? "✅ ഇത് നേരത്തേ ലഭിച്ചിട്ടുണ്ട്" : "✅ അയച്ചു";
+      return true;
+    }
+    it.st.className = "st errc";
+    it.st.textContent = "❌ " + ((data && data.error) || "അയക്കാൻ കഴിഞ്ഞില്ല");
+    return false;
+  }
+
+  async function sendAll() {
+    if (APPS_SCRIPT_URL.indexOf("PASTE_") === 0) return msg("പേജിൻ്റെ കോഡിൽ APPS_SCRIPT_URL സെറ്റ് ചെയ്തിട്ടില്ല.", false);
+    var btn = $("sendBtn");
+    btn.disabled = true;
+    $("msg").style.display = "none";
+    var okCount = 0, pending = items.filter(function (x) { return !x.done; });
+    for (var i = 0; i < pending.length; i++) {
+      btn.textContent = "അയക്കുന്നു " + (i + 1) + "/" + pending.length + "...";
+      if (await sendOne(pending[i])) okCount++;
+    }
+    var left = items.filter(function (x) { return !x.done; }).length;
+    btn.disabled = false;
+    if (left === 0) {
+      btn.style.display = "none";
+      msg("✅ നന്ദി! " + okCount + " നോട്ടീസ് ലഭിച്ചു.", true);
+      if ("caches" in window) caches.delete(CACHE);
+    } else {
+      btn.textContent = "വീണ്ടും അയക്കുക (" + left + ")";
+      msg("ചിലത് അയക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.", false);
+    }
+  }
+
+  loadShared();
+</script>
+</body>
+</html>
