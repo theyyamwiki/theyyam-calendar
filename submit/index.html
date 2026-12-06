@@ -33,6 +33,19 @@
   .captcha b{color:var(--crimson);font-size:1.1rem}.captcha input{width:110px;text-align:center}
   .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .hidden{display:none}.hp{position:absolute;left:-9999px}
+  .zoomable{cursor:zoom-in}
+  .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .cmp figure{margin:0;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center}
+  .cmp figcaption{font-size:.85rem;font-weight:700;margin-bottom:6px;color:var(--ink)}
+  .cmp img{max-width:100%;max-height:200px;border-radius:6px}
+  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;overflow:auto;display:none}
+  #lightbox.open{display:block}
+  #lightbox img{display:block;margin:0 auto;width:100%;max-width:none;cursor:zoom-in}
+  #lightbox img.big{width:250%;cursor:zoom-out}
+  #lbClose{position:fixed;top:10px;right:14px;z-index:51;background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:1.3rem;font-weight:700;cursor:pointer;display:none}
+  #lightbox.open + #lbClose{display:block}
+  #lbHint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:.85rem;z-index:51;pointer-events:none;display:none}
+  #lightbox.open ~ #lbHint{display:block}
   .progress{height:8px;background:#eadfcf;border-radius:99px;overflow:hidden;margin-top:10px}
   .progress div{height:100%;width:0;background:var(--crimson);transition:width .3s}
 </style>
@@ -43,10 +56,11 @@
 <form id="form" onsubmit="submitForm(event)">
   <label for="file">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP, പരമാവധി 8MB)*</label>
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp" required onchange="onFile(this)" />
-  <div id="previewBox" class="preview-box hidden"><img id="previewImg" alt="പ്രിവ്യൂ" /></div>
+  <div id="previewBox" class="preview-box hidden"><img id="previewImg" class="zoomable" alt="പ്രിവ്യൂ" title="വലുതാക്കി കാണാൻ തൊടുക" onclick="openZoom(this.src)" /></div>
 
   <div id="dupBox" class="alert alert-warn hidden">
     <div id="dupMsg"></div>
+    <div id="dupImgs" class="cmp hidden"></div>
     <div class="bar">
       <button type="button" class="btn btn-secondary" onclick="answerDup(true)">അതെ, അതേ നോട്ടീസ് തന്നെ</button>
       <button type="button" class="btn btn-gold" onclick="answerDup(false)">അല്ല, ഇത് വേറെ നോട്ടീസ് ആണ്</button>
@@ -77,6 +91,10 @@
   <div class="progress hidden" id="prog"><div id="progBar"></div></div>
   <div id="status" class="hidden"></div>
 </form></section></main>
+
+<div id="lightbox" onclick="closeZoom(event)"><img id="lbImg" alt="" onclick="toggleZoom(event)" /></div>
+<button id="lbClose" type="button" onclick="closeZoom()" aria-label="അടയ്ക്കുക">✕</button>
+<div id="lbHint">ചിത്രത്തിൽ തൊട്ടാൽ വലുതാകും / ചെറുതാകും</div>
 
 <script>
 /* ===== സെറ്റിംഗ്സ് — ഇവ രണ്ടും മാറ്റണം ===== */
@@ -147,6 +165,16 @@ function msg(type, text) {
   el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : 'alert-warn');
   el.textContent = text;
 }
+function openZoom(src) {
+  const img = document.getElementById('lbImg');
+  img.src = src; img.className = '';
+  document.getElementById('lightbox').classList.add('open');
+}
+function toggleZoom(e) { e.stopPropagation(); e.target.classList.toggle('big'); }
+function closeZoom(e) {
+  if (e && e.target && e.target.id === 'lbImg') return;
+  document.getElementById('lightbox').classList.remove('open');
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- ഫയൽ + ഹാഷ് (ഫോണിൽ തന്നെ) ---------- */
@@ -185,6 +213,14 @@ async function processFile(f, input) {
         : 'ഈ നോട്ടീസ് നേരത്തെ ലഭിച്ചു, അഡ്മിൻ പരിശോധിച്ചുകൊണ്ടിരിക്കുന്നു.';
       m += ' ഇത് ആ കാവിലെ അതേ കൊല്ലത്തെ അതേ നോട്ടീസ് തന്നെയാണോ?';
       document.getElementById('dupMsg').textContent = m;
+      const box = document.getElementById('dupImgs');
+      const mine = document.getElementById('previewImg').src;
+      let figs = `<figure><figcaption>ഇപ്പോൾ തിരഞ്ഞെടുത്തത്</figcaption><img class="zoomable" src="${mine}" alt="" onclick="openZoom(this.src)"></figure>`;
+      if (d.image_url) {
+        figs += `<figure><figcaption>${esc(d.kavu_name || 'കാവ്')} — നേരത്തെ പ്രസിദ്ധീകരിച്ചത്</figcaption><img class="zoomable" src="${esc(d.image_url)}" alt="" onclick="openZoom(this.src)"></figure>`;
+      }
+      box.innerHTML = figs;
+      box.classList.remove('hidden');
       document.getElementById('dupBox').classList.remove('hidden');
       dupState = 'asking';
     }
