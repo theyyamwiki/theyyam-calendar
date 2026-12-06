@@ -1,210 +1,357 @@
 <!DOCTYPE html>
 <html lang="ml">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>തെയ്യം നോട്ടീസ് അയക്കുക</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#8b0000">
-  <link rel="icon" href="icon-192.png">
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #faf7f2; color: #222; }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    h2 { color: #8b0000; margin: 4px 0 4px; font-size: 22px; }
-    .sub { color: #666; font-size: 14px; margin-bottom: 16px; }
-    .pick { display: block; text-align: center; padding: 16px; border: 2px dashed #d4af37; border-radius: 10px; background: #fff; font-size: 16px; cursor: pointer; }
-    input[type=file] { display: none; }
-    .item { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 8px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
-    .item img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
-    .item .meta { flex: 1; font-size: 13px; word-break: break-all; }
-    .item .st { font-size: 13px; margin-top: 3px; }
-    .okc { color: #137333; } .errc { color: #c5221f; }
-    button { width: 100%; margin-top: 16px; padding: 14px; font-size: 17px; background: #8b0000; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
-    button.sec { background: #555; font-size: 15px; padding: 11px; }
-    button:disabled { background: #999; }
-    #msg { display: none; margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 15px; }
-    .ok { background: #e6f4ea; color: #137333; } .err { background: #fce8e6; color: #c5221f; }
-    #installBox { display: none; margin-top: 22px; padding: 12px; background: #fff4e5; border: 1px solid #f0b34a; border-radius: 8px; font-size: 14px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>തെയ്യം കലണ്ടർ — നോട്ടീസ് അപ്‌ലോഡ്</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="theme-color" content="#8b0000" />
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--crimson:#8b0000;--crimson-dark:#5c0000;--gold:#d4af37;--cream:#fffdf8;--ink:#1b1614;--border:#e5d5c0;--ok-bg:#eefaf1;--ok-text:#166534;--warn-bg:#fff7ed;--warn-text:#9a3412}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Manjari',sans-serif;background:#f6efe4;color:var(--ink);line-height:1.55}
+  .topbar{background:linear-gradient(135deg,var(--crimson-dark),var(--crimson));color:#fff;padding:16px 20px;border-bottom:3px solid var(--gold)}
+  .topbar h1{margin:0;font-size:1.3rem}.topbar small{color:#fde68a}
+  .container{max-width:760px;margin:24px auto;padding:0 16px 40px}
+  .card{background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:0 4px 16px rgba(27,22,20,.05)}
+  label{display:block;font-weight:700;margin:12px 0 6px}
+  input[type=text],input[type=number],input[type=file]{width:100%;padding:10px 12px;border:1px solid #cbb79d;border-radius:8px;background:#fff;font-family:inherit;font-size:.96rem}
+  .btn{border:none;border-radius:8px;padding:10px 16px;font-family:inherit;font-weight:700;cursor:pointer}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn-primary{background:var(--crimson);color:#fff}.btn-secondary{background:#efe3d2;border:1px solid #cbb79d}
+  .btn-gold{background:var(--gold)}.btn-success{background:#15803d;color:#fff}
+  .alert{padding:12px 14px;border-radius:8px;margin:12px 0;font-weight:700}
+  .alert-warn{background:var(--warn-bg);color:var(--warn-text);border:1px solid #fdba74}
+  .alert-ok{background:var(--ok-bg);color:var(--ok-text);border:1px solid #86efac}
+  .preview-box{margin-top:12px;text-align:center}.preview-box img{max-width:100%;max-height:280px;border-radius:8px;border:1px solid var(--border)}
+  .kavu-box{background:#fdfaf5;border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:14px}
+  .match{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:8px}
+  .captcha{display:flex;align-items:center;gap:12px;background:#fdf6ea;border:1px dashed var(--crimson);padding:12px;border-radius:8px;margin-top:14px;flex-wrap:wrap}
+  .captcha b{color:var(--crimson);font-size:1.1rem}.captcha input{width:110px;text-align:center}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .hidden{display:none}.hp{position:absolute;left:-9999px}
+  .progress{height:8px;background:#eadfcf;border-radius:99px;overflow:hidden;margin-top:10px}
+  .progress div{height:100%;width:0;background:var(--crimson);transition:width .3s}
+</style>
 </head>
 <body>
-<div class="wrap">
-  <h2>തെയ്യം നോട്ടീസ് അയക്കുക</h2>
-  <div class="sub">നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുത്ത് അയച്ചാൽ മതി. വിവരങ്ങൾ ഞങ്ങൾ പരിശോധിച്ച് കലണ്ടറിൽ ചേർക്കും.</div>
+<header class="topbar"><h1>തെയ്യം കലണ്ടർ — നോട്ടീസ് അപ്‌ലോഡ്</h1><small>നിങ്ങളുടെ നാട്ടിലെ കളിയാട്ടം നോട്ടീസ് ഇവിടെ അയക്കാം</small></header>
+<main class="container"><section class="card">
+<form id="form" onsubmit="submitForm(event)">
+  <label for="file">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP, പരമാവധി 8MB)*</label>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" required onchange="onFile(this)" />
+  <div id="previewBox" class="preview-box hidden"><img id="previewImg" alt="പ്രിവ്യൂ" /></div>
 
-  <label class="pick" for="files">📷 ഗാലറിയിൽ നിന്ന് ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക</label>
-  <input type="file" id="files" accept="image/*" multiple>
-
-  <div id="list"></div>
-  <button id="sendBtn" style="display:none" onclick="sendAll()">അയക്കുക</button>
-  <div id="msg"></div>
-
-  <div id="installBox">
-    <b>WhatsApp-ൽ നിന്ന് നേരിട്ട് അയക്കാൻ:</b> ഒരു തവണ ഇൻസ്റ്റാൾ ചെയ്യുക. പിന്നെ WhatsApp-ലെ നോട്ടീസിൽ <b>Share → തെയ്യം കലണ്ടർ</b> തിരഞ്ഞെടുത്താൽ മതി.
-    <button class="sec" id="installBtn">ഹോം സ്ക്രീനിൽ ചേർക്കുക</button>
+  <div id="dupBox" class="alert alert-warn hidden">
+    <div id="dupMsg"></div>
+    <div class="bar">
+      <button type="button" class="btn btn-secondary" onclick="answerDup(true)">അതെ, അതേ നോട്ടീസ് തന്നെ</button>
+      <button type="button" class="btn btn-gold" onclick="answerDup(false)">അല്ല, ഇത് വേറെ നോട്ടീസ് ആണ്</button>
+    </div>
   </div>
-</div>
+
+  <div class="kavu-box">
+    <label for="q" style="margin-top:0">കാവ് ഐഡി അല്ലെങ്കിൽ പേര് തിരയുക (ഓപ്ഷണൽ):</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="q" placeholder="ഉദാ: kav_0004 അല്ലെങ്കിൽ കാവിന്റെ പേര്" style="flex:1;min-width:200px" oninput="debouncedSearch()" />
+      <button type="button" class="btn btn-secondary" onclick="searchKavu()">തിരയുക</button>
+    </div>
+    <div id="kavuStatus" style="font-size:.85rem;color:#6b5e58;margin-top:6px">കാവ് ലിസ്റ്റ് ലോഡ് ചെയ്യുന്നു...</div>
+    <div id="results"></div>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <input type="checkbox" id="newKavu" onchange="if(this.checked)setMatched('')" style="width:auto" />
+      <label for="newKavu" style="margin:0;cursor:pointer">പുതിയ കാവ് ആയി ചേർക്കുക (ലിസ്റ്റിൽ ഇല്ലെങ്കിൽ)</label>
+    </div>
+    <input type="hidden" id="matchedId" />
+  </div>
+
+  <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" />
+
+  <div class="captcha"><b id="capQ"></b><input type="number" id="capA" placeholder="ഉത്തരം" required />
+    <button type="button" class="btn btn-secondary" onclick="newCaptcha()">പുതിയ ചോദ്യം</button></div>
+
+  <div class="bar"><button type="submit" class="btn btn-primary" id="submitBtn">നോട്ടീസ് അപ്‌ലോഡ് ചെയ്യുക</button></div>
+  <div class="progress hidden" id="prog"><div id="progBar"></div></div>
+  <div id="status" class="hidden"></div>
+</form></section></main>
 
 <script>
-  // ★ Apps Script Web App URL ഇവിടെ പേസ്റ്റ് ചെയ്യുക (https://script.google.com/macros/s/.../exec)
-  var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5qR7u6FcnDcPq0-4rB4u8Y7zCNjLzacN3PvRRbbH5Ax1vXtTiSdP9BqR97TD0wkLl/exec";
+/* ===== സെറ്റിംഗ്സ് — ഇവ രണ്ടും മാറ്റണം ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyfjvAA21TNMRVrcnnLR_HYNN8PpZXdDT6TTM5WxKW3GrvvpS9FqRmqEX7iZN-8h721/exec';   // Deploy → Web app → .../exec
+const KAVU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNGag6i8HMIGdNbT1OIEK3j0QXaQIgMPGa8RMhrXHWof6heOy4DsUnup-z4zf2ByWyH6BiuEL983w3/pub?gid=0&single=true&output=csv'; // എല്ലാ വരികളും ഉള്ള CSV
+/* ======================================= */
 
-  var KEEP_ORIGINAL_BYTES = 1.6 * 1024 * 1024; // ഇതിൽ ചെറിയ ഫയൽ വീണ്ടും compress ചെയ്യില്ല
-  var KEEP_ORIGINAL_SIDE = 2400;
-  var MAX_SIDE = 2000, JPEG_QUALITY = 0.9;
-  var CACHE = "share-target-v1";
-  var items = []; // {blob, name, el, st, done}
+let capAnswer = 0, fileB64 = '', fileMime = '', fileName = '', fileHash = '', dupState = 'none';
+let kavus = [];          // CSV-യിലെ കാവുകൾ
+let csvOk = false;
 
-  function $(id) { return document.getElementById(id); }
-  function msg(t, ok) { var m = $("msg"); m.className = ok ? "ok" : "err"; m.textContent = t; m.style.display = "block"; }
-
-  /* ---------- Service worker + install ---------- */
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
-  var deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault(); deferredPrompt = e; $("installBox").style.display = "block";
-  });
-  $("installBtn").addEventListener("click", function () {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function () { deferredPrompt = null; $("installBox").style.display = "none"; });
-  });
-
-  /* ---------- ചിത്രങ്ങൾ ചേർക്കൽ ---------- */
-  function addItem(blob, name) {
-    var it = { blob: blob, name: name || "notice", done: false };
-    var div = document.createElement("div");
-    div.className = "item";
-    var img = document.createElement("img");
-    img.src = URL.createObjectURL(blob);
-    var meta = document.createElement("div");
-    meta.className = "meta";
-    meta.textContent = (it.name) + " · " + (blob.size / 1024 / 1024).toFixed(2) + " MB";
-    var st = document.createElement("div");
-    st.className = "st";
-    meta.appendChild(st);
-    div.appendChild(img); div.appendChild(meta);
-    $("list").appendChild(div);
-    it.st = st;
-    items.push(it);
-    $("sendBtn").style.display = "block";
-    $("sendBtn").textContent = "അയക്കുക (" + items.filter(function (x) { return !x.done; }).length + ")";
-  }
-
-  $("files").addEventListener("change", function () {
-    Array.prototype.forEach.call(this.files, function (f) { addItem(f, f.name); });
-    this.value = "";
-  });
-
-  // WhatsApp Share വഴി വന്ന ചിത്രങ്ങൾ (service worker സൂക്ഷിച്ചത്)
-  async function loadShared() {
-    var p = new URLSearchParams(location.search);
-    if (!p.get("shared") || !("caches" in window)) return;
-    try {
-      var cache = await caches.open(CACHE);
-      var keys = await cache.keys();
-      for (var i = 0; i < keys.length; i++) {
-        var res = await cache.match(keys[i]);
-        var blob = await res.blob();
-        var name = new URL(keys[i].url).searchParams.get("name") || "notice";
-        addItem(blob, name);
-      }
-      if (!keys.length) msg("ചിത്രം ലഭിച്ചില്ല. ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക.", false);
-      history.replaceState(null, "", location.pathname);
-    } catch (e) { msg("പങ്കിട്ട ചിത്രം വായിക്കാൻ കഴിഞ്ഞില്ല. ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക.", false); }
-  }
-
-  /* ---------- തയ്യാറാക്കൽ ---------- */
-  function readDataUrl(blob) {
-    return new Promise(function (res, rej) {
-      var r = new FileReader();
-      r.onload = function () { res(r.result); };
-      r.onerror = function () { rej(new Error("ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല")); };
-      r.readAsDataURL(blob);
-    });
-  }
-  function loadImg(blob) {
-    return new Promise(function (res, rej) {
-      var u = URL.createObjectURL(blob), im = new Image();
-      im.onload = function () { URL.revokeObjectURL(u); res(im); };
-      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല")); };
-      im.src = u;
-    });
-  }
-  function extFor(type) { return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[type] || ""; }
-
-  // ചെറിയ ഫയൽ ഒറിജിനൽ അതേപടി; വലുതെങ്കിൽ മാത്രം JPEG ആക്കി ചെറുതാക്കുന്നു
-  async function prepare(it) {
-    var b = it.blob, ext = extFor(b.type);
-    var im = null;
-    try { im = await loadImg(b); } catch (e) { /* HEIC മുതലായവ: ഒറിജിനൽ അയക്കും */ }
-    if (!im) return { name: "notice_" + Date.now() + "." + (ext || "jpg"), dataUrl: await readDataUrl(b) };
-
-    var side = Math.max(im.width, im.height);
-    if (ext && b.size <= KEEP_ORIGINAL_BYTES && side <= KEEP_ORIGINAL_SIDE) {
-      return { name: "notice_" + Date.now() + "." + ext, dataUrl: await readDataUrl(b) };
-    }
-    var scale = Math.min(1, MAX_SIDE / side);
-    var c = document.createElement("canvas");
-    c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(im, 0, 0, c.width, c.height);
-    return { name: "notice_" + Date.now() + ".jpg", dataUrl: c.toDataURL("image/jpeg", JPEG_QUALITY) };
-  }
-
-  /* ---------- അയക്കൽ ---------- */
-  async function sendOne(it) {
-    it.st.className = "st"; it.st.textContent = "അയക്കുന്നു...";
-    var p = await prepare(it);
-    var res;
-    try {
-      res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ imageName: p.name, imageBase64: p.dataUrl }) // text/plain: preflight വേണ്ട
-      });
-    } catch (e) {
-      it.st.className = "st errc";
-      it.st.textContent = "കണക്ഷൻ പിശക്. വീണ്ടും അയക്കാം (ഇരട്ടിപ്പ് ഉണ്ടാകില്ല).";
-      return false;
-    }
-    var data = null;
-    try { data = await res.json(); } catch (e) {}
-    if (data && data.ok) {
-      it.done = true;
-      it.st.className = "st okc";
-      it.st.textContent = data.duplicate ? "✅ ഇത് നേരത്തേ ലഭിച്ചിട്ടുണ്ട്" : "✅ അയച്ചു";
-      return true;
-    }
-    it.st.className = "st errc";
-    it.st.textContent = "❌ " + ((data && data.error) || "അയക്കാൻ കഴിഞ്ഞില്ല");
-    return false;
-  }
-
-  async function sendAll() {
-    if (APPS_SCRIPT_URL.indexOf("PASTE_") === 0) return msg("പേജിൻ്റെ കോഡിൽ APPS_SCRIPT_URL സെറ്റ് ചെയ്തിട്ടില്ല.", false);
-    var btn = $("sendBtn");
-    btn.disabled = true;
-    $("msg").style.display = "none";
-    var okCount = 0, pending = items.filter(function (x) { return !x.done; });
-    for (var i = 0; i < pending.length; i++) {
-      btn.textContent = "അയക്കുന്നു " + (i + 1) + "/" + pending.length + "...";
-      if (await sendOne(pending[i])) okCount++;
-    }
-    var left = items.filter(function (x) { return !x.done; }).length;
-    btn.disabled = false;
-    if (left === 0) {
-      btn.style.display = "none";
-      msg("✅ നന്ദി! " + okCount + " നോട്ടീസ് ലഭിച്ചു.", true);
-      if ("caches" in window) caches.delete(CACHE);
-    } else {
-      btn.textContent = "വീണ്ടും അയക്കുക (" + left + ")";
-      msg("ചിലത് അയക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.", false);
-    }
-  }
-
+document.addEventListener('DOMContentLoaded', () => {
+  newCaptcha(); loadKavuCsv();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   loadShared();
+});
+
+/* ---------- WhatsApp ഷെയർ (sw.js സൂക്ഷിച്ച ചിത്രങ്ങൾ) ---------- */
+let sharedQueue = [];
+
+async function loadShared() {
+  const n = Number(new URLSearchParams(location.search).get('shared') || 0);
+  if (!n || !('caches' in window)) return;
+  try {
+    const cache = await caches.open('share-target-v1');
+    const reqs = (await cache.keys()).sort((a, b) => a.url.localeCompare(b.url, undefined, { numeric: true }));
+    for (const req of reqs) {
+      const blob = await (await cache.match(req)).blob();
+      const name = new URL(req.url).searchParams.get('name') || 'notice.jpg';
+      sharedQueue.push(new File([blob], name, { type: blob.type || 'image/jpeg' }));
+    }
+    history.replaceState(null, '', location.pathname);
+    await nextShared();
+  } catch (e) { console.error(e); }
+}
+
+async function nextShared() {
+  const f = sharedQueue.shift();
+  if (!f) return false;
+  const input = document.getElementById('file');
+  try { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; } catch (e) {}
+  await processFile(f, input);
+  msg('ok', 'WhatsApp-ൽ നിന്നുള്ള ചിത്രം തയ്യാർ.' + (sharedQueue.length ? ` ബാക്കി ${sharedQueue.length} ചിത്രം ഇതിനു ശേഷം അയക്കാം.` : ''));
+  return true;
+}
+
+/* ---------- Apps Script വിളി (preflight ഒഴിവാക്കാൻ text/plain) ---------- */
+async function api(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+/* ---------- ക്യാപ്ച ---------- */
+function newCaptcha() {
+  const a = Math.floor(Math.random()*8)+1, b = Math.floor(Math.random()*8)+1;
+  capAnswer = a + b;
+  document.getElementById('capQ').textContent = `ക്യാപ്ച: ${a} + ${b} = ?`;
+  document.getElementById('capA').value = '';
+}
+
+/* ---------- സന്ദേശങ്ങൾ ---------- */
+function msg(type, text) {
+  const el = document.getElementById('status');
+  el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : 'alert-warn');
+  el.textContent = text;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- ഫയൽ + ഹാഷ് (ഫോണിൽ തന്നെ) ---------- */
+async function sha256Hex(buf) {
+  if (!window.crypto || !crypto.subtle) return '';
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function onFile(input) { return processFile(input.files && input.files[0], input); }
+
+async function processFile(f, input) {
+  fileHash = ''; fileB64 = ''; dupState = 'none';
+  document.getElementById('dupBox').classList.add('hidden');
+  if (!f) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(f.type)) { msg('warn','JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); input.value=''; return; }
+  if (f.size > 8*1024*1024) { msg('warn','ചിത്രം 8MB-ൽ താഴെ ആയിരിക്കണം.'); input.value=''; return; }
+  fileName = f.name; fileMime = f.type;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewBox').classList.remove('hidden');
+    fileB64 = e.target.result.split(',')[1] || '';
+  };
+  reader.readAsDataURL(f);
+
+  fileHash = await sha256Hex(await f.arrayBuffer());
+  if (!fileHash) return;
+  try {
+    const r = await api({ action: 'hash', fileHash });
+    if (r && r.duplicateFound && r.duplicate) {
+      const d = r.duplicate;
+      let m = d.approved
+        ? `ഈ നോട്ടീസ് നേരത്തെ തെയ്യം കലണ്ടറിൽ ലഭിച്ചിട്ടുണ്ട്: ${d.kavu_name || '-'} (ID: ${d.kavu_id || '-'}), ${d.start_date || '-'}.`
+        : 'ഈ നോട്ടീസ് നേരത്തെ ലഭിച്ചു, അഡ്മിൻ പരിശോധിച്ചുകൊണ്ടിരിക്കുന്നു.';
+      m += ' ഇത് ആ കാവിലെ അതേ കൊല്ലത്തെ അതേ നോട്ടീസ് തന്നെയാണോ?';
+      document.getElementById('dupMsg').textContent = m;
+      document.getElementById('dupBox').classList.remove('hidden');
+      dupState = 'asking';
+    }
+  } catch (e) { console.error(e); }
+}
+
+function answerDup(same) {
+  document.getElementById('dupBox').classList.add('hidden');
+  if (same) { resetForm(); msg('ok','നന്ദി! ഈ നോട്ടീസ് നേരത്തെ ലഭിച്ചിട്ടുണ്ട്, വീണ്ടും അയക്കേണ്ടതില്ല.'); }
+  else { dupState = 'different'; msg('ok','ശരി, വേറെ നോട്ടീസ് ആയി സ്വീകരിക്കാം. അപ്‌ലോഡ് ചെയ്യുക.'); }
+}
+
+/* ---------- കാവ് സെർച്ച് (ബ്രൗസറിൽ) ---------- */
+function parseCsv(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+async function loadKavuCsv() {
+  const st = document.getElementById('kavuStatus');
+  try {
+    const res = await fetch(KAVU_CSV_URL);
+    if (!res.ok) throw new Error(res.status);
+    const rows = parseCsv(await res.text());
+    const h = rows[0].map(x => x.trim());
+    const ix = k => h.indexOf(k);
+    const [iId, iName, iPlace, iDist, iStart] = ['kavu_id','kavu_name','place','district','start_date'].map(ix);
+    if (iId < 0 || iName < 0) throw new Error('കോളങ്ങൾ ഇല്ല');
+    kavus = rows.slice(1).filter(r => r[iId] && r[iName]).map(r => ({
+      id: r[iId].trim(), name: r[iName].trim(),
+      place: iPlace >= 0 ? (r[iPlace]||'').trim() : '',
+      district: iDist >= 0 ? (r[iDist]||'').trim() : '',
+      start: iStart >= 0 ? (r[iStart]||'').trim() : '',
+      n: norm(r[iName])
+    }));
+    csvOk = true;
+    st.textContent = `${kavus.length} കാവുകൾ ലോഡ് ചെയ്തു — തിരയാൻ തയ്യാർ.`;
+  } catch (e) {
+    st.textContent = 'ലിസ്റ്റ് ലോഡ് ആയില്ല; ഐഡി മാത്രം സെർവർ വഴി തിരയാം.';
+  }
+}
+
+function norm(s) {
+  return String(s||'').toLowerCase().replace(/[\u200c\u200d]/g,'')
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()'"?।]/g,' ').replace(/\s+/g,' ').trim();
+}
+function overlap(a, b) {
+  const A = new Set(a.split(' ').filter(Boolean)), B = new Set(b.split(' ').filter(Boolean));
+  if (!A.size || !B.size) return 0;
+  let c = 0; A.forEach(t => { if (B.has(t)) c++; });
+  return c / Math.max(A.size, B.size);
+}
+
+let tmr;
+function debouncedSearch() { clearTimeout(tmr); tmr = setTimeout(searchKavu, 300); }
+
+async function searchKavu() {
+  const q = document.getElementById('q').value.trim();
+  const out = document.getElementById('results');
+  if (!q) { out.innerHTML = ''; return; }
+
+  if (csvOk) {
+    let list;
+    const byId = kavus.filter(k => k.id.toLowerCase() === q.toLowerCase());
+    if (byId.length) {
+      list = byId;
+    } else {
+      const nq = norm(q);
+      list = kavus.map(k => {
+        let s = k.n === nq ? 70 : (k.n.includes(nq) || nq.includes(k.n)) ? 50 : overlap(nq, k.n) * 45;
+        return { k, s };
+      }).filter(x => x.s >= 20).sort((a,b) => b.s - a.s).slice(0,5).map(x => x.k);
+    }
+    renderResults(list, q);
+    return;
+  }
+  // ബാക്കപ്പ്: സെർവർ (ഐഡി മാത്രം)
+  out.innerHTML = '<div class="match">തിരയുന്നു...</div>';
+  try {
+    const r = await api({ action: 'kavu', kavuId: q });
+    const m = r && r.kavuMatch;
+    renderResults(m ? [{ id: m.kavu_id, name: m.kavu_name, place: m.place, district: m.district, start: m.start_date }] : [], q);
+  } catch (e) { out.innerHTML = '<div class="match">തിരയുന്നതിൽ പിഴവ്.</div>'; }
+}
+
+function renderResults(list, q) {
+  const out = document.getElementById('results');
+  if (!list.length) {
+    out.innerHTML = `<div class="match"><b>${esc(q)}</b> കണ്ടെത്താനായില്ല. പുതിയ കാവ് ആണെങ്കിൽ താഴെ ടിക്ക് ചെയ്യുക.</div>`;
+    return;
+  }
+  out.innerHTML = list.map(k => `
+    <div class="match">
+      <div><b>${esc(k.name)}</b> (ID: ${esc(k.id)})</div>
+      <div>${esc(k.place||'-')} / ${esc(k.district||'-')} · Start: ${esc(k.start||'-')}</div>
+      <div class="bar"><button type="button" class="btn btn-success" onclick="setMatched('${esc(k.id)}', true)">അതെ, ഈ കാവ് തന്നെ</button></div>
+    </div>`).join('');
+}
+
+function setMatched(id, announce) {
+  document.getElementById('matchedId').value = id;
+  if (id) document.getElementById('newKavu').checked = false;
+  if (announce) msg('ok', `കാവ് ഐഡി ${id} തിരഞ്ഞെടുത്തു.`);
+}
+
+/* ---------- സമർപ്പണം ---------- */
+function setProgress(p) {
+  document.getElementById('prog').classList.toggle('hidden', p === null);
+  if (p !== null) document.getElementById('progBar').style.width = p + '%';
+}
+
+function resetForm() {
+  document.getElementById('form').reset();
+  document.getElementById('previewBox').classList.add('hidden');
+  document.getElementById('dupBox').classList.add('hidden');
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('matchedId').value = '';
+  fileB64 = ''; fileHash = ''; dupState = 'none';
+  newCaptcha();
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+  if (dupState === 'asking') return msg('warn','മുകളിലെ ചോദ്യത്തിന് ഉത്തരം നൽകുക (അതേ നോട്ടീസ് തന്നെയാണോ?).');
+  if (Number(document.getElementById('capA').value) !== capAnswer) return msg('warn','ക്യാപ്ച ഉത്തരം ശരിയല്ല.');
+  if (!fileB64) return msg('warn','ചിത്രം ലോഡ് ആകാൻ ഒരു നിമിഷം കാത്തിരിക്കുക.');
+  if (document.getElementById('website').value) { resetForm(); return msg('ok','നോട്ടീസ് സമർപ്പിച്ചു.'); } // ബോട്ട്
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'അപ്‌ലോഡ് ചെയ്യുന്നു...';
+  setProgress(40);
+  msg('ok', 'ചിത്രം അയക്കുന്നു... ദയവായി പേജ് അടയ്ക്കരുത്.');
+
+  try {
+    const r = await api({
+      action: 'submit',
+      fileName, mimeType: fileMime, base64Data: fileB64, fileHash,
+      confirmedDifferent: dupState === 'different',
+      matchedKavuId: document.getElementById('matchedId').value,
+      isNewKavu: document.getElementById('newKavu').checked
+    });
+    setProgress(100);
+    if (r && r.ok) {
+      resetForm();
+      const more = sharedQueue.length ? await nextShared() : false;
+      msg('ok', (r.message || 'നോട്ടീസ് വിജയകരമായി സമർപ്പിച്ചു.') + (more ? ' അടുത്ത ചിത്രം താഴെ തയ്യാറാണ്.' : ''));
+    }
+    else { msg('warn', (r && r.error) || 'അപ്‌ലോഡ് പരാജയപ്പെട്ടു.'); newCaptcha(); }
+  } catch (err) {
+    msg('warn', 'നെറ്റ്‌വർക്ക് പിഴവ്. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'നോട്ടീസ് അപ്‌ലോഡ് ചെയ്യുക';
+    setTimeout(() => setProgress(null), 800);
+  }
+}
 </script>
 </body>
 </html>
