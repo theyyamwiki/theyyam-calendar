@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>തെയ്യം കലണ്ടർ — നോട്ടീസ് പോർട്ടൽ</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8b0000" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="തെയ്യംകലണ്ടർ" />
   <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root { --crimson:#8b0000; --crimson-dark:#5c0000; --gold:#d4af37; --cream:#fffdf8; --ink:#1b1614; --muted:#6b5e58; --border:#e5d5c0; --ok-bg:#eefaf1; --ok-text:#166534; --warn-bg:#fff7ed; --warn-text:#9a3412; }
@@ -71,6 +78,9 @@
     .chk input { width:auto; }
     .staff-link { text-align:center; margin-top:18px; font-size:.82rem; }
     .staff-link a { color:var(--muted); cursor:pointer; text-decoration:underline; }
+    .tagbox { border:2px solid var(--border); border-radius:8px; padding:6px 10px; background:#fff; margin:3px 0; }
+    .tagbox.on { border-color:#16a34a; background:#f0fdf4; color:#15803d; font-weight:700; }
+    .st-yes { color:#15803d; font-weight:700; } .st-no { color:#b91c1c; font-weight:700; }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; }
     .st-PENDING { background:#fef3c7; color:#78350f; } .st-APPROVED, .st-AUTO_APPROVED { background:#dcfce7; color:#166534; } .st-REJECTED { background:#fee2e2; color:#991b1b; }
   </style>
@@ -78,9 +88,12 @@
 <body>
 
   <header class="topbar">
-    <div class="brand">
-      <h1>തെയ്യം കലണ്ടർ</h1>
-      <small id="subtitle">നോട്ടീസ് അയക്കുക</small>
+    <div class="brand" style="display:flex; align-items:center; gap:12px;">
+      <img src="logo-48.png" alt="തെയ്യം കലണ്ടർ" width="44" height="44" style="border-radius:50%; border:2px solid var(--gold);" />
+      <div>
+        <h1>തെയ്യം കലണ്ടർ</h1>
+        <small id="subtitle">നോട്ടീസ് അയക്കുക</small>
+      </div>
     </div>
     <button type="button" class="tab-btn" id="modeBtn" onclick="toggleMode()">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</button>
   </header>
@@ -177,7 +190,8 @@
       <!-- ============ മോഡറേറ്റർ ============ -->
       <div id="modDashboard" class="hidden">
         <label for="modSearch">കാവ് തിരയുക (മലയാളം / English / Manglish — പേര്, സ്ഥലം, ജില്ല, ID)</label>
-        <input type="text" id="modSearch" placeholder="ഉദാ: kunnathur padi / കുന്നത്തൂർ / kav_0012" oninput="searchBox('modSearch','modResults',modPick)" />
+        <div style="font-size:.82rem;"><span class="st-yes">പച്ച = status yes</span> • <span class="st-no">ചുവപ്പ് = status ശൂന്യം</span></div>
+        <input type="text" id="modSearch" placeholder="ഉദാ: kunnathur padi / കുന്നത്തൂർ / kav_0012" oninput="searchBox('modSearch','modResults',modPick,true)" />
         <div id="modResults" style="margin-top:8px;"></div>
 
         <div id="modForm" class="hidden">
@@ -189,6 +203,8 @@
           <div class="row">
             <div><label for="m_googlemap_link">googlemap_link</label><input type="text" id="m_googlemap_link" placeholder="https://maps.app.goo.gl/..." /></div>
             <div><label for="m_contact_no">contact_no</label><input type="text" id="m_contact_no" placeholder="+91 ..." /></div>
+            <div><label for="m_status">status</label>
+              <select id="m_status" onchange="modStatusColor()"><option value="yes">yes — കലണ്ടറിൽ കാണിക്കും</option><option value="">(ശൂന്യം) — കാണിക്കില്ല</option></select></div>
             <div><label for="m_start_date">start_date</label><input type="date" id="m_start_date" /></div>
             <div><label for="m_end_date">end_date</label><input type="date" id="m_end_date" /></div>
           </div>
@@ -218,9 +234,10 @@
     </section>
   </main>
 
+  <script src="config.js"></script>
   <script>
     /* ====================== കോൺഫിഗ് ====================== */
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyQTfSgfBaM_7rziDdYzVXlE6Y9-89MISo93WHviLzSimbx6yy_3JHIl71mhbdKJUgj/exec';   // Apps Script → Deploy → Web app URL (…/exec)
+    // API_URL ഇനി ഈ ഫയലിൽ അല്ല — s/config.js ഫയലിൽ ആണ് (index.html മാറ്റുമ്പോൾ തൊടേണ്ട)
     const KAVU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNGag6i8HMIGdNbT1OIEK3j0QXaQIgMPGa8RMhrXHWof6heOy4DsUnup-z4zf2ByWyH6BiuEL983w3/pub?gid=0&single=true&output=csv';
 
     const AI_PROMPT = [
@@ -360,13 +377,14 @@
         const h = rows[0].map(x => x.trim());
         const ix = k => h.indexOf(k);
         const iId = ix('kavu_id'), iName = ix('kavu_name'), iPlace = ix('place'), iDist = ix('district');
-        const iNameE = ix('kavu_name_e'), iPlaceE = ix('place_e'), iDistE = ix('district_e');
+        const iNameE = ix('kavu_name_e'), iPlaceE = ix('place_e'), iDistE = ix('district_e'), iStat = ix('status');
         if (iId < 0 || iName < 0) throw new Error('kavu_id / kavu_name കോളം ഇല്ല');
         const g = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
         kavuIndex = rows.slice(1).filter(r => r[iId] && r[iName]).map(r => {
           const name = g(r, iName), place = g(r, iPlace), district = g(r, iDist);
           const nameE = g(r, iNameE), placeE = g(r, iPlaceE), distE = g(r, iDistE);
           return {
+            status: iStat >= 0 ? (String(r[iStat] || '').trim().toLowerCase() === 'yes' ? 'yes' : 'no') : '',
             kavu_id: r[iId].trim(), kavu_name: name, place: place, district: district, kavu_name_e: nameE, place_e: placeE,
             nName: normText(name), nPlace: normText(place), nDist: normText(district),
             mal: normText(name + ' ' + place + ' ' + district),
@@ -412,7 +430,7 @@
     }
 
     const _st = {};
-    function searchBox(inputId, boxId, onPick) {
+    function searchBox(inputId, boxId, onPick, colored) {
       clearTimeout(_st[boxId]);
       _st[boxId] = setTimeout(function() {
         const box = document.getElementById(boxId), q = document.getElementById(inputId).value;
@@ -426,6 +444,7 @@
           b.type = 'button'; b.className = 'btn btn-secondary resbtn';
           b.textContent = k.kavu_name + ' — ' + (k.place || '-') + ', ' + (k.district || '-') +
             (k.kavu_name_e ? ' (' + k.kavu_name_e + ')' : '') + '  [' + k.kavu_id + ']';
+          if (colored && k.status) { b.style.color = k.status === 'yes' ? '#15803d' : '#b91c1c'; b.style.fontWeight = '700'; }
           b.onclick = function() { box.innerHTML = ''; onPick(k); };
           box.appendChild(b);
         });
@@ -602,7 +621,16 @@
     function modInitTags() {
       const box = document.getElementById('modTags');
       if (box.children.length) return;
-      box.innerHTML = TAGS.map(k => '<label class="chk"><input type="checkbox" id="m_tag_' + k + '" /> ' + k + '</label>').join('');
+      box.innerHTML = TAGS.map(k => '<label class="chk tagbox" id="m_tagbox_' + k + '"><input type="checkbox" id="m_tag_' + k + '" onchange="syncTagBox(this.id.slice(6))" /> ' + k + '</label>').join('');
+    }
+    function syncTagBox(k) {
+      document.getElementById('m_tagbox_' + k).classList.toggle('on', document.getElementById('m_tag_' + k).checked);
+    }
+    function modStatusColor() {
+      const s = document.getElementById('m_status');
+      s.style.color = s.value === 'yes' ? '#15803d' : '#b91c1c';  // yes = പച്ച, ശൂന്യം = ചുവപ്പ്
+      s.style.borderColor = s.value === 'yes' ? '#16a34a' : '#dc2626';
+      s.style.fontWeight = '700';
     }
     function modPick(k) { modSelect(k.kavu_id); }
 
@@ -620,7 +648,11 @@
         const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
         document.getElementById('m_start_date').value = iso(k.start_date);
         document.getElementById('m_end_date').value = iso(k.end_date);
-        TAGS.forEach(t => { document.getElementById('m_tag_' + t).checked = String(k[t] || '').toLowerCase() === 'yes'; });
+        TAGS.forEach(t => { document.getElementById('m_tag_' + t).checked = String(k[t] || '').toLowerCase() === 'yes'; syncTagBox(t); });
+        const isYes = String(k.status || '').trim().toLowerCase() === 'yes';
+        document.getElementById('m_status').value = isYes ? 'yes' : '';
+        modStatusColor();
+        document.getElementById('modHead').style.color = isYes ? '#15803d' : '#b91c1c';
         modImgDataUrl = '';
         document.getElementById('modFile').value = '';
         document.getElementById('modPreview').classList.add('hidden');
@@ -645,7 +677,7 @@
     async function modSave() {
       if (!modCurrent) { setMsg('modMsg', 'warn', 'ആദ്യം ഒരു കാവ് തിരഞ്ഞെടുക്കുക.'); return; }
       const v = id => document.getElementById(id).value.trim();
-      const fields = { googlemap_link: v('m_googlemap_link'), contact_no: v('m_contact_no'), start_date: v('m_start_date'), end_date: v('m_end_date') };
+      const fields = { status: v('m_status'), googlemap_link: v('m_googlemap_link'), contact_no: v('m_contact_no'), start_date: v('m_start_date'), end_date: v('m_end_date') };
       TAGS.forEach(t => { fields[t] = document.getElementById('m_tag_' + t).checked ? 'yes' : ''; });
       const payload = { pin: adminPinVerified, kavu_id: modCurrent, fields: fields };
       if (modImgDataUrl) { payload.base64Data = modImgDataUrl.split(',')[1]; payload.mimeType = 'image/jpeg'; }
@@ -1279,6 +1311,7 @@
     }
 
     /* ====================== തുടക്കം ====================== */
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('sw.js').catch(function() {}); }); }
     loadKavuCsv();
     (async function init() {
       const s = readSession();
