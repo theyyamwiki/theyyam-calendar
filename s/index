@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>തെയ്യം കലണ്ടർ — നോട്ടീസ് പോർട്ടൽ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --crimson:#8b0000; --crimson-dark:#5c0000; --gold:#d4af37; --cream:#fffdf8; --ink:#1b1614; --muted:#6b5e58; --border:#e5d5c0; --ok-bg:#eefaf1; --ok-text:#166534; --warn-bg:#fff7ed; --warn-text:#9a3412; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Manjari',sans-serif; background:#f6efe4; color:var(--ink); line-height:1.55; }
+    .topbar { background:linear-gradient(135deg,var(--crimson-dark),var(--crimson)); color:#fff; padding:16px 20px; border-bottom:3px solid var(--gold); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .brand h1 { margin:0; font-size:1.35rem; }
+    .brand small { color:#fde68a; display:block; }
+    .tab-btn { border:1px solid var(--gold); background:var(--gold); color:#1b1614; padding:8px 14px; border-radius:8px; font-family:inherit; font-weight:700; cursor:pointer; }
+    .container { max-width:960px; margin:24px auto; padding:0 16px 40px; }
+    .card { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:18px; box-shadow:0 4px 16px rgba(27,22,20,.05); }
+    .card h2 { margin:0 0 12px; color:var(--crimson); font-size:1.2rem; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    label { display:block; font-weight:700; margin:12px 0 6px; font-size:.95rem; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="file"], textarea, select { width:100%; padding:10px 12px; border:1px solid #cbb79d; border-radius:8px; background:#fff; font-family:inherit; font-size:.96rem; color:var(--ink); }
+    textarea { min-height:78px; resize:vertical; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .btn { border:none; border-radius:8px; padding:10px 16px; font-family:inherit; font-weight:700; font-size:.94rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-primary { background:var(--crimson); color:#fff; }
+    .btn-secondary { background:#efe3d2; color:var(--ink); border:1px solid #cbb79d; }
+    .btn-gold { background:var(--gold); color:#1b1614; }
+    .btn-success { background:#15803d; color:#fff; }
+    .btn-danger { background:#b91c1c; color:#fff; }
+    .alert { padding:12px 14px; border-radius:8px; margin:12px 0; font-weight:700; }
+    .alert-warn { background:var(--warn-bg); color:var(--warn-text); border:1px solid #fdba74; }
+    .alert-ok { background:var(--ok-bg); color:var(--ok-text); border:1px solid #86efac; }
+    .preview-box { margin-top:12px; text-align:center; }
+    .preview-box img { max-width:100%; max-height:280px; border-radius:8px; border:1px solid var(--border); }
+    .kavu-result { background:#fff; border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:10px; }
+    .notice-item { border:1px solid var(--border); background:#fff; border-radius:10px; padding:16px; margin-bottom:16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:.82rem; font-weight:700; background:#fee2e2; color:var(--crimson); }
+    .hidden { display:none !important; }
+    .actions-bar { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .ai-box { background:#fdfaf5; border:1px solid var(--gold); border-radius:8px; padding:12px; margin-top:12px; }
+    .ai-box h3 { margin:0 0 6px; font-size:1rem; color:var(--crimson); }
+    .ai-box textarea { min-height:110px; font-family:monospace; font-size:.85rem; }
+    .wrapall { white-space:pre-wrap; word-break:break-word; }
+    .cmp-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:.85rem; font-weight:700; margin-bottom:8px; }
+    .cmp-row { margin-bottom:10px; }
+    .cmp-label { font-weight:700; font-size:.88rem; color:var(--crimson); margin-bottom:4px; }
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:560px){ .cmp-grid { grid-template-columns:1fr; } }
+    .cmp-cell { padding:8px 10px; border-radius:8px; font-size:.92rem; white-space:pre-wrap; word-break:break-word; min-height:36px; }
+    .cmp-old { border:2px solid #dc2626; background:#fef2f2; color:#b91c1c; font-weight:700; }
+    .cmp-new { border:2px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; }
+    .cmp-same { border:2px solid #d1d5db; background:#f9fafb; color:#4b5563; }
+    .paste-zone { border:2px dashed var(--gold); border-radius:8px; padding:10px; margin-top:10px; font-size:.9rem; color:var(--muted); background:#fffaf0; }
+    .review-box { margin-top:14px; padding:10px 12px; border:1px solid var(--gold); background:#fffaf0; border-radius:8px; }
+    .review-box label { display:flex; gap:8px; align-items:center; margin:0; cursor:pointer; }
+    .review-box input { width:auto; }
+    .frow { margin:10px 0; }
+    .flabel { font-weight:700; font-size:.9rem; margin-bottom:4px; color:var(--ink); }
+    .fgrid { display:grid; grid-template-columns:1fr; gap:8px; }
+    .frow.has-old .fgrid { grid-template-columns:1fr 1fr; }
+    @media (max-width:560px){ .frow.has-old .fgrid { grid-template-columns:1fr; } }
+    .fold { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+    .fold .cmp-cell { width:100%; }
+    .tiny { padding:6px 10px; font-size:.82rem; }
+    .gtitle { margin:20px 0 4px; padding:7px 10px; background:#f3e8d6; border-radius:6px; font-weight:700; color:var(--crimson); }
+    .tags { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2px 14px; }
+    .frow.has-old.chg .fnew input, .frow.has-old.chg .fnew textarea { border:2px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; }
+    .frow.has-old.same .fnew input, .frow.has-old.same .fnew textarea { border:2px solid #d1d5db; background:#f9fafb; color:#4b5563; }
+    .resbtn { width:100%; justify-content:flex-start; text-align:left; margin-bottom:6px; }
+    .chk { display:flex; gap:8px; align-items:center; font-weight:400; margin:8px 0; cursor:pointer; }
+    .chk input { width:auto; }
+    .staff-link { text-align:center; margin-top:18px; font-size:.82rem; }
+    .staff-link a { color:var(--muted); cursor:pointer; text-decoration:underline; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; }
+    .st-PENDING { background:#fef3c7; color:#78350f; } .st-APPROVED, .st-AUTO_APPROVED { background:#dcfce7; color:#166534; } .st-REJECTED { background:#fee2e2; color:#991b1b; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>തെയ്യം കലണ്ടർ</h1>
+      <small id="subtitle">നോട്ടീസ് അയക്കുക</small>
+    </div>
+    <button type="button" class="tab-btn" id="modeBtn" onclick="toggleMode()">സ്റ്റാഫ് ലോഗിൻ</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== പബ്ലിക് ===================== -->
+    <section id="publicSection" class="card">
+      <h2>തെയ്യം നോട്ടീസ് അയക്കുക</h2>
+      <div style="color:var(--muted); font-size:.92rem;">കളിയാട്ടത്തിന്റെ നോട്ടീസ് ചിത്രം അയക്കൂ. പരിശോധിച്ച ശേഷം കലണ്ടറിൽ ചേർക്കും.</div>
+
+      <label for="pubSearch">കാവ് തിരയുക (ഓപ്ഷണൽ — മലയാളം / English / Manglish)</label>
+      <input type="text" id="pubSearch" placeholder="കാവിന്റെ പേര് അല്ലെങ്കിൽ സ്ഥലം" oninput="searchBox('pubSearch','pubResults',pubPick)" />
+      <div id="pubResults" style="margin-top:8px;"></div>
+      <div id="pubPicked" class="alert alert-ok hidden"></div>
+      <label class="chk"><input type="checkbox" id="pubNew" /> ഈ കാവ് ലിസ്റ്റിൽ ഇല്ല / പുതിയ കാവ് ആണ്</label>
+
+      <label for="pubFile">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP)</label>
+      <input type="file" id="pubFile" accept="image/jpeg,image/png,image/webp" onchange="onPubFile(this)" />
+      <div id="pubPreview" class="preview-box hidden"><img id="pubPreviewImg" alt="പ്രിവ്യൂ" /></div>
+
+      <div id="pubDupBox" class="alert alert-warn hidden">
+        <div id="pubDupText"></div>
+        <label class="chk"><input type="checkbox" id="pubConfirm" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ് (തീയതി / വിവരങ്ങൾ മാറിയത്)</label>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn btn-primary" id="pubBtn" onclick="pubSubmit()">അയക്കുക</button>
+      </div>
+      <div id="pubMsg" class="hidden"></div>
+
+      <div class="staff-link"><a onclick="showMode('staff')">സ്റ്റാഫ് ലോഗിൻ</a></div>
+    </section>
+
+    <!-- ===================== സ്റ്റാഫ് ===================== -->
+    <section id="staffSection" class="card hidden">
+      <h2>സ്റ്റാഫ് ലോഗിൻ</h2>
+
+      <div id="staffBar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span id="whoBadge" class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;"></span>
+          <span id="sessionBadge" class="badge" style="background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;"></span>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="handleAdminLogout()">ലോഗൗട്ട്</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <label for="adminPinInput">പിൻ (PIN) നൽകുക</label>
+        <div style="display:flex; gap:10px; max-width:340px;">
+          <input type="password" id="adminPinInput" placeholder="PIN" autocomplete="off" onkeydown="if(event.key==='Enter')handleAdminLogin()" />
+          <button type="button" class="btn btn-primary" id="loginBtn" onclick="handleAdminLogin()">ലോഗിൻ</button>
+        </div>
+        <div id="adminLoginMsg" class="hidden"></div>
+      </div>
+
+      <!-- ============ അഡ്മിൻ ============ -->
+      <div id="adminDashboard" class="hidden">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <span id="lastExportBadge" class="badge" style="background:#fef3c7;color:#78350f;border:1px solid #f59e0b;">അവസാന എക്സ്പോർട്ട്: പരിശോധിക്കുന്നു...</span>
+          <span id="csvBadge" class="badge" style="background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;">കാവ് ലിസ്റ്റ്: ലോഡ് ചെയ്യുന്നു...</span>
+        </div>
+        <div class="actions-bar" style="margin-top:0; margin-bottom:14px;">
+          <button type="button" class="btn btn-gold" onclick="triggerExportYesToGitHub('both')">status=yes GitHub-ലേക്ക് അയക്കുക (JSON + CSV)</button>
+          <button type="button" class="btn btn-secondary" onclick="refreshAdmin()">ലിസ്റ്റ് പുതുക്കുക</button>
+        </div>
+
+        <div class="kavu-result" style="background:#fdfaf5; margin-bottom:16px;">
+          <div style="font-weight:700; color:var(--crimson);">നേരിട്ട് നോട്ടീസ് ചേർക്കുക (അഡ്മിൻ)</div>
+          <div style="font-size:.88rem; color:var(--muted); margin-top:4px;">ചിത്രം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക. ചിത്രവും JSON-ഉം ഒന്നിച്ച് പേസ്റ്റ് ചെയ്താൽ ഫോം തനിയെ നിറയും.</div>
+          <input type="file" id="adminFile" accept="image/jpeg,image/png,image/webp" onchange="onAdminFile(this)" style="margin-top:8px;" />
+          <div class="paste-zone">
+            📋 ഈ പേജിൽ എവിടെയും <b>Ctrl+V</b> (മൊബൈലിൽ താഴത്തെ ബട്ടൺ): ചിത്രം, JSON, അല്ലെങ്കിൽ രണ്ടും ഒന്നിച്ച്.
+            <div class="actions-bar" style="margin-top:8px;">
+              <button type="button" class="btn btn-secondary" onclick="pasteFromClipboardBtn()">ക്ലിപ്ബോർഡിൽ നിന്ന് പേസ്റ്റ് ചെയ്യുക</button>
+            </div>
+          </div>
+          <div id="adminFilePreview" class="preview-box hidden"><img id="adminPreviewImg" alt="പ്രിവ്യൂ" /></div>
+          <div class="actions-bar">
+            <button type="button" class="btn btn-primary" id="adminAddBtn" onclick="adminAddNotice()">പ്രോസസ് ചെയ്യാൻ ചേർക്കുക</button>
+          </div>
+          <div id="adminAddMsg" class="hidden"></div>
+        </div>
+
+        <div id="modUpdatesContainer"></div>
+        <div id="pendingListContainer">പെൻഡിംഗ് നോട്ടീസുകൾ ലോഡ് ചെയ്യുന്നു...</div>
+      </div>
+
+      <!-- ============ മോഡറേറ്റർ ============ -->
+      <div id="modDashboard" class="hidden">
+        <label for="modSearch">കാവ് തിരയുക (മലയാളം / English / Manglish — പേര്, സ്ഥലം, ജില്ല, ID)</label>
+        <input type="text" id="modSearch" placeholder="ഉദാ: kunnathur padi / കുന്നത്തൂർ / kav_0012" oninput="searchBox('modSearch','modResults',modPick)" />
+        <div id="modResults" style="margin-top:8px;"></div>
+
+        <div id="modForm" class="hidden">
+          <div class="kavu-result" style="background:#fdfaf5;">
+            <div id="modHead" style="font-weight:700; color:var(--crimson);"></div>
+            <div id="modCurImg" style="font-size:.85rem; color:var(--muted); margin-top:4px;" class="wrapall"></div>
+          </div>
+
+          <div class="row">
+            <div><label for="m_googlemap_link">googlemap_link</label><input type="text" id="m_googlemap_link" placeholder="https://maps.app.goo.gl/..." /></div>
+            <div><label for="m_contact_no">contact_no</label><input type="text" id="m_contact_no" placeholder="+91 ..." /></div>
+            <div><label for="m_start_date">start_date</label><input type="date" id="m_start_date" /></div>
+            <div><label for="m_end_date">end_date</label><input type="date" id="m_end_date" /></div>
+          </div>
+
+          <div class="gtitle">ഫിൽറ്റർ ടാഗുകൾ (ടിക്ക് = yes, ഒഴിവാക്കിയാൽ നീക്കം ചെയ്യും)</div>
+          <div class="tags" id="modTags"></div>
+
+          <label for="modFile">പുതിയ ചിത്രം (ഓപ്ഷണൽ)</label>
+          <input type="file" id="modFile" accept="image/jpeg,image/png,image/webp" onchange="onModFile(this)" />
+          <div id="modPreview" class="preview-box hidden"><img id="modPreviewImg" alt="പ്രിവ്യൂ" /></div>
+
+          <div class="actions-bar">
+            <button type="button" class="btn btn-success" id="modSaveBtn" onclick="modSave()">സേവ് ചെയ്യുക</button>
+          </div>
+        </div>
+        <div id="modMsg" class="hidden"></div>
+
+        <div class="gtitle" style="margin-top:24px;">എന്റെ അവസാന അപ്ഡേറ്റുകൾ</div>
+        <div id="myUpdates" style="font-size:.92rem;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ====================== കോൺഫിഗ് ====================== */
+    const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';   // Apps Script → Deploy → Web app URL (…/exec)
+    const KAVU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNGag6i8HMIGdNbT1OIEK3j0QXaQIgMPGa8RMhrXHWof6heOy4DsUnup-z4zf2ByWyH6BiuEL983w3/pub?gid=0&single=true&output=csv';
+
+    const AI_PROMPT = [
+      'You are a strict phonetic transliterator and data extractor for North Malabar Theyyam festival notices written in Malayalam.',
+      'Read the attached notice image and reply with ONLY one valid JSON object (no explanation, no markdown code fence).',
+      '',
+      'RULES (NEVER TRANSLATE MEANINGS):',
+      '1. Names of deities, theyyams, rituals, places, kavus, tharavads and trusts must be phonetically transliterated into Latin script (for "_e" fields) and Devanagari (for "_h" fields). Never translate their meaning (e.g. Muthappan is not "grandfather"). Translate only ordinary descriptive words and times.',
+      '2. Fixed spellings: തോറ്റം = Thottam / तोट्टम, വെള്ളാട്ടം = Vellattam / वेल्लाट्टम, പുറപ്പാട് = Purappadu / पुरप्पाडु, കളിയാട്ടം = Kaliyattam / कलियाट्टम, കാവ് = Kavu / कावु, തറവാട് = Tharavad / तरावाड, പൈങ്കുട്ടി = Paimkutti, തിമിരി = Timiri / तिमिरी, എടനാട് = Edanadu.',
+      '3. start_date and end_date: strictly "yyyy-MM-dd" (e.g. 2026-12-13). Use the English-calendar date of the notice, not the Kollavarsham year. If only one day, end_date = start_date. "" if not in the notice.',
+      '4. kollavarsham: ONLY the Malayalam month and day(s) of the Kollavarsham date, e.g. "വൃശ്ചികം 27 - 28" (from "1202 വൃശ്ചികം 27, 28"). NEVER include the year (1202). Use Latin digits.',
+      '5. theyyam_list: comma-separated Malayalam theyyam names.',
+      '6. description (Malayalam): list EVERY ritual and theyyam in the notice (homam, deeparadhana, thottam, vellattam, purappadu, theyyams, thulabharam, annadanam etc.), day-wise. D1 = first festival day (first date in the notice), D2 = second day, and so on. Follow the day headings of the notice and keep the notice order; do not re-sort.',
+      '   Format: "D1: HH:MM name (type); HH:MM name (type); D2: HH:MM name; ...;" with 24-hour HH:MM and items separated by "; ". Theyyam names exactly as in the notice. Several theyyams at the same time: "06:00 A, B, C". Put the type in brackets (തോറ്റം / വെള്ളാട്ടം / പുറപ്പാട്) only when the notice says so; plain items have no brackets.',
+      '   Times: "രാവിലെ" or "from morning" without a time = 06:00; "ഉച്ചയ്ക്ക്" without a time = 12:00; "വൈകുന്നേരം" without a time = 17:00; "രാത്രി 8 മണി" = 20:00; "10 മണി" at night = 22:00; "12 മണി" at midnight = 00:00 and it stays under the same day D as listed in the notice. An item with no time at all is written without time, right after the previous item.',
+      '   EXAMPLE of the format only (do not copy these names): "D1: 06:00 ഗണപതി ഹോമം; 18:30 ദീപാരാധന; 20:00 വിഷ്ണുമൂർത്തി (തോറ്റം); 22:00 കുറത്തിയമ്മ (പുറപ്പാട്); 00:00 പൊട്ടൻ തെയ്യം; D2: 06:00 കുണ്ടൂർ ചാമുണ്ഡി, രക്തചാമുണ്ഡി, വിഷ്ണുമൂർത്തി; തുലാഭാരം; 12:00 അന്നദാനം;"',
+      '7. description_e: same D1/D2 structure with English phonetic transliteration. description_h: same structure in Devanagari Hindi phonetic transliteration.',
+      '8. place_e/place_h, district_e/district_h, kollavarsham_e/kollavarsham_h, theyyam_list_e/theyyam_list_h: phonetic transliteration (Latin / Devanagari) of the Malayalam values. contact_no and googlemap_link: only if printed in the notice.',
+      '9. thirumuttam, scroll_box (and their _e/_h versions): fill only if the notice has such special text; otherwise "".',
+      '10. Filter tag keys (neeliyar_kottam, parassini_madappura, kativanur_veeran, kandanar_kelan, muchilot_bhagavathy, perumkaliyattam, thalappoli, theyyam_kettu, thulu_theyyam, mookambika_gulikan, panchuruli, theechamundi_ottakolam, theekuttichathan): value "yes" if that theyyam/ritual (the key name is its transliterated name) appears in the notice, else "".',
+      '11. If something is not in the notice, use "" . Do not guess.',
+      '',
+      'JSON keys (exactly these):',
+      '{"kavu_name":"","place":"","district":"","start_date":"","end_date":"","kollavarsham":"","theyyam_list":"","description":"","contact_no":"","googlemap_link":"","kavu_name_e":"","place_e":"","district_e":"","kollavarsham_e":"","theyyam_list_e":"","description_e":"","kavu_name_h":"","place_h":"","district_h":"","kollavarsham_h":"","theyyam_list_h":"","description_h":"","thirumuttam":"","thirumuttam_e":"","thirumuttam_h":"","scroll_box":"","scroll_box_e":"","scroll_box_h":"","neeliyar_kottam":"","parassini_madappura":"","kativanur_veeran":"","kandanar_kelan":"","muchilot_bhagavathy":"","perumkaliyattam":"","thalappoli":"","theyyam_kettu":"","thulu_theyyam":"","mookambika_gulikan":"","panchuruli":"","theechamundi_ottakolam":"","theekuttichathan":""}'
+    ].join('\n');
+
+    const OKMIME = ['image/jpeg', 'image/png', 'image/webp'];
+    let adminPinVerified = '', adminRole = '', staffName = '';
+    let kavuIndex = [], kavuCsvOk = false;
+    const existingKavuCache = {};
+    let heldJson = null;
+
+    /* ====================== API ====================== */
+    async function api(action, payload) {
+      let res;
+      try {
+        res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: action }, payload || {})) });
+      } catch (e) { throw new Error('നെറ്റ്‌വർക്ക് പിഴവ്. ഇന്റർനെറ്റ് പരിശോധിക്കുക.'); }
+      let j;
+      try { j = await res.json(); } catch (e) { throw new Error('സെർവർ മറുപടി വായിക്കാനായില്ല.'); }
+      if (!j || !j.ok) throw new Error((j && j.error) || 'അജ്ഞാത പിഴവ്');
+      return ('data' in j) ? j.data : j;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function readAsDataUrl(file) {
+      return new Promise(function(res, rej) { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('ഫയൽ വായിക്കാനായില്ല')); r.readAsDataURL(file); });
+    }
+    function resizeToDataUrl(file, max, q) {
+      return new Promise(function(resolve, reject) {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function() {
+          const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', q));
+        };
+        img.onerror = function() { reject(new Error('ചിത്രം വായിക്കാനായില്ല')); };
+        img.src = url;
+      });
+    }
+    async function sha256(file) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const d = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+          return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return '';
+    }
+    function setMsg(id, type, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : 'alert-warn');
+      el.textContent = text;
+    }
+
+    /* ====================== മോഡ് മാറ്റം ====================== */
+    function showMode(m) {
+      const staff = m === 'staff';
+      document.getElementById('publicSection').classList.toggle('hidden', staff);
+      document.getElementById('staffSection').classList.toggle('hidden', !staff);
+      document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'സ്റ്റാഫ് ലോഗിൻ';
+      document.getElementById('subtitle').textContent = staff ? 'സ്റ്റാഫ് പാനൽ' : 'നോട്ടീസ് അയക്കുക';
+    }
+    function toggleMode() { showMode(document.getElementById('staffSection').classList.contains('hidden') ? 'staff' : 'public'); }
+
+    /* ====================== കാവ് CSV + തിരയൽ ====================== */
+    function parseCsv(text) {
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else if (c !== '\r') cell += c;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    function normText(s) {
+      return String(s || '').toLowerCase().replace(/[\u200c\u200d]/g, '').replace(/[.,\/#!$%\^&\*;:{}=\-_`~()'"?।]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function latinNorm(s) {
+      return String(s || '').toLowerCase()
+        .replace(/zh/g, 'l').replace(/sh/g, 's').replace(/th/g, 't').replace(/dh/g, 'd')
+        .replace(/([bkgcjp])h/g, '$1')
+        .replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/ii/g, 'i').replace(/oo/g, 'u').replace(/uu/g, 'u')
+        .replace(/w/g, 'v')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/y(?=\s|$)/g, 'i')
+        .replace(/(.)\1+/g, '$1')
+        .replace(/\s+/g, ' ').trim();
+    }
+    function tokenOverlap(a, b) {
+      const A = new Set(a.split(' ').filter(Boolean)), B = new Set(b.split(' ').filter(Boolean));
+      if (!A.size || !B.size) return 0;
+      let c = 0; A.forEach(t => { if (B.has(t)) c++; });
+      return c / Math.max(A.size, B.size);
+    }
+    function isMalayalam(s) { return /[\u0D00-\u0D7F]/.test(s); }
+
+    async function loadKavuCsv() {
+      const badge = document.getElementById('csvBadge');
+      const setB = t => { if (badge) badge.textContent = t; };
+      setB('കാവ് ലിസ്റ്റ്: ലോഡ് ചെയ്യുന്നു...');
+      try {
+        const res = await fetch(KAVU_CSV_URL, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCsv(await res.text());
+        const h = rows[0].map(x => x.trim());
+        const ix = k => h.indexOf(k);
+        const iId = ix('kavu_id'), iName = ix('kavu_name'), iPlace = ix('place'), iDist = ix('district');
+        const iNameE = ix('kavu_name_e'), iPlaceE = ix('place_e'), iDistE = ix('district_e');
+        if (iId < 0 || iName < 0) throw new Error('kavu_id / kavu_name കോളം ഇല്ല');
+        const g = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
+        kavuIndex = rows.slice(1).filter(r => r[iId] && r[iName]).map(r => {
+          const name = g(r, iName), place = g(r, iPlace), district = g(r, iDist);
+          const nameE = g(r, iNameE), placeE = g(r, iPlaceE), distE = g(r, iDistE);
+          return {
+            kavu_id: r[iId].trim(), kavu_name: name, place: place, district: district, kavu_name_e: nameE, place_e: placeE,
+            nName: normText(name), nPlace: normText(place), nDist: normText(district),
+            mal: normText(name + ' ' + place + ' ' + district),
+            lat: latinNorm(nameE + ' ' + placeE + ' ' + distE),
+            latName: latinNorm(nameE)
+          };
+        });
+        kavuCsvOk = kavuIndex.length > 0;
+        setB('കാവ് ലിസ്റ്റ്: ' + kavuIndex.length + ' കാവുകൾ');
+      } catch (e) {
+        kavuCsvOk = false;
+        setB('കാവ് ലിസ്റ്റ്: ലോഡ് ആയില്ല');
+      }
+    }
+
+    function modSearch(q, max) {
+      q = String(q || '').trim();
+      if (q.length < 2) return [];
+      const mal = isMalayalam(q);
+      const qn = mal ? normText(q) : latinNorm(q);
+      const toks = qn.split(' ').filter(t => t.length >= 2 || /\d/.test(t));
+      if (!toks.length) return [];
+      const out = [];
+      for (const k of kavuIndex) {
+        if (k.kavu_id.toLowerCase() === q.toLowerCase()) { out.push({ k: k, score: 200 }); continue; }
+        const hay = mal ? k.mal : k.lat;
+        if (!hay) continue;
+        const ht = hay.split(' ');
+        let hit = 0;
+        toks.forEach(t => {
+          if (ht.indexOf(t) > -1) hit += 1;
+          else if (ht.some(x => x.indexOf(t) === 0)) hit += 0.8;
+          else if (hay.indexOf(t) > -1) hit += 0.5;
+        });
+        let score = hit / toks.length;
+        if (score < 0.5) continue;
+        const nm = mal ? k.nName : k.latName;
+        if (nm && nm.indexOf(qn) > -1) score += 0.3;
+        out.push({ k: k, score: score });
+      }
+      out.sort((a, b) => b.score - a.score);
+      return out.slice(0, max).map(o => o.k);
+    }
+
+    const _st = {};
+    function searchBox(inputId, boxId, onPick) {
+      clearTimeout(_st[boxId]);
+      _st[boxId] = setTimeout(function() {
+        const box = document.getElementById(boxId), q = document.getElementById(inputId).value;
+        box.innerHTML = '';
+        if (q.trim().length < 2) return;
+        if (!kavuCsvOk) { box.innerHTML = '<div class="alert alert-warn">കാവ് ലിസ്റ്റ് ലോഡ് ആയിട്ടില്ല. പേജ് റീഫ്രഷ് ചെയ്യുക.</div>'; return; }
+        const list = modSearch(q, 8);
+        if (!list.length) { box.innerHTML = '<div style="color:var(--muted);">ഒന്നും കണ്ടെത്തിയില്ല. മറ്റൊരു അക്ഷരവിന്യാസം / മലയാളം ശ്രമിക്കുക.</div>'; return; }
+        list.forEach(function(k) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn btn-secondary resbtn';
+          b.textContent = k.kavu_name + ' — ' + (k.place || '-') + ', ' + (k.district || '-') +
+            (k.kavu_name_e ? ' (' + k.kavu_name_e + ')' : '') + '  [' + k.kavu_id + ']';
+          b.onclick = function() { box.innerHTML = ''; onPick(k); };
+          box.appendChild(b);
+        });
+      }, 200);
+    }
+
+    function localTopMatches(kavuName, place, district, max) {
+      const tName = normText(kavuName);
+      if (!tName) return { bestMatch: null, matches: [] };
+      const tPlace = normText(place), tDist = normText(district);
+      const scored = [];
+      for (const k of kavuIndex) {
+        let score = 0;
+        if (k.nName === tName) score += 70;
+        else if (k.nName.includes(tName) || tName.includes(k.nName)) score += 50;
+        else score += tokenOverlap(tName, k.nName) * 45;
+        if (tPlace && k.nPlace) {
+          if (k.nPlace === tPlace) score += 25;
+          else if (k.nPlace.includes(tPlace) || tPlace.includes(k.nPlace)) score += 15;
+          else score += tokenOverlap(tPlace, k.nPlace) * 12;
+        }
+        if (tDist && k.nDist) score += k.nDist === tDist ? 5 : -10;
+        if (score >= 30) scored.push({ kavu_id: k.kavu_id, kavu_name: k.kavu_name, place: k.place, district: k.district, score: Math.round(score) });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      const matches = scored.slice(0, max);
+      const clear = matches.length && matches[0].score >= 65 && (matches.length === 1 || matches[0].score - matches[1].score >= 10);
+      return { bestMatch: clear ? matches[0] : null, matches: matches };
+    }
+
+    /* ====================== പബ്ലിക് അപ്‌ലോഡ് ====================== */
+    let pubB64 = '', pubMime = '', pubHash = '', pubDup = null, pubKavu = '', pubName = 'notice.jpg';
+
+    function pubPick(k) {
+      pubKavu = k.kavu_id;
+      const el = document.getElementById('pubPicked');
+      el.className = 'alert alert-ok';
+      el.textContent = 'തിരഞ്ഞെടുത്തത്: ' + k.kavu_name + ' — ' + (k.place || '-') + ' [' + k.kavu_id + ']';
+      document.getElementById('pubNew').checked = false;
+    }
+
+    async function onPubFile(input) {
+      pubB64 = ''; pubHash = ''; pubDup = null;
+      document.getElementById('pubDupBox').classList.add('hidden');
+      document.getElementById('pubConfirm').checked = false;
+      document.getElementById('pubMsg').className = 'hidden';
+      const f = input.files && input.files[0];
+      if (!f) { document.getElementById('pubPreview').classList.add('hidden'); return; }
+      if (OKMIME.indexOf(f.type) === -1) { setMsg('pubMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); input.value = ''; return; }
+      try {
+        let dataUrl;
+        if (f.size > 7 * 1024 * 1024) { dataUrl = await resizeToDataUrl(f, 2400, 0.88); pubMime = 'image/jpeg'; }
+        else { dataUrl = await readAsDataUrl(f); pubMime = f.type; }
+        pubB64 = dataUrl.split(',')[1] || '';
+        pubName = f.name || 'notice.jpg';
+        document.getElementById('pubPreviewImg').src = dataUrl;
+        document.getElementById('pubPreview').classList.remove('hidden');
+        pubHash = await sha256(f);
+        if (pubHash) {
+          try {
+            const r = await api('hash', { fileHash: pubHash });
+            if (r.duplicateFound && r.duplicate) {
+              pubDup = r.duplicate;
+              document.getElementById('pubDupText').textContent = r.duplicate.approved
+                ? 'ഇതേ നോട്ടീസ് നേരത്തെ പ്രസിദ്ധീകരിച്ചിട്ടുണ്ട് (' + (r.duplicate.kavu_name || '-') + (r.duplicate.start_date ? ', ' + r.duplicate.start_date : '') + ').'
+                : 'ഇതേ നോട്ടീസ് നേരത്തെ ലഭിച്ചിട്ടുണ്ട്, പരിശോധനയിലാണ്.';
+              document.getElementById('pubDupBox').classList.remove('hidden');
+            }
+          } catch (e) { /* ഡ്യൂപ്ലിക്കേറ്റ് പരിശോധന പരാജയപ്പെട്ടാലും അയക്കാം */ }
+        }
+      } catch (e) { setMsg('pubMsg', 'warn', e.message); input.value = ''; }
+    }
+
+    async function pubSubmit() {
+      if (!pubB64) { setMsg('pubMsg', 'warn', 'ആദ്യം നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുക്കുക.'); return; }
+      const confirmed = document.getElementById('pubConfirm').checked;
+      if (pubDup && !confirmed) { setMsg('pubMsg', 'warn', 'ഇത് നേരത്തെ ലഭിച്ച നോട്ടീസ് ആണ്. വ്യത്യസ്തമാണെങ്കിൽ ടിക്ക് ചെയ്യുക.'); return; }
+      const btn = document.getElementById('pubBtn');
+      btn.disabled = true; btn.textContent = 'അയക്കുന്നു...';
+      try {
+        const r = await api('submit', {
+          fileName: pubName, mimeType: pubMime, base64Data: pubB64, fileHash: pubHash,
+          matchedKavuId: pubKavu, isNewKavu: document.getElementById('pubNew').checked, confirmedDifferent: confirmed
+        });
+        setMsg('pubMsg', 'ok', r.message || 'സമർപ്പിച്ചു.');
+        document.getElementById('pubFile').value = '';
+        document.getElementById('pubPreview').classList.add('hidden');
+        document.getElementById('pubDupBox').classList.add('hidden');
+        document.getElementById('pubPicked').className = 'hidden';
+        document.getElementById('pubSearch').value = '';
+        pubB64 = ''; pubHash = ''; pubDup = null; pubKavu = '';
+      } catch (e) { setMsg('pubMsg', 'warn', e.message); }
+      btn.disabled = false; btn.textContent = 'അയക്കുക';
+    }
+
+    /* ====================== സെഷൻ / ലോഗിൻ ====================== */
+    const SESSION_KEY = 'tc_staff_session';
+    const SESSION_MS = 6 * 60 * 60 * 1000;
+    let sessionTimer = null;
+
+    function saveSession(pin) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ pin: pin, t: Date.now() })); } catch (e) {} }
+    function readSession() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+        if (s && s.pin && Date.now() - s.t < SESSION_MS) return s;
+      } catch (e) {}
+      return null;
+    }
+    function clearSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+    function updateSessionBadge() {
+      const s = readSession();
+      if (!s) { if (adminPinVerified) handleAdminLogout('6 മണിക്കൂർ കഴിഞ്ഞു, വീണ്ടും ലോഗിൻ ചെയ്യുക.'); return; }
+      const left = Math.max(0, SESSION_MS - (Date.now() - s.t));
+      document.getElementById('sessionBadge').textContent = 'സെഷൻ ബാക്കി: ' + Math.floor(left / 3600000) + ' മ ' + Math.floor((left % 3600000) / 60000) + ' മി';
+    }
+
+    function enterStaff(pin, fresh, who) {
+      adminPinVerified = pin; adminRole = who.role; staffName = who.name;
+      if (fresh) saveSession(pin);
+      showMode('staff');
+      document.getElementById('adminLoginMsg').className = 'hidden';
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      const bar = document.getElementById('staffBar');
+      bar.classList.remove('hidden');
+      document.getElementById('whoBadge').textContent = (who.role === 'admin' ? 'അഡ്മിൻ' : 'മോഡറേറ്റർ: ' + who.name) + (who.trusted && who.role !== 'admin' ? ' (trusted)' : '');
+      if (who.role === 'admin') {
+        document.getElementById('modDashboard').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        refreshAdmin();
+      } else {
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('modDashboard').classList.remove('hidden');
+        modInitTags(); loadMyUpdates();
+      }
+      updateSessionBadge();
+      clearInterval(sessionTimer);
+      sessionTimer = setInterval(updateSessionBadge, 60000);
+    }
+
+    async function handleAdminLogin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const msgEl = document.getElementById('adminLoginMsg');
+      if (!pin) { msgEl.className = 'alert alert-warn'; msgEl.textContent = 'പിൻ നൽകുക.'; return; }
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      try {
+        const who = await api('login', { pin: pin });
+        enterStaff(pin, true, who);
+      } catch (err) { msgEl.className = 'alert alert-warn'; msgEl.textContent = err.message; }
+      btn.disabled = false;
+    }
+
+    function handleAdminLogout(reason) {
+      adminPinVerified = ''; adminRole = ''; staffName = '';
+      clearSession(); clearInterval(sessionTimer);
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('modDashboard').classList.add('hidden');
+      document.getElementById('staffBar').classList.add('hidden');
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+      const m = document.getElementById('adminLoginMsg');
+      if (typeof reason === 'string') { m.className = 'alert alert-warn'; m.textContent = reason; }
+      else m.className = 'hidden';
+    }
+
+    function refreshAdmin() { loadPendingNotices(); loadModUpdates(); refreshLastExportBadge(); loadKavuCsv(); }
+
+    /* ====================== മോഡറേറ്റർ പാനൽ ====================== */
+    const TAGS = ['neeliyar_kottam','parassini_madappura','kativanur_veeran','kandanar_kelan','muchilot_bhagavathy','perumkaliyattam','thalappoli','theyyam_kettu','thulu_theyyam','mookambika_gulikan','panchuruli','theechamundi_ottakolam','theekuttichathan'];
+    let modCurrent = '', modImgDataUrl = '';
+
+    function modInitTags() {
+      const box = document.getElementById('modTags');
+      if (box.children.length) return;
+      box.innerHTML = TAGS.map(k => '<label class="chk"><input type="checkbox" id="m_tag_' + k + '" /> ' + k + '</label>').join('');
+    }
+    function modPick(k) { modSelect(k.kavu_id); }
+
+    async function modSelect(id) {
+      modCurrent = id;
+      document.getElementById('modMsg').className = 'hidden';
+      modInitTags();
+      try {
+        const k = await api('moderatorGetKavu', { pin: adminPinVerified, kavuId: id });
+        if (!k) { setMsg('modMsg', 'warn', 'ഈ കാവ് ഷീറ്റിൽ കണ്ടെത്താനായില്ല.'); return; }
+        document.getElementById('modHead').textContent = k.kavu_name + ' — ' + (k.place || '-') + ', ' + (k.district || '-') + '  [' + k.kavu_id + ']';
+        document.getElementById('modCurImg').textContent = 'നിലവിലെ image_url: ' + (k.image_url || '(ഇല്ല)');
+        document.getElementById('m_googlemap_link').value = k.googlemap_link || '';
+        document.getElementById('m_contact_no').value = k.contact_no || '';
+        const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+        document.getElementById('m_start_date').value = iso(k.start_date);
+        document.getElementById('m_end_date').value = iso(k.end_date);
+        TAGS.forEach(t => { document.getElementById('m_tag_' + t).checked = String(k[t] || '').toLowerCase() === 'yes'; });
+        modImgDataUrl = '';
+        document.getElementById('modFile').value = '';
+        document.getElementById('modPreview').classList.add('hidden');
+        document.getElementById('modForm').classList.remove('hidden');
+      } catch (err) { setMsg('modMsg', 'warn', 'പിഴവ്: ' + err.message); }
+    }
+
+    async function onModFile(input) {
+      const f = input.files && input.files[0];
+      modImgDataUrl = '';
+      if (!f) { document.getElementById('modPreview').classList.add('hidden'); return; }
+      if (OKMIME.indexOf(f.type) === -1) { setMsg('modMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); input.value = ''; return; }
+      try {
+        modImgDataUrl = await resizeToDataUrl(f, 2000, 0.85);
+        document.getElementById('modPreviewImg').src = modImgDataUrl;
+        document.getElementById('modPreview').classList.remove('hidden');
+      } catch (e) { setMsg('modMsg', 'warn', e.message); input.value = ''; }
+    }
+
+    async function modSave() {
+      if (!modCurrent) { setMsg('modMsg', 'warn', 'ആദ്യം ഒരു കാവ് തിരഞ്ഞെടുക്കുക.'); return; }
+      const v = id => document.getElementById(id).value.trim();
+      const fields = { googlemap_link: v('m_googlemap_link'), contact_no: v('m_contact_no'), start_date: v('m_start_date'), end_date: v('m_end_date') };
+      TAGS.forEach(t => { fields[t] = document.getElementById('m_tag_' + t).checked ? 'yes' : ''; });
+      const payload = { pin: adminPinVerified, kavu_id: modCurrent, fields: fields };
+      if (modImgDataUrl) { payload.base64Data = modImgDataUrl.split(',')[1]; payload.mimeType = 'image/jpeg'; }
+      const btn = document.getElementById('modSaveBtn');
+      btn.disabled = true; btn.textContent = 'സേവ് ചെയ്യുന്നു...';
+      try {
+        const r = await api('moderatorSubmitUpdate', payload);
+        setMsg('modMsg', 'ok', r.message);
+        if (r.applied) await modSelect(modCurrent);
+        setMsg('modMsg', 'ok', r.message);
+        loadMyUpdates();
+      } catch (err) { setMsg('modMsg', 'warn', 'പിഴവ്: ' + err.message); }
+      btn.disabled = false; btn.textContent = 'സേവ് ചെയ്യുക';
+    }
+
+    async function loadMyUpdates() {
+      const box = document.getElementById('myUpdates');
+      box.textContent = 'ലോഡ് ചെയ്യുന്നു...';
+      try {
+        const list = await api('getMyModUpdates', { pin: adminPinVerified });
+        if (!list.length) { box.textContent = 'ഇതുവരെ അപ്ഡേറ്റുകൾ ഇല്ല.'; return; }
+        box.innerHTML = list.map(u =>
+          '<div style="padding:6px 0;border-bottom:1px solid var(--border);">' +
+          '<span class="pill st-' + escapeHtml(u.status) + '">' + escapeHtml(u.status) + '</span> ' +
+          escapeHtml(u.kavu_name) + ' [' + escapeHtml(u.kavu_id) + '] — ' + escapeHtml(u.fields) +
+          ' <small style="color:var(--muted);">' + escapeHtml(u.submitted_at) + '</small>' +
+          (u.reject_reason ? '<div style="color:#991b1b;">കാരണം: ' + escapeHtml(u.reject_reason) + '</div>' : '') + '</div>').join('');
+      } catch (e) { box.textContent = 'ലോഡ് ചെയ്യാനായില്ല: ' + e.message; }
+    }
+
+    /* ====================== അഡ്മിൻ: മോഡറേറ്റർ അപ്ഡേറ്റുകൾ ====================== */
+    async function loadModUpdates() {
+      const c = document.getElementById('modUpdatesContainer');
+      c.innerHTML = 'മോഡറേറ്റർ അപ്ഡേറ്റുകൾ ലോഡ് ചെയ്യുന്നു...';
+      try {
+        const r = await api('getModUpdates', { pin: adminPinVerified });
+        if (!r.items.length) { c.innerHTML = '<div class="alert alert-ok">മോഡറേറ്റർ അപ്ഡേറ്റുകൾ പെൻഡിംഗ് ഇല്ല.</div>'; return; }
+        c.innerHTML = '<div class="gtitle">മോഡറേറ്റർ അപ്ഡേറ്റുകൾ (' + r.total + ' പെൻഡിംഗ്' + (r.total > r.items.length ? ', ആദ്യത്തെ ' + r.items.length + ' കാണിക്കുന്നു' : '') + ')</div>' +
+          r.items.map(modUpdateCardHtml).join('');
+      } catch (err) { c.innerHTML = '<div class="alert alert-warn">ലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: ' + escapeHtml(err.message) + '</div>'; }
+    }
+
+    function modUpdateCardHtml(it) {
+      const rows = Object.keys(it.changes).map(k => {
+        const oldV = (it.current && it.current[k]) || '', newV = it.changes[k];
+        return '<div class="cmp-row"><div class="cmp-label">' + escapeHtml(k) + '</div><div class="cmp-grid">' +
+          '<div class="cmp-cell ' + (oldV ? 'cmp-old' : 'cmp-same') + '">' + escapeHtml(oldV || '(ശൂന്യം)') + '</div>' +
+          '<div class="cmp-cell cmp-new">' + escapeHtml(newV === '' ? '(നീക്കം ചെയ്യുക)' : newV) + '</div></div></div>';
+      }).join('');
+      const img = it.base64_image
+        ? '<div class="cmp-label" style="margin-top:8px;">പുതിയ ചിത്രം' + (it.current && it.current.image_url ? ' (നിലവിലുള്ളത് മാറ്റപ്പെടും)' : '') + '</div>' +
+          '<div class="preview-box"><img src="data:' + (OKMIME.indexOf(it.mime_type) > -1 ? it.mime_type : 'image/jpeg') + ';base64,' + escapeHtml(it.base64_image) + '" alt="" /></div>'
+        : '';
+      return '<div class="notice-item" id="mu_card_' + it.row + '">' +
+        '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+        '<div><strong>' + escapeHtml(it.kavu_name) + '</strong> — ' + escapeHtml(it.place) + ' <span class="badge">' + escapeHtml(it.kavu_id) + '</span></div>' +
+        '<small style="color:var(--muted);">മോഡറേറ്റർ: <b>' + escapeHtml(it.moderator) + '</b> • ' + escapeHtml(it.submitted_at) + '</small></div>' +
+        '<div class="cmp-legend" style="margin-top:8px;"><span style="color:#b91c1c;">🟥 ഇപ്പോൾ ഷീറ്റിൽ</span><span style="color:#15803d;">🟩 മോഡറേറ്റർ നൽകിയത്</span></div>' +
+        rows + img +
+        '<div class="actions-bar">' +
+        '<button type="button" class="btn btn-success" id="mu_ok_' + it.row + '" onclick="approveModUpdate(' + it.row + ')">Approve</button>' +
+        '<input type="text" id="mu_reason_' + it.row + '" placeholder="നിരസിക്കാനുള്ള കാരണം (ഓപ്ഷണൽ)" style="max-width:260px;" />' +
+        '<button type="button" class="btn btn-danger" id="mu_rej_' + it.row + '" onclick="rejectModUpdate(' + it.row + ')">❌ Reject</button></div>' +
+        '<div id="mu_msg_' + it.row + '" class="hidden"></div></div>';
+    }
+
+    async function approveModUpdate(row) {
+      const btn = document.getElementById('mu_ok_' + row);
+      btn.disabled = true; btn.textContent = 'അപ്ഡേറ്റ് ചെയ്യുന്നു...';
+      try {
+        const r = await api('approveModUpdate', { pin: adminPinVerified, row: row });
+        const card = document.getElementById('mu_card_' + row);
+        if (card) card.innerHTML = '<div class="alert alert-ok">' + escapeHtml(r.message) + ' — പബ്ലിക് സൈറ്റിൽ വരാൻ "status=yes GitHub-ലേക്ക് അയക്കുക" അമർത്തുക (അല്ലെങ്കിൽ രാത്രി 10 മണിക്ക് തനിയെ പോകും).</div>';
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Approve';
+        setMsg('mu_msg_' + row, 'warn', 'പിഴവ്: ' + err.message);
+      }
+    }
+
+    const muArmed = {};
+    async function rejectModUpdate(row) {
+      const btn = document.getElementById('mu_rej_' + row);
+      if (!muArmed[row]) {
+        muArmed[row] = true; btn.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക';
+        setTimeout(function() { if (muArmed[row]) { muArmed[row] = false; btn.textContent = '❌ Reject'; } }, 5000);
+        return;
+      }
+      muArmed[row] = false;
+      btn.disabled = true; btn.textContent = 'നിരസിക്കുന്നു...';
+      try {
+        await api('rejectModUpdate', { pin: adminPinVerified, row: row, reason: document.getElementById('mu_reason_' + row).value.trim() });
+        const card = document.getElementById('mu_card_' + row);
+        if (card) card.innerHTML = '<div class="alert alert-ok">അപ്ഡേറ്റ് നിരസിച്ചു.</div>';
+      } catch (err) {
+        btn.disabled = false; btn.textContent = '❌ Reject';
+        setMsg('mu_msg_' + row, 'warn', 'നിരസിക്കാനായില്ല: ' + err.message);
+      }
+    }
+
+    /* ====================== അഡ്മിൻ: എക്സ്പോർട്ട് ====================== */
+    async function refreshLastExportBadge() {
+      const badge = document.getElementById('lastExportBadge');
+      if (!badge || adminRole !== 'admin') return;
+      badge.textContent = 'അവസാന എക്സ്പോർട്ട്: പരിശോധിക്കുന്നു...';
+      try {
+        const st = await api('getLastGitHubExportStatus', { pin: adminPinVerified });
+        if (!st || !st.hasRecord) { badge.textContent = 'അവസാന എക്സ്പോർട്ട്: ' + (st && st.message ? st.message : 'വിവരങ്ങൾ ഇല്ല'); return; }
+        if (st.status === 'SUCCESS') {
+          badge.style.background = '#dcfce7'; badge.style.color = '#166534'; badge.style.borderColor = '#86efac';
+          badge.textContent = 'അവസാന എക്സ്പോർട്ട്: ' + st.time + ' | എണ്ണം: ' + st.count + ' കാവുകൾ';
+        } else {
+          badge.style.background = '#fee2e2'; badge.style.color = '#991b1b'; badge.style.borderColor = '#fca5a5';
+          badge.textContent = 'അവസാന എക്സ്പോർട്ട് പിഴവ് (' + st.time + '): ' + (st.error || 'ERROR');
+        }
+      } catch (e) { badge.textContent = 'അവസാന എക്സ്പോർട്ട് സ്റ്റാറ്റസ് ലഭ്യമല്ല'; }
+    }
+    async function triggerExportYesToGitHub(format) {
+      const container = document.getElementById('pendingListContainer');
+      const banner = document.createElement('div');
+      banner.className = 'alert alert-ok';
+      banner.textContent = 'status=yes റെക്കോർഡുകൾ GitHub-ലേക്ക് എക്സ്പോർട്ട് ചെയ്യുന്നു...';
+      container.prepend(banner);
+      try {
+        const res = await api('exportYesStatusToGitHub', { pin: adminPinVerified, format: format });
+        const links = (res.uploaded || []).map(u => '<div><strong>' + escapeHtml(u.type.toUpperCase()) + ':</strong> ' + escapeHtml(u.raw_url) + '</div>').join('');
+        banner.innerHTML = '<div>പൂർത്തിയായി: <strong>' + res.count + '</strong> കാവുകൾ അപ്‌ഡേറ്റ് ചെയ്തു.</div>' + links;
+      } catch (err) { banner.className = 'alert alert-warn'; banner.textContent = 'എക്സ്പോർട്ട് പിഴവ്: ' + err.message; }
+      refreshLastExportBadge();
+    }
+
+    /* ====================== അഡ്മിൻ: ചിത്രം ചേർക്കൽ + പേസ്റ്റ് ====================== */
+    let adminFileB64 = '', adminFileMime = '', adminFileName = '', adminFileHash = '';
+    let directIdx = 1000;
+
+    function adminMsg(type, text) { setMsg('adminAddMsg', type, text); }
+
+    function setAdminFile(f) {
+      adminFileB64 = ''; adminFileHash = '';
+      document.getElementById('adminAddMsg').className = 'hidden';
+      if (!f) { document.getElementById('adminFilePreview').classList.add('hidden'); return Promise.resolve(false); }
+      if (OKMIME.indexOf(f.type) === -1) { adminMsg('warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); return Promise.resolve(false); }
+      if (f.size > 8 * 1024 * 1024) { adminMsg('warn', 'ചിത്രം 8MB-ൽ താഴെ ആയിരിക്കണം.'); return Promise.resolve(false); }
+      adminFileName = f.name || ('pasted_' + Date.now() + '.' + (f.type.split('/')[1] || 'png'));
+      adminFileMime = f.type;
+      return readAsDataUrl(f).then(async function(url) {
+        document.getElementById('adminPreviewImg').src = url;
+        document.getElementById('adminFilePreview').classList.remove('hidden');
+        adminFileB64 = url.split(',')[1] || '';
+        adminFileHash = await sha256(f);
+        return true;
+      });
+    }
+    async function onAdminFile(input) {
+      const ok = await setAdminFile(input.files && input.files[0]);
+      if (!ok) input.value = '';
+    }
+
+    function extractJson(text) {
+      const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+      if (a < 0 || b <= a) return null;
+      try { const d = JSON.parse(s.slice(a, b + 1)); return (d && typeof d === 'object') ? d : null; } catch (e) { return null; }
+    }
+
+    async function handlePasted(blob, text) {
+      const json = extractJson(text);
+      if (blob) {
+        const f = new File([blob], '', { type: blob.type });
+        const ok = await setAdminFile(f);
+        if (!ok) return;
+        if (json || heldJson) adminAddNotice(json || heldJson);
+        else adminMsg('ok', 'ചിത്രം പേസ്റ്റ് ചെയ്തു. JSON ഉണ്ടെങ്കിൽ കൂടി പേസ്റ്റ് ചെയ്യുക, അല്ലെങ്കിൽ "പ്രോസസ് ചെയ്യാൻ ചേർക്കുക" അമർത്തുക.');
+        return;
+      }
+      if (json) {
+        const first = document.querySelector('#pendingListContainer .notice-item');
+        if (first) {
+          const idx = first.id.replace('notice_card_', '');
+          fillFormFromData(idx, json);
+          showProcMsg(idx, 'ok', 'JSON ഫോമിൽ നിറച്ചു. പരിശോധിച്ച് എഡിറ്റ് ചെയ്യുക.');
+          autoMatchKavuIdField(idx);
+        } else {
+          heldJson = json;
+          adminMsg('ok', 'JSON സൂക്ഷിച്ചു. ഇനി നോട്ടീസ് ചിത്രം പേസ്റ്റ് ചെയ്യുക / തിരഞ്ഞെടുത്ത് ചേർക്കുക.');
+        }
+      }
+    }
+
+    document.addEventListener('paste', function(e) {
+      if (!adminPinVerified || adminRole !== 'admin') return;
+      const cd = e.clipboardData; if (!cd) return;
+      let blob = null;
+      for (const it of cd.items) { if (it.kind === 'file' && it.type.indexOf('image/') === 0) { blob = it.getAsFile(); break; } }
+      const text = cd.getData('text/plain');
+      const t = e.target, inField = t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
+      if (!blob && inField) return;
+      if (!blob && !extractJson(text)) return;
+      e.preventDefault();
+      handlePasted(blob, text);
+    });
+
+    async function pasteFromClipboardBtn() {
+      try {
+        const items = await navigator.clipboard.read();
+        let blob = null, text = '';
+        for (const it of items) {
+          for (const ty of it.types) {
+            if (ty.indexOf('image/') === 0 && !blob) blob = await it.getType(ty);
+            else if (ty === 'text/plain' && !text) text = await (await it.getType(ty)).text();
+          }
+        }
+        if (!blob && !text) { adminMsg('warn', 'ക്ലിപ്ബോർഡ് ശൂന്യമാണ്.'); return; }
+        await handlePasted(blob, text);
+      } catch (e) {
+        adminMsg('warn', 'ക്ലിപ്ബോർഡ് വായിക്കാനായില്ല. ബ്രൗസർ അനുമതി നൽകുക, അല്ലെങ്കിൽ Ctrl+V / ദീർഘനേരം അമർത്തി പേസ്റ്റ് ചെയ്യുക.');
+      }
+    }
+
+    async function adminAddNotice(jsonData) {
+      if (!adminFileB64) { adminMsg('warn', 'ആദ്യം ഒരു ചിത്രം തിരഞ്ഞെടുക്കുക / പേസ്റ്റ് ചെയ്യുക (ലോഡ് ആകാൻ ഒരു നിമിഷം കാത്തിരിക്കുക).'); return; }
+      const jd = (jsonData && typeof jsonData === 'object' && !jsonData.target) ? jsonData : heldJson;
+      heldJson = null;
+      const btn = document.getElementById('adminAddBtn');
+      btn.disabled = true; btn.textContent = 'ചേർക്കുന്നു...';
+      const b64 = adminFileB64, mime = adminFileMime;
+      try {
+        const res = await api('adminAddNotice', { pin: adminPinVerified, fileName: adminFileName, mimeType: adminFileMime, base64Data: adminFileB64, fileHash: adminFileHash });
+        btn.disabled = false; btn.textContent = 'പ്രോസസ് ചെയ്യാൻ ചേർക്കുക';
+        const item = res.item; item.base64_image = b64; item.mime_type = mime;
+        const container = document.getElementById('pendingListContainer');
+        if (!container.querySelector('.notice-item')) container.innerHTML = '';
+        const idx = directIdx++;
+        container.insertAdjacentHTML('afterbegin', noticeCardHtml(item, idx));
+        const card = document.getElementById('notice_card_' + idx);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        let text = 'ചിത്രം ചേർത്തു. ';
+        if (jd) { fillFormFromData(idx, jd); autoMatchKavuIdField(idx); text += 'JSON ഫോമിൽ നിറച്ചു — പരിശോധിച്ച് എഡിറ്റ് ചെയ്ത ശേഷം Approve ചെയ്യുക.'; }
+        else text += 'താഴെ ഫോം പൂരിപ്പിച്ച് Approve ചെയ്യുക.';
+        if (res.duplicate) {
+          text += res.duplicate.approved
+            ? ' ശ്രദ്ധിക്കുക: ഇതേ ചിത്രം നേരത്തെ അപ്രൂവ് ചെയ്തിട്ടുണ്ട് (' + (res.duplicate.kavu_name || '-') + ', ID ' + (res.duplicate.kavu_id || '-') + ').'
+            : ' ശ്രദ്ധിക്കുക: ഇതേ ചിത്രം നേരത്തെ പെൻഡിംഗ് ലിസ്റ്റിൽ ഉണ്ട്.';
+        }
+        adminMsg(res.duplicate ? 'warn' : 'ok', text);
+        document.getElementById('adminFile').value = '';
+        document.getElementById('adminFilePreview').classList.add('hidden');
+        adminFileB64 = ''; adminFileHash = '';
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'പ്രോസസ് ചെയ്യാൻ ചേർക്കുക';
+        if (jd) heldJson = jd;
+        adminMsg('warn', 'പിഴവ്: ' + err.message);
+      }
+    }
+
+    /* ====================== അഡ്മിൻ: പെൻഡിംഗ് നോട്ടീസ് ഫോം ====================== */
+    const GROUPS = [
+      ['മലയാളം വിവരങ്ങൾ', [['kavu_name','text'],['place','text'],['district','text'],['start_date','date'],['end_date','date'],['kollavarsham','area'],['theyyam_list','area'],['description','area'],['contact_no','text'],['googlemap_link','text']]],
+      ['English (_e)', [['kavu_name_e','text'],['place_e','text'],['district_e','text'],['kollavarsham_e','area'],['theyyam_list_e','area'],['description_e','area']]],
+      ['हिन्दी (_h)', [['kavu_name_h','text'],['place_h','text'],['district_h','text'],['kollavarsham_h','area'],['theyyam_list_h','area'],['description_h','area']]],
+      ['thirumuttam / scroll_box', [['thirumuttam','area'],['thirumuttam_e','area'],['thirumuttam_h','area'],['scroll_box','area'],['scroll_box_e','area'],['scroll_box_h','area']]],
+      ['ഫിൽറ്റർ ടാഗ് കോലങ്ങൾ (ഉണ്ടെങ്കിൽ yes)', TAGS.map(k => [k, 'text']), 'tags'],
+      ['ചിത്ര ലിങ്കുകൾ', [['image_url_en','text'],['image_url_hi','text']]]
+    ];
+    const ALL_KEYS = [].concat.apply([], GROUPS.map(g => g[1].map(f => f[0])));
+    const MATCH_KEYS = ['kavu_name', 'place', 'district'];
+
+    function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 44) + 'px'; }
+
+    function fieldHtml(k, type, idx) {
+      const id = 'f_' + k + '_' + idx;
+      let inp;
+      if (type === 'date') inp = '<input type="date" id="' + id + '" />';
+      else if (type === 'area') inp = '<textarea class="wrapall" id="' + id + '" rows="2" oninput="autoGrow(this)"></textarea>';
+      else inp = '<input type="text" id="' + id + '"' + (MATCH_KEYS.indexOf(k) > -1 ? ' onblur="autoMatchKavuIdField(' + idx + ')"' : '') + ' />';
+      return '<div class="frow" id="row_' + k + '_' + idx + '">' +
+        '<div class="flabel">' + k + (k === 'kavu_name' ? ' *' : '') + '</div>' +
+        '<div class="fgrid">' +
+        '<div class="fold hidden" id="old_' + k + '_' + idx + '">' +
+        '<div class="cmp-cell cmp-old" id="oldtxt_' + k + '_' + idx + '"></div>' +
+        '<button type="button" class="btn btn-secondary tiny" onclick="copyOld(' + idx + ', \'' + k + '\')">⬅ പഴയത് പകർത്തുക</button>' +
+        '</div><div class="fnew">' + inp + '</div></div></div>';
+    }
+    function fieldsHtml(idx) {
+      return GROUPS.map(g => {
+        const inner = g[1].map(f => fieldHtml(f[0], f[1], idx)).join('');
+        return '<div class="gtitle">' + g[0] + '</div>' + (g[2] === 'tags' ? '<div class="tags">' + inner + '</div>' : inner);
+      }).join('');
+    }
+
+    function noticeCardHtml(item, idx) {
+      return '<div class="notice-item" id="notice_card_' + idx + '" oninput="onFormEdit(' + idx + ')">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><div>' +
+        '<strong>ഫയൽ:</strong> ' + escapeHtml(item.file_name) +
+        ' <span class="badge">' + (item.is_new_kavu === 'YES' ? 'പുതിയ കാവ്' : 'നിലവിലുള്ള കാവ്') + '</span>' +
+        (item.matched_kavu_id ? ' <span class="badge">ID: ' + escapeHtml(item.matched_kavu_id) + '</span>' : '') +
+        '</div><small style="color:var(--muted);">' + escapeHtml(String(item.submitted_at || '')) + '</small></div>' +
+
+        (item.base64_image ? '<div class="preview-box"><img id="notice_img_' + idx + '" src="data:' + (OKMIME.indexOf(item.mime_type) > -1 ? item.mime_type : 'image/jpeg') + ';base64,' + escapeHtml(item.base64_image) + '" alt="Notice" /></div>' : '') +
+
+        '<div class="ai-box"><h3>AI ചാറ്റ് ഉപയോഗിച്ച് പൂരിപ്പിക്കുക</h3>' +
+        '<div style="font-size:.88rem; color:var(--muted);">1) "പ്രോംപ്റ്റ് + ചിത്രം" ഒറ്റ ക്ലിക്കിൽ കോപ്പി ചെയ്യുക &nbsp;2) AI ചാറ്റിൽ പേസ്റ്റ് ചെയ്യുക &nbsp;3) കിട്ടിയ JSON താഴെ പേസ്റ്റ് ചെയ്യുക — ഫോം തനിയെ നിറയും.</div>' +
+        '<div class="actions-bar" style="margin-top:8px;">' +
+        '<button type="button" class="btn btn-gold" onclick="copyBoth(' + idx + ')">📋 പ്രോംപ്റ്റ് + ചിത്രം ഒറ്റ ക്ലിക്കിൽ കോപ്പി</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="copyPrompt(' + idx + ')">പ്രോംപ്റ്റ് മാത്രം</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="copyNoticeImage(' + idx + ')">ചിത്രം മാത്രം</button></div>' +
+        '<textarea id="f_ai_json_' + idx + '" onpaste="setTimeout(function(){fillFromPastedJson(' + idx + ')},60)" placeholder=\'AI നൽകിയ JSON ഇവിടെ പേസ്റ്റ് ചെയ്യുക (പേസ്റ്റ് ചെയ്താൽ തനിയെ നിറയും)\' style="margin-top:10px;"></textarea>' +
+        '<div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-success" onclick="fillFromPastedJson(' + idx + ')">ഫോമിൽ നിറയ്ക്കുക</button></div></div>' +
+
+        '<div class="row"><div><label>kavu_id (പുതിയതെങ്കിൽ ഒഴിച്ചിടാം)</label>' +
+        '<input type="text" id="f_kavu_id_' + idx + '" value="' + escapeHtml(String(item.matched_kavu_id || '')) + '" onchange="loadExistingKavuPreview(' + idx + ')" /></div>' +
+        '<div><label>GitHub Image Path (raw ലിങ്കിനായി)</label>' +
+        '<input type="text" id="f_img_path_' + idx + '" value="notices/' + escapeHtml(item.file_name) + '" /></div></div>' +
+
+        '<div id="top_matches_wrap_' + idx + '" class="hidden" style="margin-top:8px;">' +
+        '<label for="f_top_matches_' + idx + '" style="margin-top:4px;">സാധ്യമായ കാവുകൾ (Top Matches — ശരിയായത് തിരഞ്ഞെടുക്കുക)</label>' +
+        '<select id="f_top_matches_' + idx + '" onchange="onSelectTopMatch(' + idx + ')"><option value="">-- തിരഞ്ഞെടുക്കുക --</option></select></div>' +
+
+        '<div id="existing_kavu_box_' + idx + '" class="kavu-result hidden" style="margin-top:10px; background:#fdfaf5;">' +
+        '<div style="font-weight:700; color:var(--crimson); margin-bottom:4px;">നിലവിലുള്ള ഷീറ്റ് വിവരങ്ങൾ (Master_Sheet)</div>' +
+        '<div id="existing_kavu_body_' + idx + '"></div></div>' +
+
+        fieldsHtml(idx) +
+
+        '<div class="review-box"><label><input type="checkbox" id="f_reviewed_' + idx + '" onchange="toggleApprove(' + idx + ')" /> ഫോം പരിശോധിച്ചു, ആവശ്യമായ എഡിറ്റുകൾ ചെയ്തു — ഇനി അപ്‌ലോഡ് ചെയ്യാം</label></div>' +
+        '<div class="actions-bar"><button type="button" class="btn btn-success" id="approve_btn_' + idx + '" disabled onclick="approveNoticeRow(' + idx + ', ' + item.rowIndex + ', false)">Approve & Sync (status = yes)</button></div>' +
+
+        '<div class="review-box" style="margin-top:14px; border-color:#dc2626; background:#fef2f2;">' +
+        '<div style="font-weight:700; color:#b91c1c; margin-bottom:6px;">ഈ നോട്ടീസ് നിരസിക്കണോ?</div><div class="row">' +
+        '<div><select id="f_reject_reason_' + idx + '"><option>തീയതി കഴിഞ്ഞത്</option><option>അബദ്ധത്തിൽ അയച്ചത്</option><option>ഡ്യൂപ്ലിക്കേറ്റ്</option><option>ചിത്രം വ്യക്തമല്ല</option><option>തെയ്യം നോട്ടീസ് അല്ല</option><option>മറ്റുള്ളവ</option></select></div>' +
+        '<div><input type="text" id="f_reject_note_' + idx + '" placeholder="കൂടുതൽ കുറിപ്പ് (ഓപ്ഷണൽ)" /></div></div>' +
+        '<div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-danger" id="reject_btn_' + idx + '" onclick="rejectNoticeCard(' + idx + ', ' + item.rowIndex + ')">❌ Reject (നിരസിക്കുക)</button></div></div>' +
+        '<div id="proc_msg_' + idx + '" class="hidden"></div></div>';
+    }
+
+    async function loadPendingNotices() {
+      const container = document.getElementById('pendingListContainer');
+      container.innerHTML = 'പെൻഡിംഗ് നോട്ടീസുകൾ ലോഡ് ചെയ്യുന്നു...';
+      try {
+        const items = await api('getPendingNotices', { pin: adminPinVerified });
+        if (!items || !items.length) { container.innerHTML = '<div class="alert alert-ok">പ്രോസസ് ചെയ്യാൻ പുതിയ പെൻഡിംഗ് നോട്ടീസുകൾ ഇല്ല.</div>'; return; }
+        container.innerHTML = items.map((item, idx) => noticeCardHtml(item, idx)).join('');
+        items.forEach((it, idx) => { if (it.matched_kavu_id) loadExistingKavuPreview(idx); });
+      } catch (err) { container.innerHTML = '<div class="alert alert-warn">ലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: ' + escapeHtml(err.message) + '</div>'; }
+    }
+
+    const rejectArmed = {};
+    async function rejectNoticeCard(idx, rowIndex) {
+      const btn = document.getElementById('reject_btn_' + idx);
+      const label = '❌ Reject (നിരസിക്കുക)';
+      if (!rejectArmed[idx]) {
+        rejectArmed[idx] = true;
+        btn.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക';
+        setTimeout(function() { if (rejectArmed[idx]) { rejectArmed[idx] = false; btn.textContent = label; } }, 5000);
+        return;
+      }
+      rejectArmed[idx] = false;
+      const reason = document.getElementById('f_reject_reason_' + idx).value;
+      const note = document.getElementById('f_reject_note_' + idx).value.trim();
+      btn.disabled = true; btn.textContent = 'നിരസിക്കുന്നു...';
+      try {
+        await api('rejectNotice', { pin: adminPinVerified, rowIndex: rowIndex, reason: note ? reason + ' — ' + note : reason });
+        const card = document.getElementById('notice_card_' + idx);
+        const container = document.getElementById('pendingListContainer');
+        if (card) card.remove();
+        const done = document.createElement('div');
+        done.className = 'alert alert-ok';
+        done.textContent = 'നോട്ടീസ് നിരസിച്ചു (' + reason + ').';
+        container.prepend(done);
+        setTimeout(function() { done.remove(); if (!container.querySelector('.notice-item')) container.innerHTML = '<div class="alert alert-ok">പ്രോസസ് ചെയ്യാൻ പുതിയ പെൻഡിംഗ് നോട്ടീസുകൾ ഇല്ല.</div>'; }, 2500);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = label;
+        showProcMsg(idx, 'warn', 'നിരസിക്കാനായില്ല: ' + err.message);
+      }
+    }
+
+    function toggleApprove(idx) {
+      document.getElementById('approve_btn_' + idx).disabled = !document.getElementById('f_reviewed_' + idx).checked;
+    }
+    function markNeedsReview(idx) {
+      const c = document.getElementById('f_reviewed_' + idx), b = document.getElementById('approve_btn_' + idx);
+      if (c) c.checked = false;
+      if (b) b.disabled = true;
+    }
+
+    function showProcMsg(idx, type, text) { setMsg('proc_msg_' + idx, type, text); }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+      return new Promise(function(resolve, reject) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); } catch (e) { reject(e); }
+        document.body.removeChild(ta);
+      });
+    }
+    function copyPrompt(idx) {
+      copyText(AI_PROMPT)
+        .then(function() { showProcMsg(idx, 'ok', 'പ്രോംപ്റ്റ് കോപ്പി ചെയ്തു. AI ചാറ്റിൽ പേസ്റ്റ് ചെയ്യുക.'); })
+        .catch(function() { showProcMsg(idx, 'warn', 'കോപ്പി ചെയ്യാനായില്ല. ബ്രൗസർ അനുമതി പരിശോധിക്കുക.'); });
+    }
+    function noticePngBlob(idx) {
+      const img = document.getElementById('notice_img_' + idx);
+      if (!img) return Promise.resolve(null);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      return new Promise(function(res) { canvas.toBlob(res, 'image/png'); });
+    }
+    async function copyNoticeImage(idx) {
+      try {
+        const blob = await noticePngBlob(idx);
+        if (!blob) { showProcMsg(idx, 'warn', 'ചിത്രം ലഭ്യമല്ല.'); return; }
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        showProcMsg(idx, 'ok', 'ചിത്രം കോപ്പി ചെയ്തു. AI ചാറ്റിൽ പേസ്റ്റ് ചെയ്യുക.');
+      } catch (e) {
+        showProcMsg(idx, 'warn', 'ചിത്രം കോപ്പി ചെയ്യാനായില്ല. ചിത്രത്തിൽ റൈറ്റ്-ക്ലിക്ക് ചെയ്ത് "Copy image" തിരഞ്ഞെടുക്കുക (മൊബൈലിൽ ദീർഘനേരം അമർത്തുക).');
+      }
+    }
+    async function copyBoth(idx) {
+      try {
+        const blob = await noticePngBlob(idx);
+        if (!blob) { showProcMsg(idx, 'warn', 'ചിത്രം ലഭ്യമല്ല.'); return; }
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob, 'text/plain': new Blob([AI_PROMPT], { type: 'text/plain' }) })]);
+        showProcMsg(idx, 'ok', 'പ്രോംപ്റ്റും ചിത്രവും ഒന്നിച്ച് കോപ്പി ചെയ്തു. AI ചാറ്റിൽ ഒറ്റ പേസ്റ്റ് ചെയ്യുക. (ചിത്രം മാത്രമേ വരുന്നുള്ളൂ എങ്കിൽ "പ്രോംപ്റ്റ് മാത്രം" ബട്ടൺ കൂടി ഉപയോഗിക്കുക.)');
+      } catch (e) {
+        try {
+          await copyText(AI_PROMPT);
+          showProcMsg(idx, 'warn', 'ഈ ബ്രൗസർ രണ്ടും ഒന്നിച്ച് കോപ്പി ചെയ്യുന്നില്ല. പ്രോംപ്റ്റ് കോപ്പി ചെയ്തു; ഇനി "ചിത്രം മാത്രം" അമർത്തുക.');
+        } catch (e2) { showProcMsg(idx, 'warn', 'കോപ്പി ചെയ്യാനായില്ല. ബ്രൗസർ അനുമതി പരിശോധിക്കുക.'); }
+      }
+    }
+
+    function fillFormFromData(idx, d) {
+      ALL_KEYS.forEach(function(k) {
+        if (d[k] !== undefined && d[k] !== null && String(d[k]).trim() !== '') {
+          const el = document.getElementById('f_' + k + '_' + idx);
+          if (el) { el.value = String(d[k]).trim(); if (el.tagName === 'TEXTAREA') autoGrow(el); }
+        }
+      });
+      markNeedsReview(idx);
+      renderCompare(idx);
+    }
+    function fillFromPastedJson(idx) {
+      const raw = document.getElementById('f_ai_json_' + idx).value;
+      if (!raw.trim()) return;
+      const d = extractJson(raw);
+      if (!d) { showProcMsg(idx, 'warn', 'JSON വായിക്കാനായില്ല. AI നൽകിയ { ... } ഭാഗം മുഴുവൻ പേസ്റ്റ് ചെയ്യുക (valid JSON മാത്രം).'); return; }
+      fillFormFromData(idx, d);
+      showProcMsg(idx, 'ok', 'വിവരങ്ങൾ ഫോമിൽ നിറച്ചു. kavu_id മാച്ച് പരിശോധിക്കുന്നു... താഴെ പരിശോധിച്ച് എഡിറ്റ് ചെയ്യുക.');
+      autoMatchKavuIdField(idx);
+    }
+
+    /* പഴയത് (ചുവപ്പ്) vs പുതിയത് (പച്ച) */
+    let cmpTimer = null;
+    function onFormEdit(idx) { clearTimeout(cmpTimer); cmpTimer = setTimeout(function() { renderCompare(idx); }, 250); }
+    function renderCompare(idx) {
+      const info = existingKavuCache[idx];
+      ALL_KEYS.forEach(function(k) {
+        const row = document.getElementById('row_' + k + '_' + idx);
+        if (!row) return;
+        const oldBox = document.getElementById('old_' + k + '_' + idx);
+        const oldTxt = document.getElementById('oldtxt_' + k + '_' + idx);
+        const inp = document.getElementById('f_' + k + '_' + idx);
+        row.classList.remove('has-old', 'chg', 'same');
+        oldBox.classList.add('hidden');
+        if (!info) return;
+        const o = String(info[k] == null ? '' : info[k]).trim();
+        if (!o) return;
+        const n = inp.value.trim();
+        const same = o.replace(/\s+/g, ' ') === n.replace(/\s+/g, ' ');
+        oldTxt.textContent = o;
+        oldTxt.className = 'cmp-cell ' + (same ? 'cmp-same' : 'cmp-old');
+        oldBox.querySelector('button').style.display = same ? 'none' : '';
+        oldBox.classList.remove('hidden');
+        row.classList.add('has-old', same ? 'same' : 'chg');
+      });
+    }
+
+    /* കാവ് മാച്ചിംഗ് */
+    function applyMatchResult(idx, res) {
+      const idInput = document.getElementById('f_kavu_id_' + idx);
+      const wrapEl = document.getElementById('top_matches_wrap_' + idx);
+      const selectEl = document.getElementById('f_top_matches_' + idx);
+      const matches = (res && res.matches) ? res.matches : [];
+      selectEl.innerHTML = '<option value="">-- പുതിയ കാവ് ആയി ചേർക്കുക (ID ഒഴിച്ചിടുക) --</option>';
+      if (matches.length > 0) {
+        matches.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.kavu_id;
+          opt.textContent = 'ID: ' + m.kavu_id + ' — ' + m.kavu_name + ' (' + (m.place || '-') + ', ' + (m.district || '-') + ') [' + m.score + '%]';
+          selectEl.appendChild(opt);
+        });
+        wrapEl.classList.remove('hidden');
+      } else wrapEl.classList.add('hidden');
+
+      if (res && res.bestMatch && res.bestMatch.kavu_id) {
+        idInput.value = res.bestMatch.kavu_id;
+        selectEl.value = res.bestMatch.kavu_id;
+        showProcMsg(idx, 'ok', 'ഏറ്റവും അനുയോജ്യമായ മാച്ച്: ID ' + res.bestMatch.kavu_id + ' (' + res.bestMatch.kavu_name + ', ' + res.bestMatch.place + ') — ' + res.bestMatch.score + '%.');
+        loadExistingKavuPreview(idx);
+      } else if (matches.length > 0) {
+        showProcMsg(idx, 'warn', 'ഒന്നിലധികം സാധ്യതയുള്ള കാവുകൾ കണ്ടെത്തി; ഡ്രോപ്പ്ഡൗണിൽ നിന്ന് ശരിയായ kavu_id തിരഞ്ഞെടുക്കുക.');
+      } else {
+        showProcMsg(idx, 'warn', 'കാവുകളുടെ ലിസ്റ്റിൽ മാച്ച് കണ്ടെത്തിയില്ല; പുതിയ കാവായി ചേർക്കാം.');
+      }
+    }
+    function autoMatchKavuIdField(idx) {
+      const kavuName = document.getElementById('f_kavu_name_' + idx).value.trim();
+      const place = document.getElementById('f_place_' + idx).value.trim();
+      const district = document.getElementById('f_district_' + idx).value.trim();
+      const wrapEl = document.getElementById('top_matches_wrap_' + idx);
+      if (!kavuName) { wrapEl.classList.add('hidden'); return; }
+      if (!kavuCsvOk) { showProcMsg(idx, 'warn', 'കാവ് ലിസ്റ്റ് ലോഡ് ആയിട്ടില്ല; "ലിസ്റ്റ് പുതുക്കുക" അമർത്തി വീണ്ടും ശ്രമിക്കുക. kavu_id കൈകൊണ്ട് നൽകാം.'); return; }
+      applyMatchResult(idx, localTopMatches(kavuName, place, district, 5));
+    }
+    function onSelectTopMatch(idx) {
+      document.getElementById('f_kavu_id_' + idx).value = document.getElementById('f_top_matches_' + idx).value || '';
+      loadExistingKavuPreview(idx);
+    }
+
+    async function loadExistingKavuPreview(idx) {
+      const kavuId = document.getElementById('f_kavu_id_' + idx).value.trim();
+      const boxEl = document.getElementById('existing_kavu_box_' + idx);
+      const bodyEl = document.getElementById('existing_kavu_body_' + idx);
+      if (!kavuId) {
+        delete existingKavuCache[idx];
+        boxEl.classList.add('hidden'); bodyEl.innerHTML = '';
+        renderCompare(idx);
+        return;
+      }
+      boxEl.classList.remove('hidden');
+      bodyEl.innerHTML = 'നിലവിലുള്ള വിവരങ്ങൾ പരിശോധിക്കുന്നു...';
+      try {
+        const info = await api('getExistingKavuDetails', { pin: adminPinVerified, kavuId: kavuId });
+        if (!info) {
+          delete existingKavuCache[idx];
+          bodyEl.innerHTML = '<span style="color:var(--warn-text);">ID <strong>' + escapeHtml(kavuId) + '</strong> നിലവിൽ ഷീറ്റിൽ ഇല്ല (പുതിയ കാവായി ചേർക്കാം).</span>';
+          renderCompare(idx);
+          return;
+        }
+        existingKavuCache[idx] = info;
+        bodyEl.innerHTML =
+          '<div class="wrapall"><strong>കാവ്:</strong> ' + escapeHtml(info.kavu_name || '-') + ' (' + escapeHtml(info.place || '-') + ', ' + escapeHtml(info.district || '-') + ') | <strong>Status:</strong> ' + escapeHtml(info.status || '-') + '</div>' +
+          '<div class="cmp-legend" style="margin-top:6px;"><span style="color:#b91c1c;">🟥 ചുവപ്പ് = ഷീറ്റിൽ ഇപ്പോൾ ഉള്ളത്</span><span style="color:#15803d;">🟩 പച്ച = പുതിയത് (നേരിട്ട് എഡിറ്റ് ചെയ്യാം)</span><span style="color:#6b7280;">ചാരനിറം = മാറ്റമില്ല</span></div>' +
+          '<div class="actions-bar" style="margin-top:6px;">' +
+          '<button type="button" class="btn btn-secondary" onclick="copyAllOld(' + idx + ', true)">ഒഴിഞ്ഞ ഫീൽഡുകളിൽ മാത്രം പഴയത് പകർത്തുക</button>' +
+          '<button type="button" class="btn btn-gold" onclick="copyAllOld(' + idx + ', false)">എല്ലാ പഴയ വിവരങ്ങളും പകർത്തുക</button></div>';
+        renderCompare(idx);
+      } catch (err) { bodyEl.innerHTML = '<span style="color:var(--warn-text);">വിവരങ്ങൾ എടുക്കുന്നതിൽ പിഴവ്: ' + escapeHtml(err.message) + '</span>'; }
+    }
+
+    function copyOld(idx, k) {
+      const info = existingKavuCache[idx], el = document.getElementById('f_' + k + '_' + idx);
+      if (!info || !el) return;
+      el.value = info[k] || '';
+      if (el.tagName === 'TEXTAREA') autoGrow(el);
+      markNeedsReview(idx);
+      renderCompare(idx);
+    }
+    function copyAllOld(idx, onlyEmpty) {
+      const info = existingKavuCache[idx];
+      if (!info) return;
+      ALL_KEYS.forEach(function(k) {
+        const el = document.getElementById('f_' + k + '_' + idx);
+        if (!el || !info[k]) return;
+        if (onlyEmpty && el.value.trim()) return;
+        el.value = info[k];
+        if (el.tagName === 'TEXTAREA') autoGrow(el);
+      });
+      markNeedsReview(idx);
+      renderCompare(idx);
+      showProcMsg(idx, 'ok', onlyEmpty ? 'ഒഴിഞ്ഞ ഫീൽഡുകളിൽ പഴയ വിവരങ്ങൾ പകർത്തി.' : 'എല്ലാ പഴയ വിവരങ്ങളും ഫോമിലേക്ക് പകർത്തി.');
+    }
+
+    async function approveNoticeRow(idx, rowIndex, forceOverwrite) {
+      const msgEl = document.getElementById('proc_msg_' + idx);
+      const val = id => document.getElementById(id + '_' + idx).value.trim();
+      if (!document.getElementById('f_reviewed_' + idx).checked) { showProcMsg(idx, 'warn', 'ആദ്യം ഫോം പരിശോധിച്ച് "പരിശോധിച്ചു" ടിക്ക് ചെയ്യുക.'); return; }
+      if (!val('f_kavu_name')) { showProcMsg(idx, 'warn', 'kavu_name നിർബന്ധമാണ്.'); return; }
+      showProcMsg(idx, 'ok', forceOverwrite ? 'വീണ്ടും അപ്‌ഡേറ്റ് ചെയ്യുന്നു...' : 'പരിശോധിച്ച് അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
+
+      const fields = {};
+      ALL_KEYS.forEach(function(k) { fields[k] = val('f_' + k); });
+      const data = {
+        pin: adminPinVerified, pendingRowIndex: rowIndex, forceOverwrite: Boolean(forceOverwrite),
+        kavu_id: val('f_kavu_id'), image_path: val('f_img_path'),
+        kavu_name: fields.kavu_name, place: fields.place, district: fields.district,
+        start_date: fields.start_date, end_date: fields.end_date, fields: fields
+      };
+      try {
+        const res = await api('approveAndSyncNotice', data);
+        if (res && res.warning) {
+          msgEl.className = 'alert alert-warn';
+          msgEl.innerHTML = '<div>' + escapeHtml(res.message) + '</div>' +
+            '<div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-gold" onclick="approveNoticeRow(' + idx + ', ' + rowIndex + ', true)">അതെ, വീണ്ടും അപ്‌ഡേറ്റ് ചെയ്യുക</button></div>';
+          return;
+        }
+        showProcMsg(idx, 'ok', (res && res.message) || 'മെയിൻ ഷീറ്റിലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു (status = yes).');
+      } catch (err) { showProcMsg(idx, 'warn', 'പിഴവ്: ' + err.message); }
+    }
+
+    /* ====================== തുടക്കം ====================== */
+    loadKavuCsv();
+    (async function init() {
+      const s = readSession();
+      if (s) {
+        try { const who = await api('login', { pin: s.pin }); enterStaff(s.pin, false, who); return; }
+        catch (e) { clearSession(); }
+      }
+      if (location.hash === '#staff') showMode('staff');
+    })();
+  </script>
+</body>
+</html>
