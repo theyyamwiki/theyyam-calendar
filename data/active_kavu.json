@@ -1,6 +1,6 @@
 {
-  "exported_at": "2026-12-06T22:04:50+05:30",
-  "total_yes_records": 177,
+  "exported_at": "2026-12-07T22:04:55+05:30",
+  "total_yes_records": 176,
   "kavu_list": [
     {
       "kavu_id": "kav_0004",
@@ -48,7 +48,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "https://i.ibb.co/8g3wpcy9/parassini-eng.png",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0007",
@@ -96,7 +98,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0006",
@@ -144,7 +148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0011",
@@ -192,7 +198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0009",
@@ -240,7 +248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0010",
@@ -288,7 +298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kavu_id",
@@ -336,7 +348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/Notice/queue/1796178669438_8ebb_queue_notice.jpg",
-      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg"
+      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0012",
@@ -384,7 +398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0001",
@@ -432,7 +448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/Notice/queue/1796178669438_8ebb_queue_notice.jpg",
-      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg"
+      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0013",
@@ -480,7 +498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0014",
@@ -528,16 +548,18 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0002",
       "kavu_name": "നീലിയാർ കോട്ടം ",
       "place": "മങ്ങാട്ടുപറമ്പ്‌  ,ധർമശാല ",
       "district": "കണ്ണൂർ",
-      "start_date": "2026-12-04",
-      "end_date": "2026-12-04",
-      "kollavarsham": "വൃശ്ചികം 18",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-07",
+      "kollavarsham": "വൃശ്ചികം 21",
       "theyyam_list": "നീലിയാർ ഭഗവതി ",
       "description": "നീലിയാർ ഭഗവതി  ഭഗവതിയുടെ പുറപ്പാട് വൈകുന്നേരം 5 മണി ",
       "status": "yes",
@@ -576,7 +598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/Notice/queue/1796178669438_8ebb_queue_notice.jpg",
-      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg"
+      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0564",
@@ -624,7 +648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0003",
@@ -672,7 +698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/Notice/queue/1796178669438_8ebb_queue_notice.jpg",
-      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg"
+      "image_url_hi": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/theyyam-notices/queue/1796258274356_e38b_queue_notice.jpg",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0015",
@@ -720,7 +748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0016",
@@ -768,7 +798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0018",
@@ -783,7 +815,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/1001940074_1796614838516.jpg",
       "kavu_name_e": "Kolathur Kundamkuzhi Nagaram Varikkulam Sree Chooliyar Bhagavathi Kshetram",
       "place_e": "Kolathur Kundamkuzhi Nagaram Varikkulam",
       "district_e": "Kasaragod",
@@ -816,7 +848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0019",
@@ -864,22 +898,24 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0020",
-      "kavu_name": "ചെറുകുന്ന് കാവിനിശ്ശേരി മുച്ചിലോട്ട് ഭഗവതി ക്ഷേത്രം",
-      "place": "ചെറുകുന്ന് കാവിനിശ്ശേരി",
+      "kavu_name": "ചെറുകുന്ന് കവിണിശ്ശേരി മുച്ചിലോട്ട് ഭഗവതി ക്ഷേത്രം",
+      "place": "ചെറുകുന്ന് കവിണിശ്ശേരി",
       "district": "കണ്ണൂർ",
       "start_date": "2026-12-07",
       "end_date": "2026-12-10",
       "kollavarsham": "വൃശ്ചികം 21-24",
-      "theyyam_list": "കണ്ണങ്ങാട്ട് ഭഗവതി, കുടിവീരൻ, മാടായിൽ ചാമുണ്ഡി, മുച്ചിലോട്ട് ഭഗവതി, നരമ്പിൽ ഭഗവതി, പുലിയൂർ കണ്ണൻ, പുലിയൂർകാളി, വിഷ്ണുമൂർത്തി",
+      "theyyam_list": "കണ്ണങ്ങാട്ട് ഭഗവതി, കുടിവീരൻ, മടയിൽ ചാമുണ്ഡി, മുച്ചിലോട്ട് ഭഗവതി, നരമ്പിൽ ഭഗവതി, പുലിയൂർ കണ്ണൻ, പുലിയൂർകാളി, വിഷ്ണുമൂർത്തി",
       "description": "",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/e6YUyzMWyMKZv6Ew5",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/kavinisseri-muchi-2026_1796605176413.jpg",
       "kavu_name_e": "Cherukunnu Kavinisseri Muchilottu Bhagavathi Kshetram",
       "place_e": "Cherukunnu Kavinisseri",
       "district_e": "Kannur",
@@ -902,7 +938,7 @@
       "parassini_madappura": "",
       "kativanur_veeran": "",
       "kandanar_kelan": "",
-      "muchilot_bhagavathy": "",
+      "muchilot_bhagavathy": "yes",
       "perumkaliyattam": "",
       "thalappoli": "",
       "theyyam_kettu": "",
@@ -912,7 +948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0021",
@@ -927,7 +965,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_21_1796633881359.jpg",
       "kavu_name_e": "Irinave Ayyoth Aringalayan Tharavadu Gulikan Devasthanam",
       "place_e": "Irinave Ayyoth",
       "district_e": "Kannur",
@@ -960,7 +998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kannur-irinave-ayyoth-aringalayan-tharavadu-gulikan-devasthanam/",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0022",
@@ -975,7 +1015,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/kav_0022_1796615934133.jpg",
       "kavu_name_e": "Kunhimangalam Malliyottu Puthiyapurayil Tharavadu Kalari",
       "place_e": "Kunhimangalam Malliyottu Puthiyapurayil",
       "district_e": "Kannur",
@@ -1008,11 +1048,13 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0023",
-      "kavu_name": "മടിക്കൈ കാക്കാട്ട് പുതിയ വീട്ടിൽ വിഷ്ണുമൂർത്തി ദേവസ്ഥാനം",
+      "kavu_name": "മടിക്കൈ കക്കാട്ട് പുതിയ വീട്ടിൽ വിഷ്ണുമൂർത്തി ദേവസ്ഥാനം",
       "place": "മടിക്കൈ കാക്കാട്ട്",
       "district": "കാസർഗോഡ്",
       "start_date": "2026-12-07",
@@ -1022,8 +1064,8 @@
       "description": "D2: 11:00 ചാമുണ്ഡേശ്വരി; 12:00 വിഷ്ണുമൂർത്തി; D3: 00:30 വയനാട്ടുകുലവൻ; 11:00 ചാമുണ്ഡേശ്വരി; 12:00 വിഷ്ണുമൂർത്തി; D4: 10:00 ചാമുണ്ഡേശ്വരി; 15:00 വിഷ്ണുമൂർത്തി; 15:30 കര ഗുളികൻ; 22:00 പേതളൻ;",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/iZYohGpBgTihmWB29",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_23_1796635732009.jpg",
       "kavu_name_e": "Madikkai Kakkatt Puthiya Veettil Vishnumurthi Devasthanam",
       "place_e": "Madikkai Kakkatt",
       "district_e": "Kasaragod",
@@ -1056,7 +1098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kasaragod-madikkai-kakkatt-puthiya-veettil-vishnumurthi-devasthanam/",
+      "upload_gh": true
     },
     {
       "kavu_id": "kav_0024",
@@ -1069,9 +1113,9 @@
       "theyyam_list": "ഭഗവതി, തലച്ചിലോൻ, ഈങ്ങിലേരി ഉണിക്കേളു നായർ, കാരണവർ, നാഗകന്നി",
       "description": "06:30 ഭഗവതി; 09:30 തലച്ചിലോൻ; 11:00 ഈങ്ങിലേരി ഉണിക്കേളു നായർ; 13:30 കാരണവർ;",
       "status": "yes",
-      "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "contact_no": "9048146007 / 9497078194 / 8078102962",
+      "googlemap_link": "https://maps.app.goo.gl/64Ty2hbg2deB4Sop8",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_24_1796634230063.jpg",
       "kavu_name_e": "Memunda Bank Road Sree Komath Paradevatha Kshetram",
       "place_e": "Memunda Bank Road",
       "district_e": "Kozhikode",
@@ -1104,11 +1148,13 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kozhikode-memunda-bank-road-sree-komath-paradevatha-kshetram/",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0025",
-      "kavu_name": "പനയാൽ കാലിങ്കോത്ത് പെരുന്തട്ട തറവാട്",
+      "kavu_name": "പനയാൽ കളിംഗോത്ത്   പെരുന്തട്ട തറവാട്",
       "place": "പനയാൽ കാലിങ്കോത്ത്",
       "district": "കാസർഗോഡ്",
       "start_date": "2026-12-07",
@@ -1118,8 +1164,8 @@
       "description": "",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/iQPrqR6qujxQbHo5A",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_25_1796634111823.jpg",
       "kavu_name_e": "Panayal Kalingoth Perunthatta Tharavadu",
       "place_e": "Panayal Kalingoth",
       "district_e": "Kasaragod",
@@ -1152,7 +1198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kasaragod-panayal-kalingoth-perunthatta-tharavadu/",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0026",
@@ -1167,7 +1215,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_26_1796633548755.jpg",
       "kavu_name_e": "Panniyoor Pallivayal Sree Payattiyal Bhagavathi Kshetram",
       "place_e": "Panniyoor Pallivayal",
       "district_e": "Kannur",
@@ -1200,55 +1248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
-    },
-    {
-      "kavu_id": "kav_0027",
-      "kavu_name": "പരിയാരം കോരൻപീടിക ശ്രീ മുത്തപ്പൻ മടപ്പുര",
-      "place": "പരിയാരം കോരൻപീടിക",
-      "district": "കണ്ണൂർ",
-      "start_date": "2026-12-07",
-      "end_date": "2026-12-10",
-      "kollavarsham": "വൃശ്ചികം 20-24",
-      "theyyam_list": "തിരുവപ്പന, മുത്തപ്പൻ, ഗുളികൻ",
-      "description": "05:00 തിരുവപ്പന; 16:00 മുത്തപ്പൻ; 17:30 ഗുളികൻ;",
-      "status": "yes",
-      "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
-      "kavu_name_e": "Pariyaram Koranpeedika Sree Muthappan Madappura",
-      "place_e": "Pariyaram Koranpeedika",
-      "district_e": "Kannur",
-      "kollavarsham_e": "Vrischikam 20-24",
-      "theyyam_list_e": "Thiruvappana, Muthappan, Gulikan",
-      "description_e": "05:00 Thiruvappana; 16:00 Muthappan; 17:30 Gulikan;",
-      "kavu_name_h": "परियारम कोरन्पीटिक श्री मुत्तप्पन मटप्पुर",
-      "place_h": "परियारम कोरन्पीटिक",
-      "district_h": "कन्नूर",
-      "kollavarsham_h": "वृश्चिक 20-24",
-      "theyyam_list_h": "तिरुवप्पन, मुत्तप्पन, गुळिकन",
-      "description_h": "05:00 तिरुवप्पन; 16:00 मुत्तप्पन; 17:30 गुळिकन;",
-      "thirumuttam": "",
-      "thirumuttam_e": "",
-      "thirumuttam_h": "",
-      "scroll_box": "",
-      "scroll_box_e": "",
-      "scroll_box_h": "",
-      "neeliyar_kottam": "",
-      "parassini_madappura": "",
-      "kativanur_veeran": "",
-      "kandanar_kelan": "",
-      "muchilot_bhagavathy": "",
-      "perumkaliyattam": "",
-      "thalappoli": "",
-      "theyyam_kettu": "",
-      "thulu_theyyam": "",
-      "mookambika_gulikan": "",
-      "panchuruli": "",
-      "theechamundi_ottakolam": "",
-      "theekuttichathan": "",
-      "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kannur-panniyoor-pallivayal-sree-payattiyal-bhagavathi-kshetram/",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0028",
@@ -1261,9 +1263,9 @@
       "theyyam_list": "ഗുളികൻ, കണ്ണങ്ങാട്ട് ഭഗവതി, കൂവളംതട്ടിൽ ഭഗവതി, കുണ്ടോർ ചാമുണ്ഡി, പുലിയൂർ കണ്ണൻ, പുലിയൂർകാളി, രക്തചാമുണ്ഡി",
       "description": "",
       "status": "yes",
-      "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "contact_no": "9544886519 / 9497053947 / 7025769920",
+      "googlemap_link": "https://maps.app.goo.gl/FW4KPrtmMRee32yq8",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/kav_0028_1796607423860.jpg",
       "kavu_name_e": "Payyannur Kokkanisseri Sree Kannanghattu Bhagavathi Kshetram",
       "place_e": "Payyannur Kokkanisseri",
       "district_e": "Kannur",
@@ -1296,7 +1298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0029",
@@ -1310,8 +1314,8 @@
       "description": "06:00 കരിന്തിരി കണ്ണൻ നായർ; 09:00 പുലികണ്ടൻ, പുലിയൂർ കണ്ണൻ, വീരൻ, വീരർകാളി; 12:00 മുന്നായിരീശ്വരൻ, വിഷ്ണുമൂർത്തി; 12:30 പുതിയ ഭഗവതി; 13:00 ഗുളികൻ, കുണ്ടോർ ചാമുണ്ഡി, കുറത്തിയമ്മ; 14:00 പുലിയൂർകാളി; 15:00 പുള്ളിക്കരിങ്കാളി; 23:00 കാലപ്പുലി, കണ്ടപ്പുലിയൻ, മറപ്പുലിയൻ, പുലിമാരൻ;",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/vTPayYDGpFRSrGCH7",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_29_1796634834999.jpg",
       "kavu_name_e": "Perumbadav Eryam Sree Puliyoorkali Kshetram",
       "place_e": "Perumbadav Eryam",
       "district_e": "Kannur",
@@ -1344,7 +1348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kannur-perumbadav-eryam-sree-puliyoorkali-kshetram/",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0030",
@@ -1358,8 +1364,8 @@
       "description": "D2: 00:00 ഊർപഴശ്ശി, വേട്ടയ്ക്കൊരുമകൻ;",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/KMFqZrmD9sawNSMb6",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/row_30_1796635401096.jpg",
       "kavu_name_e": "Thaliparamba Panniyoor Koonam Sree Sastham Kottam",
       "place_e": "Thaliparamba Panniyoor Koonam",
       "district_e": "Kannur",
@@ -1392,7 +1398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "https://www.keralatheyyam.com/kannur-thaliparamba-koonam-sree-sastham-kottam",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0031",
@@ -1402,24 +1410,24 @@
       "start_date": "2026-12-07",
       "end_date": "2026-12-08",
       "kollavarsham": "വൃശ്ചികം 21-22",
-      "theyyam_list": "അങ്കക്കുളങ്ങര ഭഗവതി, ഗുളികൻ, കുണ്ടോർ ചാമുണ്ഡി, മാടായിൽ ചാമുണ്ഡി, മോന്തി കോലം, പൊട്ടൻ, വയനാട്ടുകുലവൻ, വിഷ്ണുമൂർത്തി",
-      "description": "",
+      "theyyam_list": "അങ്കകുളങ്ങര ഭഗവതി ,ഗുളികൻ  ,കുണ്ടോറചാമുണ്ഡി ,മോന്തിക്കോലം ,രക്തചാമുണ്ഡി ,മടയിൽചാമുണ്ഡി ,വിഷ്ണുമൂർത്തി പൊട്ടൻതെയ്യം, തൊണ്ടച്ചൻ",
+      "description": "D1:21:00 തോറ്റങ്ങൾ ; D2:00:00 തൊണ്ടച്ചൻ ; 12:30 മോന്തിക്കോലം ;02:00 പൊട്ടൻതെയ്യം ;09:00 അങ്കകുളങ്ങര ഭഗവതി ,10:30 ഗുളികൻ  ,09:30 കുണ്ടോറചാമുണ്ഡി  ,08:30 രക്തചാമുണ്ഡി ,10:00 മടയിൽചാമുണ്ഡി ,11:00 വിഷ്ണുമൂർത്തി",
       "status": "yes",
       "contact_no": "",
-      "googlemap_link": "",
-      "image_url": "",
+      "googlemap_link": "https://maps.app.goo.gl/UHZNJPPsHru9YDij9",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/1001940091_1796615641807.jpg",
       "kavu_name_e": "Trikaripur Kannamangalam Kazhakam Thattinu Thazhe Kavu",
       "place_e": "Trikaripur Kannamangalam Kazhakam",
       "district_e": "Kasaragod",
       "kollavarsham_e": "Vrischikam 21-22",
       "theyyam_list_e": "Ankakulangara Bhagavathi, Gulikan, Kundor Chamundi, Madayil Chamundi, Monthi Kolam, Pottan, Vayanattukulavan, Vishnumurthi",
-      "description_e": "",
+      "description_e": "D1:21:00 Thottangal ; D2:00:00 Thondachan ; 12:30 Monthikkolam ; 02:00 Pottan Theyyam ; 09:00 Ankakulangara Bhagavathi , 10:30 Gulikan , 09:30 Kundora Chamundi , 08:30 Raktha Chamundi , 10:00 Madayil Chamundi , 11:00 Vishnumoorth",
       "kavu_name_h": "तृक्करिप्पूर कण्णमंगलम कळकम तट्टिनु ताळे काव",
       "place_h": "तृक्करिप्पूर कण्णमंगलम कळकम",
       "district_h": "कासरगोड",
       "kollavarsham_h": "वृश्चिक 21-22",
       "theyyam_list_h": "अङ्कक्कुळङ्गर भगवती, गुळिकन, कुण्डोर चामुण्डी, माटायिल चामुण्डी, मोन्ती कोलम, पोट्टन, वयनाट्टुकुलवन, विष्णुमूर्ती",
-      "description_h": "",
+      "description_h": "D1:21:00 तोट्टंगल ; D2:00:00 तोंडच्चन ; 12:30 मोंतिक्कोलम ; 02:00 पोट्टन तेय्यम ; 09:00 अंककुलंगरा भगवती , 10:30 गुलिकन , 09:30 कुंडोरा चामुंडी , 08:30 रक्तचामुंडी , 10:00 मडयिल चामुंडी , 11:00 विष्णुमूर्ति",
       "thirumuttam": "",
       "thirumuttam_e": "",
       "thirumuttam_h": "",
@@ -1440,7 +1448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0032",
@@ -1488,7 +1498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0033",
@@ -1536,7 +1548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0034",
@@ -1584,7 +1598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0035",
@@ -1632,7 +1648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0036",
@@ -1680,7 +1698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0037",
@@ -1728,7 +1748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0038",
@@ -1776,7 +1798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0039",
@@ -1824,7 +1848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0040",
@@ -1872,7 +1898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0041",
@@ -1920,7 +1948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0042",
@@ -1968,7 +1998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0043",
@@ -2016,7 +2048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0044",
@@ -2064,7 +2098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0045",
@@ -2112,7 +2148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0046",
@@ -2160,7 +2198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0047",
@@ -2208,7 +2248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0048",
@@ -2256,7 +2298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0049",
@@ -2304,7 +2348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0050",
@@ -2352,7 +2398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0051",
@@ -2400,7 +2448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0052",
@@ -2448,7 +2498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0053",
@@ -2496,7 +2548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0054",
@@ -2544,7 +2598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0055",
@@ -2592,7 +2648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0056",
@@ -2640,7 +2698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0057",
@@ -2688,7 +2748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0058",
@@ -2736,7 +2798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0059",
@@ -2784,7 +2848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0060",
@@ -2832,7 +2898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0061",
@@ -2880,7 +2948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0062",
@@ -2928,7 +2998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0063",
@@ -2976,7 +3048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0064",
@@ -3024,7 +3098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0065",
@@ -3072,7 +3148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0066",
@@ -3120,7 +3198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0067",
@@ -3168,7 +3248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0068",
@@ -3216,7 +3298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0069",
@@ -3264,7 +3348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0070",
@@ -3312,7 +3398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0071",
@@ -3360,7 +3448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0072",
@@ -3408,7 +3498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0073",
@@ -3456,7 +3548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0074",
@@ -3504,7 +3598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0075",
@@ -3552,7 +3648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0076",
@@ -3600,7 +3698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0077",
@@ -3648,7 +3748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0079",
@@ -3696,7 +3798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0080",
@@ -3744,7 +3848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0081",
@@ -3792,7 +3898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0082",
@@ -3840,7 +3948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0083",
@@ -3888,7 +3998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0084",
@@ -3936,7 +4048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0085",
@@ -3984,7 +4098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0086",
@@ -4032,7 +4148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0087",
@@ -4080,7 +4198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0088",
@@ -4128,7 +4248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0089",
@@ -4176,7 +4298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0090",
@@ -4224,7 +4348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0091",
@@ -4272,7 +4398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0092",
@@ -4320,7 +4448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0093",
@@ -4368,7 +4498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0094",
@@ -4416,7 +4548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0095",
@@ -4464,7 +4598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0096",
@@ -4512,7 +4648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0097",
@@ -4560,7 +4698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0098",
@@ -4608,7 +4748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0099",
@@ -4656,7 +4798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0100",
@@ -4704,7 +4848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0101",
@@ -4752,7 +4898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0102",
@@ -4800,7 +4948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0103",
@@ -4848,7 +4998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0104",
@@ -4896,7 +5048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0105",
@@ -4944,7 +5098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0106",
@@ -4992,7 +5148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0107",
@@ -5040,7 +5198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0108",
@@ -5088,7 +5248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0109",
@@ -5136,7 +5298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0116",
@@ -5184,7 +5348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0008",
@@ -5232,7 +5398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0110",
@@ -5280,7 +5448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0111",
@@ -5328,7 +5498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0112",
@@ -5376,7 +5548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0113",
@@ -5424,7 +5598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0114",
@@ -5472,7 +5648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0115",
@@ -5520,7 +5698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0117",
@@ -5568,7 +5748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0118",
@@ -5616,7 +5798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0119",
@@ -5664,7 +5848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0120",
@@ -5712,7 +5898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0121",
@@ -5760,7 +5948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0122",
@@ -5808,7 +5998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0123",
@@ -5856,7 +6048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0124",
@@ -5904,7 +6098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0125",
@@ -5952,7 +6148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0126",
@@ -6000,7 +6198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0127",
@@ -6048,7 +6248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0128",
@@ -6096,7 +6298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0129",
@@ -6144,7 +6348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0130",
@@ -6192,7 +6398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0131",
@@ -6240,7 +6448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0132",
@@ -6288,7 +6498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0133",
@@ -6336,7 +6548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0134",
@@ -6384,7 +6598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0135",
@@ -6432,7 +6648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0136",
@@ -6480,7 +6698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0137",
@@ -6528,7 +6748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0138",
@@ -6576,7 +6798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0139",
@@ -6624,7 +6848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0140",
@@ -6672,7 +6898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0141",
@@ -6720,7 +6948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0142",
@@ -6768,7 +6998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0143",
@@ -6816,7 +7048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0144",
@@ -6864,7 +7098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0145",
@@ -6912,7 +7148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0146",
@@ -6960,7 +7198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0147",
@@ -7008,7 +7248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0148",
@@ -7056,7 +7298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0149",
@@ -7104,7 +7348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0150",
@@ -7152,7 +7398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0151",
@@ -7200,7 +7448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0152",
@@ -7248,7 +7498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0153",
@@ -7296,7 +7548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0154",
@@ -7344,7 +7598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0155",
@@ -7392,7 +7648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0156",
@@ -7440,7 +7698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0157",
@@ -7488,7 +7748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0158",
@@ -7536,7 +7798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0159",
@@ -7584,7 +7848,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0160",
@@ -7632,7 +7898,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0161",
@@ -7680,7 +7948,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0162",
@@ -7728,7 +7998,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0163",
@@ -7776,7 +8048,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0164",
@@ -7824,7 +8098,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0165",
@@ -7872,7 +8148,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0166",
@@ -7920,7 +8198,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0167",
@@ -7968,7 +8248,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0168",
@@ -8016,7 +8298,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0169",
@@ -8064,7 +8348,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0170",
@@ -8112,7 +8398,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0171",
@@ -8160,7 +8448,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0172",
@@ -8208,7 +8498,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0173",
@@ -8256,7 +8548,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0174",
@@ -8304,7 +8598,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0175",
@@ -8352,7 +8648,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0005",
@@ -8400,7 +8698,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0176",
@@ -8448,7 +8748,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     },
     {
       "kavu_id": "kav_0177",
@@ -8496,7 +8798,9 @@
       "theechamundi_ottakolam": "",
       "theekuttichathan": "",
       "image_url_en": "",
-      "image_url_hi": ""
+      "image_url_hi": "",
+      "site link": "",
+      "upload_gh": false
     }
   ]
 }
