@@ -82,7 +82,7 @@
       <h1>തെയ്യം കലണ്ടർ</h1>
       <small id="subtitle">നോട്ടീസ് അയക്കുക</small>
     </div>
-    <button type="button" class="tab-btn" id="modeBtn" onclick="toggleMode()">സ്റ്റാഫ് ലോഗിൻ</button>
+    <button type="button" class="tab-btn" id="modeBtn" onclick="toggleMode()">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</button>
   </header>
 
   <main class="container">
@@ -100,6 +100,12 @@
 
       <label for="pubFile">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP)</label>
       <input type="file" id="pubFile" accept="image/jpeg,image/png,image/webp" onchange="onPubFile(this)" />
+      <div class="paste-zone">
+        📋 ചിത്രം കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ പേജിൽ <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
+        <div class="actions-bar" style="margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="pasteImageBtn('public')">ക്ലിപ്ബോർഡിൽ നിന്ന് ചിത്രം പേസ്റ്റ് ചെയ്യുക</button>
+        </div>
+      </div>
       <div id="pubPreview" class="preview-box hidden"><img id="pubPreviewImg" alt="പ്രിവ്യൂ" /></div>
 
       <div id="pubDupBox" class="alert alert-warn hidden">
@@ -112,12 +118,12 @@
       </div>
       <div id="pubMsg" class="hidden"></div>
 
-      <div class="staff-link"><a onclick="showMode('staff')">സ്റ്റാഫ് ലോഗിൻ</a></div>
+      <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
     </section>
 
-    <!-- ===================== സ്റ്റാഫ് ===================== -->
+    <!-- ===================== ടീം ===================== -->
     <section id="staffSection" class="card hidden">
-      <h2>സ്റ്റാഫ് ലോഗിൻ</h2>
+      <h2>തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</h2>
 
       <div id="staffBar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -192,6 +198,12 @@
 
           <label for="modFile">പുതിയ ചിത്രം (ഓപ്ഷണൽ)</label>
           <input type="file" id="modFile" accept="image/jpeg,image/png,image/webp" onchange="onModFile(this)" />
+          <div class="paste-zone">
+            📋 ചിത്രം കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
+            <div class="actions-bar" style="margin-top:8px;">
+              <button type="button" class="btn btn-secondary" onclick="pasteImageBtn('mod')">ക്ലിപ്ബോർഡിൽ നിന്ന് ചിത്രം പേസ്റ്റ് ചെയ്യുക</button>
+            </div>
+          </div>
           <div id="modPreview" class="preview-box hidden"><img id="modPreviewImg" alt="പ്രിവ്യൂ" /></div>
 
           <div class="actions-bar">
@@ -295,8 +307,8 @@
       const staff = m === 'staff';
       document.getElementById('publicSection').classList.toggle('hidden', staff);
       document.getElementById('staffSection').classList.toggle('hidden', !staff);
-      document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'സ്റ്റാഫ് ലോഗിൻ';
-      document.getElementById('subtitle').textContent = staff ? 'സ്റ്റാഫ് പാനൽ' : 'നോട്ടീസ് അയക്കുക';
+      document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'തെയ്യംകലണ്ടർ ടീം ലോഗിൻ';
+      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : 'നോട്ടീസ് അയക്കുക';
     }
     function toggleMode() { showMode(document.getElementById('staffSection').classList.contains('hidden') ? 'staff' : 'public'); }
 
@@ -455,20 +467,21 @@
       document.getElementById('pubNew').checked = false;
     }
 
-    async function onPubFile(input) {
+    function onPubFile(input) { handlePubFile(input.files && input.files[0], input); }
+    async function handlePubFile(f, input) {
       pubB64 = ''; pubHash = ''; pubDup = null;
       document.getElementById('pubDupBox').classList.add('hidden');
       document.getElementById('pubConfirm').checked = false;
       document.getElementById('pubMsg').className = 'hidden';
-      const f = input.files && input.files[0];
+      if (!input) document.getElementById('pubFile').value = '';   // പേസ്റ്റ് ചെയ്താൽ ഫയൽ ബോക്സ് ശൂന്യമാക്കും
       if (!f) { document.getElementById('pubPreview').classList.add('hidden'); return; }
-      if (OKMIME.indexOf(f.type) === -1) { setMsg('pubMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); input.value = ''; return; }
+      if (OKMIME.indexOf(f.type) === -1) { setMsg('pubMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); if (input) input.value = ''; return; }
       try {
         let dataUrl;
         if (f.size > 7 * 1024 * 1024) { dataUrl = await resizeToDataUrl(f, 2400, 0.88); pubMime = 'image/jpeg'; }
         else { dataUrl = await readAsDataUrl(f); pubMime = f.type; }
         pubB64 = dataUrl.split(',')[1] || '';
-        pubName = f.name || 'notice.jpg';
+        pubName = f.name || ('pasted_' + Date.now() + '.' + (f.type.split('/')[1] || 'png'));
         document.getElementById('pubPreviewImg').src = dataUrl;
         document.getElementById('pubPreview').classList.remove('hidden');
         pubHash = await sha256(f);
@@ -484,7 +497,7 @@
             }
           } catch (e) { /* ഡ്യൂപ്ലിക്കേറ്റ് പരിശോധന പരാജയപ്പെട്ടാലും അയക്കാം */ }
         }
-      } catch (e) { setMsg('pubMsg', 'warn', e.message); input.value = ''; }
+      } catch (e) { setMsg('pubMsg', 'warn', e.message); if (input) input.value = ''; }
     }
 
     async function pubSubmit() {
@@ -615,16 +628,18 @@
       } catch (err) { setMsg('modMsg', 'warn', 'പിഴവ്: ' + err.message); }
     }
 
-    async function onModFile(input) {
-      const f = input.files && input.files[0];
+    function onModFile(input) { handleModFile(input.files && input.files[0], input); }
+    async function handleModFile(f, input) {
       modImgDataUrl = '';
+      if (!input) document.getElementById('modFile').value = '';   // പേസ്റ്റ് ചെയ്താൽ ഫയൽ ബോക്സ് ശൂന്യമാക്കും
       if (!f) { document.getElementById('modPreview').classList.add('hidden'); return; }
-      if (OKMIME.indexOf(f.type) === -1) { setMsg('modMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); input.value = ''; return; }
+      if (OKMIME.indexOf(f.type) === -1) { setMsg('modMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); if (input) input.value = ''; return; }
       try {
         modImgDataUrl = await resizeToDataUrl(f, 2000, 0.85);
         document.getElementById('modPreviewImg').src = modImgDataUrl;
         document.getElementById('modPreview').classList.remove('hidden');
-      } catch (e) { setMsg('modMsg', 'warn', e.message); input.value = ''; }
+        setMsg('modMsg', 'ok', 'ചിത്രം ചേർത്തു. "സേവ് ചെയ്യുക" അമർത്തുമ്പോൾ അയക്കും.');
+      } catch (e) { setMsg('modMsg', 'warn', e.message); if (input) input.value = ''; }
     }
 
     async function modSave() {
@@ -818,11 +833,43 @@
       }
     }
 
+    // ഇപ്പോൾ ഏത് പേജ് / പാനൽ ആണ് തുറന്നിരിക്കുന്നത് എന്ന് നോക്കി പേസ്റ്റ് ശരിയായ സ്ഥലത്തേക്ക് വിടും
+    function activePasteTarget() {
+      if (!document.getElementById('publicSection').classList.contains('hidden')) return 'public';
+      if (adminPinVerified && adminRole === 'admin') return 'admin';
+      if (adminPinVerified && adminRole === 'moderator' && !document.getElementById('modForm').classList.contains('hidden')) return 'mod';
+      return '';
+    }
+    function toImageFile(blob) { return new File([blob], '', { type: blob.type }); }
+
+    async function pasteImageBtn(kind) {
+      try {
+        const items = await navigator.clipboard.read();
+        let blob = null;
+        for (const it of items) {
+          for (const ty of it.types) { if (ty.indexOf('image/') === 0 && !blob) blob = await it.getType(ty); }
+        }
+        if (!blob) { setMsg(kind === 'public' ? 'pubMsg' : 'modMsg', 'warn', 'ക്ലിപ്ബോർഡിൽ ചിത്രം ഇല്ല. ആദ്യം ചിത്രം കോപ്പി ചെയ്യുക.'); return; }
+        if (kind === 'public') await handlePubFile(toImageFile(blob), null);
+        else await handleModFile(toImageFile(blob), null);
+      } catch (e) {
+        setMsg(kind === 'public' ? 'pubMsg' : 'modMsg', 'warn', 'ക്ലിപ്ബോർഡ് വായിക്കാനായില്ല. ബ്രൗസർ അനുമതി നൽകുക, അല്ലെങ്കിൽ Ctrl+V ഉപയോഗിക്കുക.');
+      }
+    }
+
     document.addEventListener('paste', function(e) {
-      if (!adminPinVerified || adminRole !== 'admin') return;
+      const target = activePasteTarget();
+      if (!target) return;
       const cd = e.clipboardData; if (!cd) return;
       let blob = null;
       for (const it of cd.items) { if (it.kind === 'file' && it.type.indexOf('image/') === 0) { blob = it.getAsFile(); break; } }
+      if (target === 'public' || target === 'mod') {
+        if (!blob) return;
+        e.preventDefault();
+        if (target === 'public') handlePubFile(toImageFile(blob), null);
+        else handleModFile(toImageFile(blob), null);
+        return;
+      }
       const text = cd.getData('text/plain');
       const t = e.target, inField = t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
       if (!blob && inField) return;
