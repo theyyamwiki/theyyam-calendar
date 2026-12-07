@@ -1,0 +1,17 @@
+{
+  "name": "തെയ്യം കലണ്ടർ — ടീം പോർട്ടൽ",
+  "short_name": "തെയ്യംകലണ്ടർ",
+  "description": "തെയ്യം കലണ്ടർ നോട്ടീസ് അപ്‌ലോഡ് & ടീം പാനൽ",
+  "start_url": "/s/",
+  "scope": "/s/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#00060d",
+  "theme_color": "#8b0000",
+  "lang": "ml",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
