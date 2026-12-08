@@ -11,11 +11,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="തെയ്യംകലണ്ടർ" />
-  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root { --crimson:#8b0000; --crimson-dark:#5c0000; --gold:#d4af37; --cream:#fffdf8; --ink:#1b1614; --muted:#6b5e58; --border:#e5d5c0; --ok-bg:#eefaf1; --ok-text:#166534; --warn-bg:#fff7ed; --warn-text:#9a3412; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:'Manjari',sans-serif; background:#f6efe4; color:var(--ink); line-height:1.55; }
+    body { margin:0; font-family:'Manjari','Noto Sans Devanagari',sans-serif; background:#f6efe4; color:var(--ink); line-height:1.55; }
     .topbar { background:linear-gradient(135deg,var(--crimson-dark),var(--crimson)); color:#fff; padding:16px 20px; border-bottom:3px solid var(--gold); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
     .brand h1 { margin:0; font-size:1.35rem; }
     .brand small { color:#fde68a; display:block; }
@@ -46,7 +46,7 @@
     .actions-bar { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
     .ai-box { background:#fdfaf5; border:1px solid var(--gold); border-radius:8px; padding:12px; margin-top:12px; }
     .ai-box h3 { margin:0 0 6px; font-size:1rem; color:var(--crimson); }
-    .ai-box textarea { min-height:110px; font-family:monospace; font-size:.85rem; }
+    .ai-box textarea { min-height:110px; font-family:inherit; font-size:.9rem; }
     .wrapall { white-space:pre-wrap; word-break:break-word; }
     .cmp-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:.85rem; font-weight:700; margin-bottom:8px; }
     .cmp-row { margin-bottom:10px; }
@@ -70,7 +70,7 @@
     .fold .cmp-cell { width:100%; }
     .tiny { padding:6px 10px; font-size:.82rem; }
     .gtitle { margin:20px 0 4px; padding:7px 10px; background:#f3e8d6; border-radius:6px; font-weight:700; color:var(--crimson); }
-    .tags { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2px 14px; }
+    .tags { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:2px 14px; }
     .frow.has-old.chg .fnew input, .frow.has-old.chg .fnew textarea { border:2px solid #16a34a; background:#f0fdf4; color:#15803d; font-weight:700; }
     .frow.has-old.same .fnew input, .frow.has-old.same .fnew textarea { border:2px solid #d1d5db; background:#f9fafb; color:#4b5563; }
     .resbtn { width:100%; justify-content:flex-start; text-align:left; margin-bottom:6px; }
@@ -83,6 +83,30 @@
     .st-yes { color:#15803d; font-weight:700; } .st-no { color:#b91c1c; font-weight:700; }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; }
     .st-PENDING { background:#fef3c7; color:#78350f; } .st-APPROVED, .st-AUTO_APPROVED { background:#dcfce7; color:#166534; } .st-REJECTED { background:#fee2e2; color:#991b1b; }
+
+    /* ---- മൊബൈൽ / ടച്ച് ---- */
+    html { -webkit-text-size-adjust:100%; }
+    button, input, select, textarea { font-family:inherit; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="file"], textarea, select { min-height:44px; font-size:16px; }
+    .btn { min-height:44px; }
+    .review-box input[type="checkbox"] { width:24px; height:24px; min-height:0; flex:none; }
+    .chk input, .tagbox input { width:22px; height:22px; min-height:0; flex:none; }
+    details.gdet { margin-top:14px; }
+    details.gdet > summary.gtitle { margin:0; min-height:44px; display:flex; align-items:center; cursor:pointer; }
+    .sticky-bar { position:sticky; bottom:0; z-index:5; background:var(--cream); border-top:2px solid var(--gold); padding:8px 0 6px; margin-top:14px; }
+    .sticky-bar .review-box { margin-top:0; }
+    .sticky-bar .actions-bar { margin-top:8px; }
+    @media (max-width:640px) {
+      .topbar { padding:12px 14px; }
+      .brand h1 { font-size:1.1rem; }
+      .container { margin:12px auto; padding:0 10px 40px; }
+      .card { padding:14px; border-radius:10px; }
+      .notice-item { padding:12px; }
+      .actions-bar { flex-direction:column; }
+      .actions-bar .btn { width:100%; }
+      .preview-box img { max-height:220px; }
+      #adminLoginBox > div[style*="display:flex"] { flex-direction:column; max-width:none !important; }
+    }
   </style>
 </head>
 <body>
@@ -240,29 +264,29 @@
     // API_URL ഇനി ഈ ഫയലിൽ അല്ല — s/config.js ഫയലിൽ ആണ് (index.html മാറ്റുമ്പോൾ തൊടേണ്ട)
     const KAVU_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNGag6i8HMIGdNbT1OIEK3j0QXaQIgMPGa8RMhrXHWof6heOy4DsUnup-z4zf2ByWyH6BiuEL983w3/pub?gid=0&single=true&output=csv';
 
-    const AI_PROMPT = [
-      'You are a strict phonetic transliterator and data extractor for North Malabar Theyyam festival notices written in Malayalam.',
-      'Read the attached notice image and reply with ONLY one valid JSON object (no explanation, no markdown code fence).',
-      '',
-      'RULES (NEVER TRANSLATE MEANINGS):',
-      '1. Names of deities, theyyams, rituals, places, kavus, tharavads and trusts must be phonetically transliterated into Latin script (for "_e" fields) and Devanagari (for "_h" fields). Never translate their meaning (e.g. Muthappan is not "grandfather"). Translate only ordinary descriptive words and times.',
-      '2. Fixed spellings: തോറ്റം = Thottam / तोट्टम, വെള്ളാട്ടം = Vellattam / वेल्लाट्टम, പുറപ്പാട് = Purappadu / पुरप्पाडु, കളിയാട്ടം = Kaliyattam / कलियाट्टम, കാവ് = Kavu / कावु, തറവാട് = Tharavad / तरावाड, പൈങ്കുട്ടി = Paimkutti, തിമിരി = Timiri / तिमिरी, എടനാട് = Edanadu.',
-      '3. start_date and end_date: strictly "yyyy-MM-dd" (e.g. 2026-12-13). Use the English-calendar date of the notice, not the Kollavarsham year. If only one day, end_date = start_date. "" if not in the notice.',
-      '4. kollavarsham: ONLY the Malayalam month and day(s) of the Kollavarsham date, e.g. "വൃശ്ചികം 27 - 28" (from "1202 വൃശ്ചികം 27, 28"). NEVER include the year (1202). Use Latin digits.',
-      '5. theyyam_list: comma-separated Malayalam theyyam names.',
-      '6. description (Malayalam): list EVERY ritual and theyyam in the notice (homam, deeparadhana, thottam, vellattam, purappadu, theyyams, thulabharam, annadanam etc.), day-wise. D1 = first festival day (first date in the notice), D2 = second day, and so on. Follow the day headings of the notice and keep the notice order; do not re-sort.',
-      '   Format: "D1: HH:MM name (type); HH:MM name (type); D2: HH:MM name; ...;" with 24-hour HH:MM and items separated by "; ". Theyyam names exactly as in the notice. Several theyyams at the same time: "06:00 A, B, C". Put the type in brackets (തോറ്റം / വെള്ളാട്ടം / പുറപ്പാട്) only when the notice says so; plain items have no brackets.',
-      '   Times: "രാവിലെ" or "from morning" without a time = 06:00; "ഉച്ചയ്ക്ക്" without a time = 12:00; "വൈകുന്നേരം" without a time = 17:00; "രാത്രി 8 മണി" = 20:00; "10 മണി" at night = 22:00; "12 മണി" at midnight = 00:00 and it stays under the same day D as listed in the notice. An item with no time at all is written without time, right after the previous item.',
-      '   EXAMPLE of the format only (do not copy these names): "D1: 06:00 ഗണപതി ഹോമം; 18:30 ദീപാരാധന; 20:00 വിഷ്ണുമൂർത്തി (തോറ്റം); 22:00 കുറത്തിയമ്മ (പുറപ്പാട്); 00:00 പൊട്ടൻ തെയ്യം; D2: 06:00 കുണ്ടൂർ ചാമുണ്ഡി, രക്തചാമുണ്ഡി, വിഷ്ണുമൂർത്തി; തുലാഭാരം; 12:00 അന്നദാനം;"',
-      '7. description_e: same D1/D2 structure with English phonetic transliteration. description_h: same structure in Devanagari Hindi phonetic transliteration.',
-      '8. place_e/place_h, district_e/district_h, kollavarsham_e/kollavarsham_h, theyyam_list_e/theyyam_list_h: phonetic transliteration (Latin / Devanagari) of the Malayalam values. contact_no and googlemap_link: only if printed in the notice.',
-      '9. thirumuttam, scroll_box (and their _e/_h versions): fill only if the notice has such special text; otherwise "".',
-      '10. Filter tag keys (neeliyar_kottam, parassini_madappura, kativanur_veeran, kandanar_kelan, muchilot_bhagavathy, perumkaliyattam, thalappoli, theyyam_kettu, thulu_theyyam, mookambika_gulikan, panchuruli, theechamundi_ottakolam, theekuttichathan): value "yes" if that theyyam/ritual (the key name is its transliterated name) appears in the notice, else "".',
-      '11. If something is not in the notice, use "" . Do not guess.',
-      '',
-      'JSON keys (exactly these):',
-      '{"kavu_name":"","place":"","district":"","start_date":"","end_date":"","kollavarsham":"","theyyam_list":"","description":"","contact_no":"","googlemap_link":"","kavu_name_e":"","place_e":"","district_e":"","kollavarsham_e":"","theyyam_list_e":"","description_e":"","kavu_name_h":"","place_h":"","district_h":"","kollavarsham_h":"","theyyam_list_h":"","description_h":"","thirumuttam":"","thirumuttam_e":"","thirumuttam_h":"","scroll_box":"","scroll_box_e":"","scroll_box_h":"","neeliyar_kottam":"","parassini_madappura":"","kativanur_veeran":"","kandanar_kelan":"","muchilot_bhagavathy":"","perumkaliyattam":"","thalappoli":"","theyyam_kettu":"","thulu_theyyam":"","mookambika_gulikan":"","panchuruli":"","theechamundi_ottakolam":"","theekuttichathan":""}'
-    ].join('\n');
+    const AI_PROMPT = `You are my Theyyam notice assistant for theyyamcalendar.in. From now on in this chat I will send ONLY a Malayalam Theyyam notice image, with no text. For every image work in two steps.
+
+STEP 1 - READ AND SHOW (Malayalam only, not JSON)
+Show a simple list (label: value) of: kavu_name, place, district, start_date, end_date, kollavarsham, theyyam_list, description (one line per day: D1, D2...), contact_no, googlemap_link, thirumuttam, scroll_box, and only the filter tags that are "yes" (neeliyar_kottam, parassini_madappura, kativanur_veeran, kandanar_kelan, muchilot_bhagavathy, perumkaliyattam, thalappoli, theyyam_kettu, thulu_theyyam, mookambika_gulikan, panchuruli, theechamundi_ottakolam, theekuttichathan; match by pronunciation, not exact spelling). Mark with a warning sign anything inferred or uncertain (district inferred, date calculated, item without a clock time, unclear text). End with: "തിരുത്തൽ ഉണ്ടോ? ഇല്ലെങ്കിൽ 'ശരി' എന്ന് പറയുക." Then stop and wait.
+Rules for step 1:
+1. Copy Malayalam names exactly as printed. Do not translate or correct spelling. Empty = "" (never guess, except district and date rules below).
+2. kavu_name = full name of kavu/kshethram/tharavad as printed; place = place name only.
+3. district: if printed, use it. If not, infer from the place ONLY when certain (Kasaragod, Kannur, Kozhikode, Wayanad, Malappuram, Palakkad, in Malayalam). If the place exists in more than one district or you are unsure, leave empty.
+4. start_date/end_date "yyyy-MM-dd". If the English date is printed use it exactly. If only the Kollavarsham date is printed: Gregorian year = Kollavarsham year + 824 (Chingam-Dhanu) or + 825 (Makaram-Karkidakam); approximate first days: Chingam Aug 17, Kanni Sep 17, Thulam Oct 18, Vrischikam Nov 17, Dhanu Dec 16, Makaram Jan 15, Kumbham Feb 13, Meenam Mar 15, Medam Apr 14, Edavam May 15, Mithunam Jun 15, Karkidakam Jul 17. One day: end = start. After-midnight items never change these dates.
+5. kollavarsham: Malayalam month and day(s) only, no year, Latin digits, e.g. "ധനു 20 - 23".
+6. theyyam_list: comma-separated Malayalam names of theyyams/deities only (no rituals, not "തോറ്റങ്ങൾ"/"വെള്ളാട്ടം"), as printed, no duplicates.
+7. description: day-wise, Theyyam-related items ONLY (theyyams, thottam, vellattam, purappadu, kavil kayaral, meleri koottal, kalasham, kaliyatta samapanam and similar). Leave out general temple items (nada thurakkal, ganapathi homam, deeparadhana, adichuthali, pooja, annadanam, thulabharam). If not clearly Theyyam-related, leave it out. Format "D1: HH:MM name (type); HH:MM name; D2: ...;" D1 = first festival day. Keep the notice's day blocks and order, 24-hour times, items separated by "; ", several theyyams at one time "06:00 A, B, C", bracket type (തോറ്റം)/(വെള്ളാട്ടം)/(പുറപ്പാട്) only if the notice says so, items without time written without time right after the previous item.
+   Times: രാവിലെ=06:00; ഉച്ചയ്ക്ക്=12:00; വൈകുന്നേരം=17:00; രാത്രി 8 മണി=20:00; "പകൽ 11.50"=11:50; 12 മണി at midnight=00:00; പുലർച്ചെ 5 മണി=05:00. After-midnight items stay under the day block where the notice prints them. For "മുതൽ ... വരെ" write only the start time. Words like "അസ്തമയ സമയം" with no clock time stay as words.
+8. contact_no, googlemap_link, thirumuttam, scroll_box: only if printed, else empty.
+
+STEP 2 - FINAL JSON (after I reply with edits or "ശരി")
+Apply my edits. Keep every Malayalam value, date, number and filter tag exactly as approved. Reply with ONLY one code block holding one valid JSON object: single-line string values, double quotes escaped, no trailing commas, every key present, "" when empty, keys in this order:
+kavu_name, place, district, start_date, end_date, kollavarsham, theyyam_list, description, contact_no, googlemap_link, kavu_name_e, place_e, district_e, kollavarsham_e, theyyam_list_e, description_e, kavu_name_h, place_h, district_h, kollavarsham_h, theyyam_list_h, description_h, thirumuttam, thirumuttam_e, thirumuttam_h, scroll_box, scroll_box_e, scroll_box_h, neeliyar_kottam, parassini_madappura, kativanur_veeran, kandanar_kelan, muchilot_bhagavathy, perumkaliyattam, thalappoli, theyyam_kettu, thulu_theyyam, mookambika_gulikan, panchuruli, theechamundi_ottakolam, theekuttichathan.
+Rules for _e (Latin) and _h (Devanagari): phonetically transliterate names of deities, theyyams, rituals, places, kavus, tharavads and trusts; NEVER translate their meaning (Muthappan is not "grandfather"); translate only ordinary descriptive words. description_e/_h keep the same D1/D2 structure, times, order and "; " separators (D1, D2 and digits stay Latin; only names and bracket types change). If a Malayalam value is empty, its _e/_h is empty.
+Fixed spellings (Latin / Devanagari): തോറ്റം Thottam/तोट्टम; വെള്ളാട്ടം Vellattam/वेल्लाट्टम; പുറപ്പാട് Purappadu/पुरप्पाडु; കളിയാട്ടം Kaliyattam/कलियाट्टम; കാവ് Kavu/कावु; തറവാട് Tharavad/तरावाड; പൈങ്കുട്ടി Paimkutti/पैंकुट्टि; തിമിരി Timiri/तिमिरी; എടനാട് Edanadu/एडनाडु.
+Districts: കാസർഗോഡ് Kasaragod/कासरगोड; കണ്ണൂർ Kannur/कन्नूर; കോഴിക്കോട് Kozhikode/कोझिकोड; വയനാട് Wayanad/वायनाड; മലപ്പുറം Malappuram/मलप्पुरम; പാലക്കാട് Palakkad/पालक्काड.
+Kollavarsham months: ചിങ്ങം Chingam/चिंगम; കന്നി Kanni/कन्नि; തുലാം Thulam/तुलाम; വൃശ്ചികം Vrischikam/वृश्चिकम; ധനു Dhanu/धनु; മകരം Makaram/मकरम; കുംഭം Kumbham/कुंभम; മീനം Meenam/मीनम; മേടം Medam/मेडम; ഇടവം Edavam/एडवम; മിഥുനം Mithunam/मिथुनम; കർക്കടകം Karkidakam/कर्कडकम (digits stay Latin).
+After the JSON, add nothing else. Then wait for the next notice image.`;
 
     const OKMIME = ['image/jpeg', 'image/png', 'image/webp'];
     let adminPinVerified = '', adminRole = '', staffName = '';
@@ -544,6 +568,9 @@
         document.getElementById('pubDupBox').classList.add('hidden');
         document.getElementById('pubPicked').className = 'hidden';
         document.getElementById('pubSearch').value = '';
+        document.getElementById('pubResults').innerHTML = '';
+        document.getElementById('pubNew').checked = false;
+        document.getElementById('pubConfirm').checked = false;
         pubB64 = ''; pubHash = ''; pubDup = null; pubKavu = '';
       } catch (e) { setMsg('pubMsg', 'warn', e.message); }
       btn.disabled = false; btn.textContent = 'അയക്കുക';
@@ -693,9 +720,14 @@
       btn.disabled = true; btn.textContent = 'സേവ് ചെയ്യുന്നു...';
       try {
         const r = await api('moderatorSubmitUpdate', payload);
+        modCurrent = ''; modImgDataUrl = '';
+        document.getElementById('modForm').classList.add('hidden');
+        document.getElementById('modFile').value = '';
+        document.getElementById('modPreview').classList.add('hidden');
+        document.getElementById('modSearch').value = '';
+        document.getElementById('modResults').innerHTML = '';
         setMsg('modMsg', 'ok', r.message);
-        if (r.applied) await modSelect(modCurrent);
-        setMsg('modMsg', 'ok', r.message);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         loadMyUpdates();
       } catch (err) { setMsg('modMsg', 'warn', 'പിഴവ്: ' + err.message); }
       btn.disabled = false; btn.textContent = 'സേവ് ചെയ്യുക';
@@ -1003,7 +1035,7 @@
     function fieldsHtml(idx) {
       return GROUPS.map(g => {
         const inner = g[1].map(f => fieldHtml(f[0], f[1], idx)).join('');
-        return '<div class="gtitle">' + g[0] + '</div>' + (g[2] === 'tags' ? '<div class="tags">' + inner + '</div>' : inner);
+        return '<details class="gdet" open><summary class="gtitle">' + g[0] + '</summary>' + (g[2] === 'tags' ? '<div class="tags">' + inner + '</div>' : inner) + '</details>';
       }).join('');
     }
 
@@ -1018,7 +1050,7 @@
         (item.base64_image ? '<div class="preview-box"><img id="notice_img_' + idx + '" src="data:' + (OKMIME.indexOf(item.mime_type) > -1 ? item.mime_type : 'image/jpeg') + ';base64,' + escapeHtml(item.base64_image) + '" alt="Notice" /></div>' : '') +
 
         '<div class="ai-box"><h3>AI ചാറ്റ് ഉപയോഗിച്ച് പൂരിപ്പിക്കുക</h3>' +
-        '<div style="font-size:.88rem; color:var(--muted);">1) "പ്രോംപ്റ്റ് + ചിത്രം" ഒറ്റ ക്ലിക്കിൽ കോപ്പി ചെയ്യുക &nbsp;2) AI ചാറ്റിൽ പേസ്റ്റ് ചെയ്യുക &nbsp;3) കിട്ടിയ JSON താഴെ പേസ്റ്റ് ചെയ്യുക — ഫോം തനിയെ നിറയും.</div>' +
+        '<div style="font-size:.88rem; color:var(--muted);">1) "പ്രോംപ്റ്റ് + ചിത്രം" ഒറ്റ ക്ലിക്കിൽ കോപ്പി ചെയ്യുക &nbsp;2) AI ചാറ്റിൽ പേസ്റ്റ് ചെയ്യുക; Step 1 ലിസ്റ്റ് നോക്കി "ശരി" പറയുക &nbsp;3) അവസാനം കിട്ടിയ JSON താഴെ പേസ്റ്റ് ചെയ്യുക — ഫോം തനിയെ നിറയും.</div>' +
         '<div class="actions-bar" style="margin-top:8px;">' +
         '<button type="button" class="btn btn-gold" onclick="copyBoth(' + idx + ')">📋 പ്രോംപ്റ്റ് + ചിത്രം ഒറ്റ ക്ലിക്കിൽ കോപ്പി</button>' +
         '<button type="button" class="btn btn-secondary" onclick="copyPrompt(' + idx + ')">പ്രോംപ്റ്റ് മാത്രം</button>' +
@@ -1041,15 +1073,16 @@
 
         fieldsHtml(idx) +
 
-        '<div class="review-box"><label><input type="checkbox" id="f_reviewed_' + idx + '" onchange="toggleApprove(' + idx + ')" /> ഫോം പരിശോധിച്ചു, ആവശ്യമായ എഡിറ്റുകൾ ചെയ്തു — ഇനി അപ്‌ലോഡ് ചെയ്യാം</label></div>' +
-        '<div class="actions-bar"><button type="button" class="btn btn-success" id="approve_btn_' + idx + '" disabled onclick="approveNoticeRow(' + idx + ', ' + item.rowIndex + ', false)">Approve & Sync (status = yes)</button></div>' +
+        '<div class="sticky-bar"><div class="review-box"><label><input type="checkbox" id="f_reviewed_' + idx + '" onchange="toggleApprove(' + idx + ')" /> <span>ഫോം പരിശോധിച്ചു, ആവശ്യമായ എഡിറ്റുകൾ ചെയ്തു — ഇനി അപ്‌ലോഡ് ചെയ്യാം</span></label></div>' +
+        '<div class="actions-bar"><button type="button" class="btn btn-success" id="approve_btn_' + idx + '" disabled onclick="approveNoticeRow(' + idx + ', ' + item.rowIndex + ', false)">Approve & Sync (status = yes)</button></div></div>' +
+        '<div id="proc_msg_' + idx + '" class="hidden"></div>' +
 
         '<div class="review-box" style="margin-top:14px; border-color:#dc2626; background:#fef2f2;">' +
         '<div style="font-weight:700; color:#b91c1c; margin-bottom:6px;">ഈ നോട്ടീസ് നിരസിക്കണോ?</div><div class="row">' +
         '<div><select id="f_reject_reason_' + idx + '"><option>തീയതി കഴിഞ്ഞത്</option><option>അബദ്ധത്തിൽ അയച്ചത്</option><option>ഡ്യൂപ്ലിക്കേറ്റ്</option><option>ചിത്രം വ്യക്തമല്ല</option><option>തെയ്യം നോട്ടീസ് അല്ല</option><option>മറ്റുള്ളവ</option></select></div>' +
         '<div><input type="text" id="f_reject_note_' + idx + '" placeholder="കൂടുതൽ കുറിപ്പ് (ഓപ്ഷണൽ)" /></div></div>' +
         '<div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-danger" id="reject_btn_' + idx + '" onclick="rejectNoticeCard(' + idx + ', ' + item.rowIndex + ')">❌ Reject (നിരസിക്കുക)</button></div></div>' +
-        '<div id="proc_msg_' + idx + '" class="hidden"></div></div>';
+        '</div>';
     }
 
     async function loadPendingNotices() {
@@ -1297,6 +1330,8 @@
       if (!document.getElementById('f_reviewed_' + idx).checked) { showProcMsg(idx, 'warn', 'ആദ്യം ഫോം പരിശോധിച്ച് "പരിശോധിച്ചു" ടിക്ക് ചെയ്യുക.'); return; }
       if (!val('f_kavu_name')) { showProcMsg(idx, 'warn', 'kavu_name നിർബന്ധമാണ്.'); return; }
       showProcMsg(idx, 'ok', forceOverwrite ? 'വീണ്ടും അപ്‌ഡേറ്റ് ചെയ്യുന്നു...' : 'പരിശോധിച്ച് അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
+      const apBtn = document.getElementById('approve_btn_' + idx);
+      if (apBtn) apBtn.disabled = true;
 
       const fields = {};
       ALL_KEYS.forEach(function(k) { fields[k] = val('f_' + k); });
@@ -1309,13 +1344,40 @@
       try {
         const res = await api('approveAndSyncNotice', data);
         if (res && res.warning) {
+          if (apBtn) apBtn.disabled = false;
           msgEl.className = 'alert alert-warn';
           msgEl.innerHTML = '<div>' + escapeHtml(res.message) + '</div>' +
             '<div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-gold" onclick="approveNoticeRow(' + idx + ', ' + rowIndex + ', true)">അതെ, വീണ്ടും അപ്‌ഡേറ്റ് ചെയ്യുക</button></div>';
           return;
         }
-        showProcMsg(idx, 'ok', (res && res.message) || 'മെയിൻ ഷീറ്റിലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു (status = yes).');
-      } catch (err) { showProcMsg(idx, 'warn', 'പിഴവ്: ' + err.message); }
+        clearAfterUpload(idx, (res && res.message) || 'മെയിൻ ഷീറ്റിലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു (status = yes).');
+      } catch (err) { if (apBtn) apBtn.disabled = false; showProcMsg(idx, 'warn', 'പിഴവ്: ' + err.message); }
+    }
+
+    // അപ്‌ലോഡ് വിജയിച്ചാൽ: കാർഡും മുകളിലെ ചേർക്കൽ ബോക്സും ക്ലിയർ ചെയ്ത് അടുത്ത നോട്ടീസിന് തയ്യാറാക്കും
+    function resetAdminAddBox() {
+      adminFileB64 = ''; adminFileHash = ''; adminFileName = ''; adminFileMime = '';
+      heldJson = null;
+      const f = document.getElementById('adminFile'); if (f) f.value = '';
+      const p = document.getElementById('adminFilePreview'); if (p) p.classList.add('hidden');
+      const img = document.getElementById('adminPreviewImg'); if (img) img.removeAttribute('src');
+      const m = document.getElementById('adminAddMsg'); if (m) { m.className = 'hidden'; m.textContent = ''; }
+    }
+    function clearAfterUpload(idx, text) {
+      const container = document.getElementById('pendingListContainer');
+      const card = document.getElementById('notice_card_' + idx);
+      delete existingKavuCache[idx];
+      if (card) card.remove();
+      resetAdminAddBox();
+      const done = document.createElement('div');
+      done.className = 'alert alert-ok';
+      done.textContent = text;
+      container.prepend(done);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(function() {
+        done.remove();
+        if (!container.querySelector('.notice-item')) container.innerHTML = '<div class="alert alert-ok">പ്രോസസ് ചെയ്യാൻ പുതിയ പെൻഡിംഗ് നോട്ടീസുകൾ ഇല്ല.</div>';
+      }, 4000);
     }
 
     /* ====================== തുടക്കം ====================== */
