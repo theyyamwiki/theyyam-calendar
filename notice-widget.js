@@ -86,7 +86,7 @@
     var st = document.createElement('style');
     st.id = 'tcn-css';
     st.textContent =
-      '.tcn-ov{position:fixed;inset:0;background:rgba(20,10,8,.62);z-index:99999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 10px;font-family:"Manjari",system-ui,sans-serif}' +
+      '.tcn-ov{position:fixed;inset:0;background:rgba(20,10,8,.62);z-index:99999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 10px;font-family:"Noto Sans Malayalam","Noto Sans Devanagari",system-ui,sans-serif}' +
       '.tcn-box{background:#fffdf8;color:#1b1614;width:100%;max-width:520px;border-radius:14px;border:1px solid #e5d5c0;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}' +
       '.tcn-head{background:linear-gradient(135deg,#5c0000,#8b0000);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d4af37}' +
       '.tcn-head h3{margin:0;font-size:1.05rem}.tcn-x{background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1}' +
@@ -149,7 +149,7 @@
       '<input type="file" data-r="file" accept="image/jpeg,image/png,image/webp" />' +
       '<div class="tcn-pz">📋 ചിത്രം കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ <b>Ctrl+V</b>, അല്ലെങ്കിൽ ' +
       '<div class="tcn-bar" style="margin-top:6px"><button type="button" class="tcn-btn sec" data-a="paste">ക്ലിപ്ബോർഡിൽ നിന്ന് പേസ്റ്റ് ചെയ്യുക</button></div></div>' +
-      '<div class="tcn-prev tcn-hide" data-r="prev"><img alt="പ്രിവ്യൂ" /></div>' +
+      (/; wv\)/.test(navigator.userAgent || '') ? '<div class="tcn-msg warn">ആപ്പിനുള്ളിൽ ചിത്രം തിരഞ്ഞെടുക്കാൻ കഴിയില്ല. <a href="https://www.theyyamcalendar.in/s/" target="_blank" rel="noopener" style="color:#8b0000">ബ്രൗസറിൽ തുറക്കുക</a></div>' : '') + '<div class="tcn-prev tcn-hide" data-r="prev"><img alt="പ്രിവ്യൂ" /></div>' +
       '<div class="tcn-msg warn tcn-hide" data-r="dup"><div data-r="duptxt"></div>' +
       '<label class="tcn-chk"><input type="checkbox" data-r="dupok" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ്</label></div>' +
 
@@ -314,8 +314,8 @@
     if (!S || S.role !== 'admin') return;
     msg('ok', 'സൈറ്റിലേക്ക് പ്രസിദ്ധീകരിക്കുന്നു...');
     try {
-      var r = await api('exportYesStatusToGitHub', { pin: S.pin, format: 'both' });
-      msg('ok', 'പ്രസിദ്ധീകരിച്ചു (' + r.count + ' കാവുകൾ). സൈറ്റ് റീഫ്രഷ് ചെയ്താൽ കാണാം (ബ്രൗസർ കാഷെ കാരണം ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം).');
+      var r = await api('triggerSiteUpdate', { pin: S.pin });
+      msg('ok', r.message + ' സൈറ്റ് റീഫ്രഷ് ചെയ്താൽ കാണാം (ഒരു മിനിറ്റ് വരെ എടുത്തേക്കാം).');
     } catch (e) { msg('warn', 'പ്രസിദ്ധീകരണ പിഴവ്: ' + e.message); }
   }
 
