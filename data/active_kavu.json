@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-09T17:30:00+05:30",
+  "exported_at": "2026-12-09T17:34:58+05:30",
   "total_yes_records": 189,
   "kavu_list": [
     {
@@ -1965,7 +1965,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/kav_0042_1796817889123.jpg",
       "kavu_name_e": "Kattipoyil Sree Kalichan Kavu Devasthanam",
       "place_e": "Kattipoyil",
       "district_e": "Kasaragod",
