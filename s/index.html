@@ -11,11 +11,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="തെയ്യംകലണ്ടർ" />
-  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root { --crimson:#8b0000; --crimson-dark:#5c0000; --gold:#d4af37; --cream:#fffdf8; --ink:#1b1614; --muted:#6b5e58; --border:#e5d5c0; --ok-bg:#eefaf1; --ok-text:#166534; --warn-bg:#fff7ed; --warn-text:#9a3412; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:'Manjari','Noto Sans Devanagari',sans-serif; background:#f6efe4; color:var(--ink); line-height:1.55; }
+    body { margin:0; font-family:'Noto Sans Malayalam','Noto Sans Devanagari',sans-serif; text-rendering:optimizeLegibility; background:#f6efe4; color:var(--ink); line-height:1.6; }
     .topbar { background:linear-gradient(135deg,var(--crimson-dark),var(--crimson)); color:#fff; padding:16px 20px; border-bottom:3px solid var(--gold); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
     .brand h1 { margin:0; font-size:1.35rem; }
     .brand small { color:#fde68a; display:block; }
@@ -186,7 +186,8 @@
           <span id="csvBadge" class="badge" style="background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;">കാവ് ലിസ്റ്റ്: ലോഡ് ചെയ്യുന്നു...</span>
         </div>
         <div class="actions-bar" style="margin-top:0; margin-bottom:14px;">
-          <button type="button" class="btn btn-gold" onclick="triggerExportYesToGitHub('both')">status=yes GitHub-ലേക്ക് അയക്കുക (JSON + CSV)</button>
+          <button type="button" class="btn btn-success" id="siteUpdBtn" onclick="triggerSiteUpdate()">🌐 സൈറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുക</button>
+            <button type="button" class="btn btn-gold" onclick="triggerExportYesToGitHub('both')">status=yes GitHub-ലേക്ക് അയക്കുക (JSON + CSV)</button>
           <button type="button" class="btn btn-secondary" onclick="refreshAdmin()">ലിസ്റ്റ് പുതുക്കുക</button>
         </div>
 
@@ -236,6 +237,8 @@
           <div class="gtitle">ഫിൽറ്റർ ടാഗുകൾ (ടിക്ക് = yes, ഒഴിവാക്കിയാൽ നീക്കം ചെയ്യും)</div>
           <div class="tags" id="modTags"></div>
 
+          <label for="m_lang">ചിത്രം ഏത് ഭാഷയുടെ കോളത്തിൽ ചേർക്കണം</label>
+          <select id="m_lang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
           <label for="modFile">പുതിയ ചിത്രം (ഓപ്ഷണൽ)</label>
           <input type="file" id="modFile" accept="image/jpeg,image/png,image/webp" onchange="onModFile(this)" />
           <div class="paste-zone">
@@ -715,6 +718,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       const fields = { status: v('m_status'), googlemap_link: v('m_googlemap_link'), contact_no: v('m_contact_no'), start_date: v('m_start_date'), end_date: v('m_end_date') };
       TAGS.forEach(t => { fields[t] = document.getElementById('m_tag_' + t).checked ? 'yes' : ''; });
       const payload = { pin: adminPinVerified, kavu_id: modCurrent, fields: fields };
+      payload.lang = document.getElementById('m_lang').value;
       if (modImgDataUrl) { payload.base64Data = modImgDataUrl.split(',')[1]; payload.mimeType = 'image/jpeg'; }
       const btn = document.getElementById('modSaveBtn');
       btn.disabled = true; btn.textContent = 'സേവ് ചെയ്യുന്നു...';
@@ -768,7 +772,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           '<div class="cmp-cell cmp-new">' + escapeHtml(newV === '' ? '(നീക്കം ചെയ്യുക)' : newV) + '</div></div></div>';
       }).join('');
       const img = it.base64_image
-        ? '<div class="cmp-label" style="margin-top:8px;">പുതിയ ചിത്രം' + (it.current && it.current.image_url ? ' (നിലവിലുള്ളത് മാറ്റപ്പെടും)' : '') + '</div>' +
+        ? '<div class="cmp-label" style="margin-top:8px;">പുതിയ ചിത്രം' + (it.lang ? ' [' + escapeHtml(it.image_key || '') + ']' : '') + (it.current && it.current[it.image_key || 'image_url'] ? ' (നിലവിലുള്ളത് മാറ്റപ്പെടും)' : '') + '</div>' +
           '<div class="preview-box"><img src="data:' + (OKMIME.indexOf(it.mime_type) > -1 ? it.mime_type : 'image/jpeg') + ';base64,' + escapeHtml(it.base64_image) + '" alt="" /></div>'
         : '';
       return '<div class="notice-item" id="mu_card_' + it.row + '">' +
@@ -833,6 +837,20 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           badge.textContent = 'അവസാന എക്സ്പോർട്ട് പിഴവ് (' + st.time + '): ' + (st.error || 'ERROR');
         }
       } catch (e) { badge.textContent = 'അവസാന എക്സ്പോർട്ട് സ്റ്റാറ്റസ് ലഭ്യമല്ല'; }
+    }
+    async function triggerSiteUpdate() {
+      const btn = document.getElementById('siteUpdBtn');
+      const container = document.getElementById('pendingListContainer');
+      const banner = document.createElement('div');
+      banner.className = 'alert alert-ok';
+      banner.textContent = 'സൈറ്റ് അപ്ഡേറ്റ് ആരംഭിക്കുന്നു...';
+      container.prepend(banner);
+      btn.disabled = true;
+      try {
+        const r = await api('triggerSiteUpdate', { pin: adminPinVerified });
+        banner.textContent = r.message;
+      } catch (err) { banner.className = 'alert alert-warn'; banner.textContent = 'സൈറ്റ് അപ്ഡേറ്റ് പിഴവ്: ' + err.message; }
+      btn.disabled = false;
     }
     async function triggerExportYesToGitHub(format) {
       const container = document.getElementById('pendingListContainer');
@@ -1044,6 +1062,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><div>' +
         '<strong>ഫയൽ:</strong> ' + escapeHtml(item.file_name) +
         ' <span class="badge">' + (item.is_new_kavu === 'YES' ? 'പുതിയ കാവ്' : 'നിലവിലുള്ള കാവ്') + '</span>' +
+        (item.lang ? ' <span class="badge" style="background:#e0f2fe;color:#075985;">ഭാഷ: ' + escapeHtml({ ml: 'മലയാളം', en: 'English', hi: 'हिन्दी' }[item.lang] || item.lang) + '</span>' : '') +
         (item.matched_kavu_id ? ' <span class="badge">ID: ' + escapeHtml(item.matched_kavu_id) + '</span>' : '') +
         '</div><small style="color:var(--muted);">' + escapeHtml(String(item.submitted_at || '')) + '</small></div>' +
 
