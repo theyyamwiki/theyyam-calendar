@@ -233,7 +233,7 @@ return'<div class="sched-box"><div class="sc-head">'+dbEsc(t("schedHead"))+'</di
 function schedShareDay(e,date){var d=schedDay(e,date);if(!d)return"";var its=d.items.filter(function(it){return!it.note});if(!its.length)return"";return its.map(function(it){var tmv=schedTimeStr(it),ty=schedTypeStr(it);return"\n    "+(tmv?tmv+" ":"")+schedName(e,it)+(ty?" ("+ty+")":"")}).join("")}
 function schedShareText(e){var sc=schedParse(e);if(!sc||!e.startDateObj)return"";var out=[];sc.days.forEach(function(d){var its=d.items.filter(function(it){return!it.note});if(!its.length)return;var dd=addDays(e.startDateObj,d.n-1);out.push("*"+dd.toLocaleDateString(t("locale"),{day:"numeric",month:"long"})+"*");its.forEach(function(it){var tmv=schedTimeStr(it),ty=schedTypeStr(it);out.push("• "+(tmv?tmv+" ":"")+schedName(e,it)+(ty?" ("+ty+")":""))})});return out.join("\n")}
 /* ===== end day-wise schedule ===== */
-function dlRow(e,no,date,tyKeys){const kavu=L(e,"kavu_name"),place=L(e,"place");let day="";try{if(e.startDateObj&&e.endDateObj)day=getShortDayTypeLabel(e,date)}catch(x){}let sched="";try{const sd=schedDay(e,date);if(sd){let its=sd.items;if(tyKeys)its=its.filter(it=>!it.note&&tyKeys.has(it.key));const parts=its.map(it=>{const tmv=schedTimeStr(it),ty=schedTypeStr(it);return `<span class="dl-sc${it.note?" dl-sc-n":""}">${tmv?`<b>${dbEsc(tmv)}</b> `:""}${dbEsc(schedName(e,it))}${ty?` (${dbEsc(ty)})`:""}</span>`});if(parts.length)sched=`<span class="dl-sched">${parts.join("")}</span>`}}catch(x){}let addLk="";try{if(!tyKeys&&!sched&&e.kavu_id&&toYYYYMMDD(date)===toYYYYMMDD(TODAY))addLk=`<a class="lvr-addlink" data-lvr-add="${dbEsc(e.kavu_id)}">${dbEsc(window.__lvrT?window.__lvrT("addLink"):"സമയം ചേർക്കൂ / എഡിറ്റ്")}</a>`}catch(x){}return `<div class="dl-row" data-card="event-card-${dbEsc(e.kavu_id||e.rowIndex)}"><span class="dl-no">${no}</span><span class="dl-main"><span class="dl-name">${dbEsc(kavu)}</span>${place?`<span class="dl-place">${dbEsc(place)}</span>`:""}${sched}${addLk}</span><span class="dl-day">${dbEsc(day)}</span></div>`}
+function dlRow(e,no,date,tyKeys){const kavu=L(e,"kavu_name"),place=L(e,"place");let day="";try{if(e.startDateObj&&e.endDateObj)day=getShortDayTypeLabel(e,date)}catch(x){}let sched="";try{const sd=schedDay(e,date);if(sd){let its=sd.items;if(tyKeys)its=its.filter(it=>!it.note&&tyKeys.has(it.key));const parts=its.map(it=>{const tmv=schedTimeStr(it),ty=schedTypeStr(it);return `<span class="dl-sc${it.note?" dl-sc-n":""}">${tmv?`<b>${dbEsc(tmv)}</b> `:""}${dbEsc(schedName(e,it))}${ty?` (${dbEsc(ty)})`:""}</span>`});if(parts.length)sched=`<span class="dl-sched">${parts.join("")}</span>`}}catch(x){}let addLk="",addAt="";try{if(!tyKeys&&!sched&&e.kavu_id){const dS=date.getFullYear()+"-"+("0"+(date.getMonth()+1)).slice(-2)+"-"+("0"+date.getDate()).slice(-2);addAt=` data-lvr-add="${dbEsc(e.kavu_id)}" data-lvr-date="${dS}"`;addLk=`<a class="lvr-addlink"${addAt}>${dbEsc(window.__lvrT?window.__lvrT("addLink"):"സമയം ചേർക്കൂ / എഡിറ്റ്")}</a>`}}catch(x){}return `<div class="dl-row" data-card="event-card-${dbEsc(e.kavu_id||e.rowIndex)}"><span class="dl-no">${no}</span><span class="dl-main"><span class="dl-name"${addAt}>${dbEsc(kavu)}</span>${place?`<span class="dl-place">${dbEsc(place)}</span>`:""}${sched}${addLk}</span><span class="dl-day">${dbEsc(day)}</span></div>`}
 function dbGoCard(id){const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.classList.remove("flash-highlight");void target.offsetWidth;target.classList.add("flash-highlight");setTimeout(()=>target.classList.remove("flash-highlight"),1600)}}
 function dayShareText(title,lines,extra){const foot="\n\n"+t("visitCalendarCaption")+" "+SITE_LINK,head="*"+title+"*\n";return head+lines.join("\n")+(extra?"\n"+extra:"")+foot}
 function dayShareBtn(){return `<div class="dtb-share"><button type="button" class="status-btn share-btn dtb-share-btn" style="background-color:#25D366;color:white;font-size:.8em;padding:5px 14px;margin:0;" onclick="openShareMenu(this)"><i class="fab fa-whatsapp"></i> ${t("shareButton")}</button></div>`}
@@ -250,7 +250,7 @@ B=document.createElement("div");B.id="dayTheyyamBox";B.className="day-theyyam-bo
 B.innerHTML=`<div class="dtb-head">${dbEsc(headT)} <span class="dtb-cnt">${arr.length}</span><div class="dtb-date">${dbEsc(dayLbl)}</div></div><div class="dtb-scroll">`+arr.map(g=>`<details class="dtb-item" data-name="${dbEsc(g.name)}"><summary class="dtb-name"><span>${dbEsc(g.show||g.name)}</span><span class="dtb-count">${dbEsc(t("dayTheyyamCount")(g.events.length))}</span></summary><div class="dtb-photo"></div>${g.events.map((e,i)=>dlRow(e,i+1,date,g.mk)).join("")}</details>`).join("")+`</div>`+dayShareBtn();
 {const b=B.querySelector(".dtb-share-btn");b.dataset.link=SITE_LINK;b.dataset.share=dayShareText(isTd?headT+" \u2013 "+dHead:headT,arr.map((g,i)=>`${i+1}. ${g.show||g.name} \u2013 ${t("dayTheyyamCount")(g.events.length)}`))}
 B.addEventListener("toggle",ev=>{const d=ev.target;if(!d||!d.classList||!d.classList.contains("dtb-item")||!d.open||d.dataset.loaded)return;d.dataset.loaded="1";const slot=d.querySelector(".dtb-photo"),name=d.dataset.name,wiki="https://theyyamwiki.miraheze.org/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),link=`<a class="dtb-wiki" href="${dbEsc(wiki)}" target="_blank" rel="noopener noreferrer">${dbEsc(t("dayWikiLink"))}</a>`;slot.innerHTML=dbEsc(t("dayPhotoLoading"));tyPhoto(name).then(r=>{slot.innerHTML=(r?`<img class="dtb-thumb" src="${dbEsc(r.thumb)}" data-full="${dbEsc(r.full)}" alt="${dbEsc(name)}" loading="lazy">`:"")+link}).catch(()=>{slot.innerHTML=link})},true)}
-if(isTd)window.__lvTodayEvents=list;if(window.liveTheyyamBox){try{const LB=isTd?window.liveTheyyamBox():window.liveTheyyamBox(null,date,headT);if(LB)B=LB}catch(x){console.error("live",x)}}
+window.__lvDayEvents={list:list,date:date};window.__lvLast=[events,date];if(isTd)window.__lvTodayEvents=list;if(window.liveTheyyamBox){try{const LB=isTd?window.liveTheyyamBox():window.liveTheyyamBox(null,date,headT);if(LB)B=LB}catch(x){console.error("live",x)}}
 const click=ev=>{const th=ev.target.closest&&ev.target.closest(".dtb-thumb");if(th){openImageLightbox(th.dataset.full||th.src);return}const r=ev.target.closest&&ev.target.closest("[data-card]");if(r)dbGoCard(r.dataset.card)};
 A.addEventListener("click",click);if(B)B.addEventListener("click",click);
 if(B)host.insertBefore(B,host.firstChild);host.insertBefore(A,host.firstChild)}catch(err){console.error("dayBlocks",err)}}
@@ -748,16 +748,16 @@ function lvApply(rows,live,now){
 window.__lvApply=lvApply;
 window.__lvSetLive=function(a){LIVE=a||[]};
 window.__lvFetchLive=function(){fetchLive()};
-window.__lvSchedFor=function(kid){var d=new Date(),y=ymdOf(d.getTime());return SCHED.filter(function(x){return x.kid===String(kid)&&x.date===y})};
-window.__lvTodayRows=function(nowMs){
-  var now=nowMs||Date.now(),mid=new Date(now);mid.setHours(0,0,0,0);var m0=mid.getTime(),dayEnd=m0+864e5,rows=[];
+window.__lvSchedFor=function(kid,ds){var y=ds||ymdOf(Date.now());return SCHED.filter(function(x){return x.kid===String(kid)&&x.date===y})};
+window.__lvTodayRows=function(nowMs,fd){
+  var FUT=!!fd,now=FUT?new Date(fd.getFullYear(),fd.getMonth(),fd.getDate()).getTime()-1:(nowMs||Date.now()),mid=new Date(FUT?now+1:now);mid.setHours(0,0,0,0);var m0=mid.getTime(),dayEnd=m0+864e5,rows=[];
   ALL_EVENTS.forEach(function(e){
     if(e.dateList||!e.startDateObj||!e.endDateObj)return;
     if(e.startDateObj.getTime()>dayEnd||e.endDateObj.getTime()+864e5<m0)return;
-    lvRowsFor(e,m0).forEach(function(r){if(r.blk===m0||(r.blk<m0&&r.blk>=m0-864e5&&r.end>now-72e5))rows.push(r)});
+    lvRowsFor(e,m0).forEach(function(r){if(r.blk===m0||(!FUT&&r.blk<m0&&r.blk>=m0-864e5&&r.end>now-72e5))rows.push(r)});
   });
   rows.forEach(function(r,i){r.ord=i});
-  return lvApply(rows,LIVE,now);
+  return lvApply(rows,FUT?[]:LIVE,now);
 };
 function c24(ms,m0){
   var d=new Date(ms),s=pad2(d.getHours())+":"+pad2(d.getMinutes());
@@ -854,7 +854,7 @@ function fetchLive(){
     fetch(window.TC_API_URL+(window.TC_API_URL.indexOf("?")<0?"?":"&")+"action=live&_="+Date.now()).then(function(r){return r.json()}).then(function(j){
       var arr=j&&j.live;if(!Array.isArray(arr))return;
       var out=arr.map(normLive).filter(Boolean),sch=(Array.isArray(j.sched)?j.sched:[]).map(normSch).filter(Boolean),sig=JSON.stringify([out,sch]);
-      if(sig===liveSig)return;liveSig=sig;LIVE=out;SCHED=sch;refresh();
+      if(sig===liveSig)return;liveSig=sig;LIVE=out;SCHED=sch;refresh();try{if(window.__lvLast&&toYYYYMMDD(lastShownDate)!==toYYYYMMDD(new Date()))dayBlocksRender.apply(null,window.__lvLast)}catch(x){}
     }).catch(function(){});
   }catch(x){}
 }
@@ -882,7 +882,7 @@ var E=function(s){return dbEsc(String(s==null?"":s))};
 var API=function(){return window.TC_API_URL};
 function ss(op,k,v){try{if(op==="g")return sessionStorage.getItem(k);if(op==="s")sessionStorage.setItem(k,v);else sessionStorage.removeItem(k)}catch(x){}return null}
 function ls(op,k,v){try{if(op==="g")return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}return null}
-var S={tab:"public",sess:null,view:"home",q:"",kid:null,sel:null,more:false,mval:"",busy:false,sn:"",ss:"",st:"",sx:false,want:"",msg:"",err:"",pend:null,
+var S={tab:"public",sess:null,view:"home",q:"",kid:null,sel:null,more:false,mval:"",busy:false,sn:"",ss:"",st:"",sx:false,want:"",date:null,ds:"",msg:"",err:"",pend:null,
   pname:ls("g","lvr_name")||"",pphone:ls("g","lvr_phone")||"",lname:"",lpin:""};
 try{var sj=ss("g","lvr_sess");if(sj){S.sess=JSON.parse(sj);S.tab="team"}}catch(x){}
 /* "X വൈകും" ലേബൽ: 30 → 30 മിനിറ്റ്, 90 → 1½ മണിക്കൂർ */
@@ -908,15 +908,19 @@ function modal(){
   m.addEventListener("input",onInput);
   return m;
 }
-function open(){modal().style.display="block";S.msg="";S.err="";S.sel=null;S.more=false;
+function open(){modal().style.display="block";S.msg="";S.err="";S.sel=null;S.more=false;S.date=null;S.ds="";
   if(S.tab==="team")S.view=S.sess?(S.view==="home"?"kavu":S.view):"home";
   else S.view=(S.pname&&S.pphone&&S.view!=="home"&&S.view!=="pend")?S.view:"home";
   render()}
 function close(){var m=document.getElementById("lvrModal");if(m)m.style.display="none"}
-function rowsToday(){try{return window.__lvTodayRows?window.__lvTodayRows(Date.now()):[]}catch(x){return[]}}
+function rowsToday(){try{return window.__lvTodayRows?(S.date?window.__lvTodayRows(null,S.date):window.__lvTodayRows(Date.now())):[]}catch(x){return[]}}
+function dayEvents(){
+  if(S.date){var w=window.__lvDayEvents;return(w&&w.list&&w.date&&w.date.toDateString()===S.date.toDateString())?w.list:[]}
+  return window.__lvTodayEvents||[];
+}
 function groups(){
   var g={},ord=[];
-  (window.__lvTodayEvents||[]).forEach(function(e){var k=String(e.kavu_id||e.rowIndex);if(!g[k]){g[k]={k:k,e:e,rows:[]};ord.push(k)}});
+  dayEvents().forEach(function(e){var k=String(e.kavu_id||e.rowIndex);if(!g[k]){g[k]={k:k,e:e,rows:[]};ord.push(k)}});
   rowsToday().forEach(function(r){var k=String(r.e.kavu_id||r.e.rowIndex);if(!g[k]){g[k]={k:k,e:r.e,rows:[]};ord.push(k)}g[k].rows.push(r)});
   return ord.map(function(k){return g[k]});
 }
@@ -990,9 +994,10 @@ function addHtml(){
     sel='<label class="lvr-f"><span>'+E(T("pickTy"))+'</span><select id="lvrSS" class="lvr-q"><option value="">—</option>'+names.map(function(n){return'<option value="'+E(n)+'"'+(S.ss===n?" selected":"")+'>'+E(n)+'</option>'}).join("")+'<option value="__o"'+(S.ss==="__o"?" selected":"")+'>'+E(T("otherTy"))+'</option></select></label>';
   }
   var showTxt=!names.length||S.ss==="__o";
-  var ex=(window.__lvSchedFor?window.__lvSchedFor(S.kid):[]).map(function(x){
+  var ex=(window.__lvSchedFor?window.__lvSchedFor(S.kid,S.ds):[]).map(function(x){
     return'<div class="lvr-es"><span>'+pad2x(x.h)+":"+pad2x(x.m)+(x.next?" (+1)":"")+" — "+E(x.name)+'</span>'+(S.sess&&x.row?'<button data-act="delsch" data-v="'+x.row+'" aria-label="delete">✕</button>':"")+'</div>'}).join("");
-  return(ex?'<div class="lvr-hint" style="margin:0 0 4px">'+E(T("addedToday"))+'</div>'+ex+'<div style="height:8px"></div>':"")
+  var dh=S.date?'<div class="lvr-hint" style="margin:0 0 6px"><b>'+E(S.date.toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long"}))+'</b></div>':"";
+  return dh+(ex?'<div class="lvr-hint" style="margin:0 0 4px">'+E(T("addedToday"))+'</div>'+ex+'<div style="height:8px"></div>':"")
    +sel+(showTxt?'<label class="lvr-f"><span>'+E(T("schName"))+'</span><input id="lvrSN" type="text" maxlength="60" value="'+E(S.sn)+'"></label>':"")
    +'<label class="lvr-f"><span>'+E(T("schTime"))+'</span><input id="lvrST" type="time" value="'+E(S.st)+'"></label>'
    +'<label class="lvr-f" style="display:flex;gap:8px;align-items:center"><input id="lvrSX" type="checkbox" style="width:auto"'+(S.sx?" checked":"")+'><span style="margin:0">'+E(T("schNext"))+'</span></label>'
@@ -1084,7 +1089,7 @@ function onClick(ev){
     S.msg="";S.sel=null;S.more=false;S.view=v;
     if(v==="pend")loadPend();else render();return;
   }
-  if(a==="kavu"){S.kid=v;S.view="ritual";S.sel=null;S.more=false;S.msg="";render();return}
+  if(a==="kavu"){S.kid=v;S.view=S.date?"add":"ritual";S.sel=null;S.more=false;S.msg="";render();return}
   if(a==="pick"){var q=v.split("|");S.sel={key:q[0],status:q[1],delay:+q[2]};S.more=false;render();return}
   if(a==="more"){S.sel={key:v,status:"picked"};S.more=true;S.mval="";render();var i=document.getElementById("lvrMin");if(i)i.focus();return}
   if(a==="mok"){
@@ -1094,7 +1099,7 @@ function onClick(ev){
   }
   if(a==="cancel"){S.sel=null;render();return}
   if(a==="addv"){S.view="add";S.msg="";render();return}
-  if(a==="addx"){S.view="ritual";render();return}
+  if(a==="addx"){if(S.date)close();else{S.view="ritual";render()}return}
   if(a==="delsch"){
     post({action:"liveDelSchedule",name:S.sess.name,pin:S.sess.pin,row:+v}).then(function(d){S.msg=(d&&d.message)||"OK";if(window.__lvFetchLive)window.__lvFetchLive();setTimeout(render,700);render()}).catch(function(e){S.err=e.message;render()});
     return;
@@ -1102,10 +1107,10 @@ function onClick(ev){
   if(a==="addgo"){
     var nm2=(S.ss&&S.ss!=="__o"?S.ss:(S.sn||"")).trim();
     if(nm2.length<2||!S.st){S.err=T("eSch");render();return}
-    var o2={action:"liveAddSchedule",kavu_id:(groups().filter(function(x){return x.k===S.kid})[0]||{e:{}}).e.kavu_id,ritual_name:nm2,time:S.st,next_day:!!S.sx};
+    var o2={action:"liveAddSchedule",kavu_id:(groups().filter(function(x){return x.k===S.kid})[0]||{e:{}}).e.kavu_id,ritual_name:nm2,time:S.st,next_day:!!S.sx};if(S.ds)o2.date=S.ds;
     if(S.sess){o2.name=S.sess.name;o2.pin=S.sess.pin}else{o2.reporter_name=S.pname;o2.reporter_phone=S.pphone}
     S.busy=true;render();
-    post(o2).then(function(d){S.busy=false;S.sn="";S.ss="";S.st="";S.sx=false;S.view="ritual";S.msg=(d&&d.message)||"OK";render();if(S.sess&&window.__lvFetchLive)window.__lvFetchLive()})
+    post(o2).then(function(d){S.busy=false;S.sn="";S.ss="";S.st="";S.sx=false;S.view=S.date?"add":"ritual";S.msg=(d&&d.message)||"OK";render();if(S.sess&&window.__lvFetchLive)window.__lvFetchLive()})
       .catch(function(e){S.busy=false;S.err=e.message;render()});
     return;
   }
@@ -1131,15 +1136,17 @@ function doSend(){
     if(S.sess&&window.__lvFetchLive)window.__lvFetchLive();
   }).catch(function(e){S.busy=false;S.err=e.message;render()});
 }
-window.__lvrOpenAdd=function(kid){
+window.__lvrOpenAdd=function(kid,ds){
   modal().style.display="block";S.msg="";S.err="";S.sel=null;S.more=false;S.kid=String(kid);
+  var nd=new Date(),td=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2);
+  if(ds&&ds!==td){var p=ds.split("-");S.date=new Date(+p[0],+p[1]-1,+p[2]);S.ds=ds}else{S.date=null;S.ds=""}
   var ok=S.sess||(S.pname&&S.pphone);
   if(ok){S.view="add";S.want=""}else{S.view="home";S.tab="public";S.want="add"}
   render();
 };
 document.addEventListener("click",function(ev){
-  var a=ev.target.closest&&ev.target.closest(".lvr-addlink");if(!a)return;
-  ev.stopPropagation();ev.preventDefault();window.__lvrOpenAdd(a.getAttribute("data-lvr-add"));
+  var a=ev.target.closest&&ev.target.closest("[data-lvr-add]");if(!a)return;
+  ev.stopPropagation();ev.preventDefault();window.__lvrOpenAdd(a.getAttribute("data-lvr-add"),a.getAttribute("data-lvr-date"));
 },true);
 function mount(){
   var w=document.getElementById("lvrWrap");if(!w||w.firstChild)return;
