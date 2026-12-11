@@ -233,7 +233,7 @@ return'<div class="sched-box"><div class="sc-head">'+dbEsc(t("schedHead"))+'</di
 function schedShareDay(e,date){var d=schedDay(e,date);if(!d)return"";var its=d.items.filter(function(it){return!it.note});if(!its.length)return"";return its.map(function(it){var tmv=schedTimeStr(it),ty=schedTypeStr(it);return"\n    "+(tmv?tmv+" ":"")+schedName(e,it)+(ty?" ("+ty+")":"")}).join("")}
 function schedShareText(e){var sc=schedParse(e);if(!sc||!e.startDateObj)return"";var out=[];sc.days.forEach(function(d){var its=d.items.filter(function(it){return!it.note});if(!its.length)return;var dd=addDays(e.startDateObj,d.n-1);out.push("*"+dd.toLocaleDateString(t("locale"),{day:"numeric",month:"long"})+"*");its.forEach(function(it){var tmv=schedTimeStr(it),ty=schedTypeStr(it);out.push("• "+(tmv?tmv+" ":"")+schedName(e,it)+(ty?" ("+ty+")":""))})});return out.join("\n")}
 /* ===== end day-wise schedule ===== */
-function dlRow(e,no,date,tyKeys){const kavu=L(e,"kavu_name"),place=L(e,"place");let day="";try{if(e.startDateObj&&e.endDateObj)day=getShortDayTypeLabel(e,date)}catch(x){}let sched="";try{const sd=schedDay(e,date);if(sd){let its=sd.items;if(tyKeys)its=its.filter(it=>!it.note&&tyKeys.has(it.key));const parts=its.map(it=>{const tmv=schedTimeStr(it),ty=schedTypeStr(it);return `<span class="dl-sc${it.note?" dl-sc-n":""}">${tmv?`<b>${dbEsc(tmv)}</b> `:""}${dbEsc(schedName(e,it))}${ty?` (${dbEsc(ty)})`:""}</span>`});if(parts.length)sched=`<span class="dl-sched">${parts.join("")}</span>`}}catch(x){}return `<div class="dl-row" data-card="event-card-${dbEsc(e.kavu_id||e.rowIndex)}"><span class="dl-no">${no}</span><span class="dl-main"><span class="dl-name">${dbEsc(kavu)}</span>${place?`<span class="dl-place">${dbEsc(place)}</span>`:""}${sched}</span><span class="dl-day">${dbEsc(day)}</span></div>`}
+function dlRow(e,no,date,tyKeys){const kavu=L(e,"kavu_name"),place=L(e,"place");let day="";try{if(e.startDateObj&&e.endDateObj)day=getShortDayTypeLabel(e,date)}catch(x){}let sched="";try{const sd=schedDay(e,date);if(sd){let its=sd.items;if(tyKeys)its=its.filter(it=>!it.note&&tyKeys.has(it.key));const parts=its.map(it=>{const tmv=schedTimeStr(it),ty=schedTypeStr(it);return `<span class="dl-sc${it.note?" dl-sc-n":""}">${tmv?`<b>${dbEsc(tmv)}</b> `:""}${dbEsc(schedName(e,it))}${ty?` (${dbEsc(ty)})`:""}</span>`});if(parts.length)sched=`<span class="dl-sched">${parts.join("")}</span>`}}catch(x){}let addLk="";try{if(!tyKeys&&!sched&&e.kavu_id&&toYYYYMMDD(date)===toYYYYMMDD(TODAY))addLk=`<a class="lvr-addlink" data-lvr-add="${dbEsc(e.kavu_id)}">${dbEsc(window.__lvrT?window.__lvrT("addLink"):"സമയം ചേർക്കൂ / എഡിറ്റ്")}</a>`}catch(x){}return `<div class="dl-row" data-card="event-card-${dbEsc(e.kavu_id||e.rowIndex)}"><span class="dl-no">${no}</span><span class="dl-main"><span class="dl-name">${dbEsc(kavu)}</span>${place?`<span class="dl-place">${dbEsc(place)}</span>`:""}${sched}${addLk}</span><span class="dl-day">${dbEsc(day)}</span></div>`}
 function dbGoCard(id){const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.classList.remove("flash-highlight");void target.offsetWidth;target.classList.add("flash-highlight");setTimeout(()=>target.classList.remove("flash-highlight"),1600)}}
 function dayShareText(title,lines,extra){const foot="\n\n"+t("visitCalendarCaption")+" "+SITE_LINK,head="*"+title+"*\n";return head+lines.join("\n")+(extra?"\n"+extra:"")+foot}
 function dayShareBtn(){return `<div class="dtb-share"><button type="button" class="status-btn share-btn dtb-share-btn" style="background-color:#25D366;color:white;font-size:.8em;padding:5px 14px;margin:0;" onclick="openShareMenu(this)"><i class="fab fa-whatsapp"></i> ${t("shareButton")}</button></div>`}
@@ -631,6 +631,9 @@ function tcNoticeBtn(e){
 .lv-live{display:inline-flex;align-items:center;gap:5px;color:#1b5e20;font-weight:800}
 .lv-live i{width:9px;height:9px;border-radius:50%;background:#e53935;animation:lvPulse 1.2s infinite}
 .lv-ok{color:#1b5e20;font-weight:800}
+.lvr-addlink{display:block;font-size:.72em;color:#c62828;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:2px}
+.lvr-es{display:flex;justify-content:space-between;align-items:center;font-size:.85em;padding:4px 0;border-bottom:1px dashed #e3d3d3}
+.lvr-es button{border:0;background:none;color:#b71c1c;font-size:1.1em;cursor:pointer}
 .lv-dt{display:block;font-size:.72em;font-weight:700;color:#7a1010}
 </style>
 <script>
@@ -745,6 +748,7 @@ function lvApply(rows,live,now){
 window.__lvApply=lvApply;
 window.__lvSetLive=function(a){LIVE=a||[]};
 window.__lvFetchLive=function(){fetchLive()};
+window.__lvSchedFor=function(kid){var d=new Date(),y=ymdOf(d.getTime());return SCHED.filter(function(x){return x.kid===String(kid)&&x.date===y})};
 window.__lvTodayRows=function(nowMs){
   var now=nowMs||Date.now(),mid=new Date(now);mid.setHours(0,0,0,0);var m0=mid.getTime(),dayEnd=m0+864e5,rows=[];
   ALL_EVENTS.forEach(function(e){
@@ -842,7 +846,7 @@ function normSch(x){
   if(!x||x.kavu_id==null)return null;
   var m=/^(\d{1,2}):(\d{2})$/.exec(String(x.time||"")),nm=String(x.name||"").trim();
   if(!m||!nm||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||"")))return null;
-  return{kid:String(x.kavu_id).trim(),date:x.date,h:+m[1],m:+m[2],next:x.next_day?1:0,name:nm};
+  return{kid:String(x.kavu_id).trim(),date:x.date,h:+m[1],m:+m[2],next:x.next_day?1:0,name:nm,row:x.row||0};
 }
 function fetchLive(){
   try{
@@ -868,16 +872,17 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){fet
    സപ്പോർട്ട് ടീം: പേര് + പിൻ → Live_Status-ൽ നേരിട്ട്; പെൻഡിംഗ് റിപ്പോർട്ടുകൾ അംഗീകരിക്കാം/നിരസിക്കാം. */
 (function(){
 var D={
-ml:{btn:"തെയ്യം സമയം അറിയിക്കൂ",title:"തെയ്യം സമയം അറിയിക്കൂ",pub:"പൊതുജനം",team:"സപ്പോർട്ട് ടീം",yname:"നിങ്ങളുടെ പേര്",phone:"മൊബൈൽ നമ്പർ",phoneNote:"നമ്പർ സപ്പോർട്ട് ടീമിന് മാത്രം; സൈറ്റിൽ കാണിക്കില്ല.",pin:"പിൻ",login:"ലോഗിൻ",cont:"തുടരുക",logout:"ലോഗൗട്ട്",search:"കാവ് തിരയുക (പേര് / സ്ഥലം / ജില്ല)",none:"ഇന്ന് കളിയാട്ടമുള്ള കാവുകൾ ഒന്നും കണ്ടില്ല.",noTime:"ഈ കാവിന്റെ സമയക്രമം ലഭ്യമല്ല. നിങ്ങൾക്ക് അറിയാമെങ്കിൽ ചേർക്കൂ:",addSch:"+ തെയ്യം / സമയം ചേർക്കൂ",schName:"തെയ്യത്തിന്റെ പേര്",schTime:"സമയം",schNext:"രാത്രി 12-ന് ശേഷം (അടുത്ത ദിവസം പുലർച്ചെ)",schSave:"ചേർക്കൂ",eSch:"തെയ്യത്തിന്റെ പേരും സമയവും നൽകുക.",schAdd:"ചേർക്കാൻ",back:"← കാവുകൾ",all:"ഈ കാവിലെ എല്ലാ ചടങ്ങും",started:"തുടങ്ങി",done:"കഴിഞ്ഞു",late:"വൈകും",more:"മറ്റൊരു സമയം",minPh:"മിനിറ്റ് (120-ൽ കൂടുതൽ)",ok:"ശരി",send:"അയക്കൂ",cancel:"റദ്ദാക്കൂ",ask:"അയക്കട്ടെ?",report:"റിപ്പോർട്ട്",pending:"പെൻഡിംഗ്",approve:"അംഗീകരിക്കുക",reject:"നിരസിക്കുക",noPend:"പെൻഡിംഗ് റിപ്പോർട്ടുകൾ ഇല്ല.",h:"മണിക്കൂർ",m:"മിനിറ്റ്",by:"അറിയിച്ചത്",hello:"ലോഗിൻ ചെയ്തത്",eName:"പേര് നൽകുക (2 അക്ഷരമെങ്കിലും).",ePhone:"ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.",eLogin:"പേരും പിന്നും നൽകുക.",eMin:"121 മുതൽ 720 വരെ മിനിറ്റ് നൽകുക.",eNet:"കണക്ഷൻ പിശക്. വീണ്ടും ശ്രമിക്കുക.",loading:"ലോഡ് ചെയ്യുന്നു…"},
-en:{btn:"Report Theyyam Timing",title:"Report Theyyam Timing",pub:"Public",team:"Support team",yname:"Your name",phone:"Mobile number",phoneNote:"Visible to the support team only; never shown on the site.",pin:"PIN",login:"Log in",cont:"Continue",logout:"Log out",search:"Search kavu (name / place / district)",none:"No kavus with a festival today.",noTime:"No schedule is available for this kavu. If you know it, add it:",addSch:"+ Add theyyam / time",schName:"Theyyam name",schTime:"Time",schNext:"After midnight (early morning of next day)",schSave:"Add",eSch:"Enter theyyam name and time.",schAdd:"Add",back:"← Kavus",all:"All rituals of this kavu",started:"Started",done:"Finished",late:"Late",more:"Other time",minPh:"minutes (over 120)",ok:"OK",send:"Send",cancel:"Cancel",ask:"Send this report?",report:"Report",pending:"Pending",approve:"Approve",reject:"Reject",noPend:"No pending reports.",h:"h",m:"min",by:"Reported by",hello:"Logged in as",eName:"Enter your name (2+ letters).",ePhone:"Enter a valid 10-digit mobile number.",eLogin:"Enter name and PIN.",eMin:"Enter 121 to 720 minutes.",eNet:"Connection error. Please try again.",loading:"Loading…"},
-hi:{btn:"तेय्यम का समय बताएँ",title:"तेय्यम का समय बताएँ",pub:"आम जन",team:"सपोर्ट टीम",yname:"आपका नाम",phone:"मोबाइल नंबर",phoneNote:"केवल सपोर्ट टीम को दिखेगा; साइट पर नहीं।",pin:"पिन",login:"लॉगिन",cont:"आगे",logout:"लॉगआउट",search:"कावु खोजें (नाम / स्थान / जिला)",none:"आज किसी कावु में कलियाट्टम नहीं मिला।",noTime:"इस कावु का समय उपलब्ध नहीं है। पता हो तो जोड़ें:",addSch:"+ तेय्यम / समय जोड़ें",schName:"तेय्यम का नाम",schTime:"समय",schNext:"रात 12 के बाद (अगले दिन तड़के)",schSave:"जोड़ें",eSch:"तेय्यम का नाम और समय लिखें।",schAdd:"जोड़ें",back:"← कावु",all:"इस कावु के सभी अनुष्ठान",started:"शुरू हुआ",done:"समाप्त",late:"देरी",more:"अन्य समय",minPh:"मिनट (120 से अधिक)",ok:"ठीक",send:"भेजें",cancel:"रद्द",ask:"भेजें?",report:"रिपोर्ट",pending:"लंबित",approve:"मंज़ूर",reject:"अस्वीकार",noPend:"कोई लंबित रिपोर्ट नहीं।",h:"घंटे",m:"मिनट",by:"भेजने वाला",hello:"लॉगिन",eName:"नाम लिखें (कम से कम 2 अक्षर)।",ePhone:"सही 10 अंकों का मोबाइल नंबर लिखें।",eLogin:"नाम और पिन लिखें।",eMin:"121 से 720 मिनट लिखें।",eNet:"कनेक्शन त्रुटि। फिर कोशिश करें।",loading:"लोड हो रहा है…"}
+ml:{btn:"തെയ്യം സമയം അറിയിക്കൂ",title:"തെയ്യം സമയം അറിയിക്കൂ",pub:"പൊതുജനം",team:"സപ്പോർട്ട് ടീം",yname:"നിങ്ങളുടെ പേര്",phone:"മൊബൈൽ നമ്പർ",phoneNote:"നമ്പർ സപ്പോർട്ട് ടീമിന് മാത്രം; സൈറ്റിൽ കാണിക്കില്ല.",pin:"പിൻ",login:"ലോഗിൻ",cont:"തുടരുക",logout:"ലോഗൗട്ട്",search:"കാവ് തിരയുക (പേര് / സ്ഥലം / ജില്ല)",none:"ഇന്ന് കളിയാട്ടമുള്ള കാവുകൾ ഒന്നും കണ്ടില്ല.",addLink:"സമയം ചേർക്കൂ / എഡിറ്റ്",pickTy:"തെയ്യം തിരഞ്ഞെടുക്കുക",otherTy:"മറ്റൊന്ന് (ടൈപ്പ് ചെയ്യുക)",addedToday:"ഇന്ന് ചേർത്തവ",noTime:"ഈ കാവിന്റെ സമയക്രമം ലഭ്യമല്ല. നിങ്ങൾക്ക് അറിയാമെങ്കിൽ ചേർക്കൂ:",addSch:"+ തെയ്യം / സമയം ചേർക്കൂ",schName:"തെയ്യത്തിന്റെ പേര്",schTime:"സമയം",schNext:"രാത്രി 12-ന് ശേഷം (അടുത്ത ദിവസം പുലർച്ചെ)",schSave:"ചേർക്കൂ",eSch:"തെയ്യത്തിന്റെ പേരും സമയവും നൽകുക.",schAdd:"ചേർക്കാൻ",back:"← കാവുകൾ",all:"ഈ കാവിലെ എല്ലാ ചടങ്ങും",started:"തുടങ്ങി",done:"കഴിഞ്ഞു",late:"വൈകും",more:"മറ്റൊരു സമയം",minPh:"മിനിറ്റ് (120-ൽ കൂടുതൽ)",ok:"ശരി",send:"അയക്കൂ",cancel:"റദ്ദാക്കൂ",ask:"അയക്കട്ടെ?",report:"റിപ്പോർട്ട്",pending:"പെൻഡിംഗ്",approve:"അംഗീകരിക്കുക",reject:"നിരസിക്കുക",noPend:"പെൻഡിംഗ് റിപ്പോർട്ടുകൾ ഇല്ല.",h:"മണിക്കൂർ",m:"മിനിറ്റ്",by:"അറിയിച്ചത്",hello:"ലോഗിൻ ചെയ്തത്",eName:"പേര് നൽകുക (2 അക്ഷരമെങ്കിലും).",ePhone:"ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.",eLogin:"പേരും പിന്നും നൽകുക.",eMin:"121 മുതൽ 720 വരെ മിനിറ്റ് നൽകുക.",eNet:"കണക്ഷൻ പിശക്. വീണ്ടും ശ്രമിക്കുക.",loading:"ലോഡ് ചെയ്യുന്നു…"},
+en:{btn:"Report Theyyam Timing",title:"Report Theyyam Timing",pub:"Public",team:"Support team",yname:"Your name",phone:"Mobile number",phoneNote:"Visible to the support team only; never shown on the site.",pin:"PIN",login:"Log in",cont:"Continue",logout:"Log out",search:"Search kavu (name / place / district)",none:"No kavus with a festival today.",addLink:"Add / edit timing",pickTy:"Choose theyyam",otherTy:"Other (type)",addedToday:"Added today",noTime:"No schedule is available for this kavu. If you know it, add it:",addSch:"+ Add theyyam / time",schName:"Theyyam name",schTime:"Time",schNext:"After midnight (early morning of next day)",schSave:"Add",eSch:"Enter theyyam name and time.",schAdd:"Add",back:"← Kavus",all:"All rituals of this kavu",started:"Started",done:"Finished",late:"Late",more:"Other time",minPh:"minutes (over 120)",ok:"OK",send:"Send",cancel:"Cancel",ask:"Send this report?",report:"Report",pending:"Pending",approve:"Approve",reject:"Reject",noPend:"No pending reports.",h:"h",m:"min",by:"Reported by",hello:"Logged in as",eName:"Enter your name (2+ letters).",ePhone:"Enter a valid 10-digit mobile number.",eLogin:"Enter name and PIN.",eMin:"Enter 121 to 720 minutes.",eNet:"Connection error. Please try again.",loading:"Loading…"},
+hi:{btn:"तेय्यम का समय बताएँ",title:"तेय्यम का समय बताएँ",pub:"आम जन",team:"सपोर्ट टीम",yname:"आपका नाम",phone:"मोबाइल नंबर",phoneNote:"केवल सपोर्ट टीम को दिखेगा; साइट पर नहीं।",pin:"पिन",login:"लॉगिन",cont:"आगे",logout:"लॉगआउट",search:"कावु खोजें (नाम / स्थान / जिला)",none:"आज किसी कावु में कलियाट्टम नहीं मिला।",addLink:"समय जोड़ें / बदलें",pickTy:"तेय्यम चुनें",otherTy:"अन्य (लिखें)",addedToday:"आज जोड़े गए",noTime:"इस कावु का समय उपलब्ध नहीं है। पता हो तो जोड़ें:",addSch:"+ तेय्यम / समय जोड़ें",schName:"तेय्यम का नाम",schTime:"समय",schNext:"रात 12 के बाद (अगले दिन तड़के)",schSave:"जोड़ें",eSch:"तेय्यम का नाम और समय लिखें।",schAdd:"जोड़ें",back:"← कावु",all:"इस कावु के सभी अनुष्ठान",started:"शुरू हुआ",done:"समाप्त",late:"देरी",more:"अन्य समय",minPh:"मिनट (120 से अधिक)",ok:"ठीक",send:"भेजें",cancel:"रद्द",ask:"भेजें?",report:"रिपोर्ट",pending:"लंबित",approve:"मंज़ूर",reject:"अस्वीकार",noPend:"कोई लंबित रिपोर्ट नहीं।",h:"घंटे",m:"मिनट",by:"भेजने वाला",hello:"लॉगिन",eName:"नाम लिखें (कम से कम 2 अक्षर)।",ePhone:"सही 10 अंकों का मोबाइल नंबर लिखें।",eLogin:"नाम और पिन लिखें।",eMin:"121 से 720 मिनट लिखें।",eNet:"कनेक्शन त्रुटि। फिर कोशिश करें।",loading:"लोड हो रहा है…"}
 };
+window.__lvrT=function(k){return T(k)};
 function T(k){var o=D[currentLang]||D.ml;return o[k]!==undefined?o[k]:D.ml[k]}
 var E=function(s){return dbEsc(String(s==null?"":s))};
 var API=function(){return window.TC_API_URL};
 function ss(op,k,v){try{if(op==="g")return sessionStorage.getItem(k);if(op==="s")sessionStorage.setItem(k,v);else sessionStorage.removeItem(k)}catch(x){}return null}
 function ls(op,k,v){try{if(op==="g")return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}return null}
-var S={tab:"public",sess:null,view:"home",q:"",kid:null,sel:null,more:false,mval:"",busy:false,sn:"",st:"",sx:false,msg:"",err:"",pend:null,
+var S={tab:"public",sess:null,view:"home",q:"",kid:null,sel:null,more:false,mval:"",busy:false,sn:"",ss:"",st:"",sx:false,want:"",msg:"",err:"",pend:null,
   pname:ls("g","lvr_name")||"",pphone:ls("g","lvr_phone")||"",lname:"",lpin:""};
 try{var sj=ss("g","lvr_sess");if(sj){S.sess=JSON.parse(sj);S.tab="team"}}catch(x){}
 /* "X വൈകും" ലേബൽ: 30 → 30 മിനിറ്റ്, 90 → 1½ മണിക്കൂർ */
@@ -970,19 +975,30 @@ function ritualHtml(){
     h+='<div class="lvr-r"><div class="lvr-rn">'+E(lb.n)+'</div><div class="lvr-rt">'+E(lb.t)+'</div>'+btns(String(i))+'</div>';
   });
   var real=g.rows.some(function(r){return!r.e.__synth});
+  if(S.view==="add")return h0+addHtml();
   if(!real){
-    if(S.view==="add")return h0+addHtml();
     h+='<div class="lvr-hint" style="margin-top:6px">'+E(T("noTime"))+'</div><button class="lvr-go lvr-sec" data-act="addv">'+E(T("addSch"))+'</button>';
   }
   h+=confirmHtml();
   return h;
 }
 function addHtml(){
-  return'<label class="lvr-f"><span>'+E(T("schName"))+'</span><input id="lvrSN" type="text" maxlength="60" value="'+E(S.sn)+'"></label>'
+  var g=groups().filter(function(x){return x.k===S.kid})[0],names=[];
+  try{names=g?tyList(g.e.theyyam_list):[]}catch(x){}
+  var sel="";
+  if(names.length){
+    sel='<label class="lvr-f"><span>'+E(T("pickTy"))+'</span><select id="lvrSS" class="lvr-q"><option value="">—</option>'+names.map(function(n){return'<option value="'+E(n)+'"'+(S.ss===n?" selected":"")+'>'+E(n)+'</option>'}).join("")+'<option value="__o"'+(S.ss==="__o"?" selected":"")+'>'+E(T("otherTy"))+'</option></select></label>';
+  }
+  var showTxt=!names.length||S.ss==="__o";
+  var ex=(window.__lvSchedFor?window.__lvSchedFor(S.kid):[]).map(function(x){
+    return'<div class="lvr-es"><span>'+pad2x(x.h)+":"+pad2x(x.m)+(x.next?" (+1)":"")+" — "+E(x.name)+'</span>'+(S.sess&&x.row?'<button data-act="delsch" data-v="'+x.row+'" aria-label="delete">✕</button>':"")+'</div>'}).join("");
+  return(ex?'<div class="lvr-hint" style="margin:0 0 4px">'+E(T("addedToday"))+'</div>'+ex+'<div style="height:8px"></div>':"")
+   +sel+(showTxt?'<label class="lvr-f"><span>'+E(T("schName"))+'</span><input id="lvrSN" type="text" maxlength="60" value="'+E(S.sn)+'"></label>':"")
    +'<label class="lvr-f"><span>'+E(T("schTime"))+'</span><input id="lvrST" type="time" value="'+E(S.st)+'"></label>'
    +'<label class="lvr-f" style="display:flex;gap:8px;align-items:center"><input id="lvrSX" type="checkbox" style="width:auto"'+(S.sx?" checked":"")+'><span style="margin:0">'+E(T("schNext"))+'</span></label>'
    +msgs()+'<button class="lvr-go" data-act="addgo"'+(S.busy?" disabled":"")+'>'+E(T("schSave"))+'</button> <button class="lvr-link" data-act="addx">'+E(T("cancel"))+'</button>';
 }
+function pad2x(n){return("0"+n).slice(-2)}
 function selText(){
   var s=S.sel,g=groups().filter(function(x){return x.k===S.kid})[0];if(!s||!g)return"";
   var rows=g.rows.slice().sort(function(a,b){return a.start-b.start});
@@ -1031,6 +1047,7 @@ function onInput(ev){
   else if(t0.id==="lvrLP")S.lpin=t0.value;
   else if(t0.id==="lvrMin")S.mval=t0.value;
   else if(t0.id==="lvrSN")S.sn=t0.value;
+  else if(t0.id==="lvrSS"){S.ss=t0.value;render()}
   else if(t0.id==="lvrST")S.st=t0.value;
   else if(t0.id==="lvrSX")S.sx=t0.checked;
 }
@@ -1050,7 +1067,7 @@ function onClick(ev){
     var nm=(S.pname||"").trim(),ph=cleanPhone(S.pphone||"");
     if(nm.length<2||nm.length>60){S.err=T("eName");render();return}
     if(!/^[6-9]\d{9}$/.test(ph)){S.err=T("ePhone");render();return}
-    S.pname=nm;S.pphone=ph;ls("s","lvr_name",nm);ls("s","lvr_phone",ph);S.view="kavu";render();return;
+    S.pname=nm;S.pphone=ph;ls("s","lvr_name",nm);ls("s","lvr_phone",ph);S.view=S.want||"kavu";S.want="";render();return;
   }
   if(a==="edit"){S.view="home";S.tab="public";render();return}
   if(a==="login"){
@@ -1058,7 +1075,7 @@ function onClick(ev){
     if(!n||!p){S.err=T("eLogin");render();return}
     S.busy=true;render();
     post({action:"login",name:n,pin:p}).then(function(d){
-      S.busy=false;S.sess={name:d.name||n,pin:p,role:d.role};ss("s","lvr_sess",JSON.stringify(S.sess));S.lpin="";S.view="kavu";S.pend=null;render();
+      S.busy=false;S.sess={name:d.name||n,pin:p,role:d.role};ss("s","lvr_sess",JSON.stringify(S.sess));S.lpin="";S.view=S.want||"kavu";S.want="";S.pend=null;render();
     }).catch(function(e){S.busy=false;S.err=e.message;render()});
     return;
   }
@@ -1078,13 +1095,17 @@ function onClick(ev){
   if(a==="cancel"){S.sel=null;render();return}
   if(a==="addv"){S.view="add";S.msg="";render();return}
   if(a==="addx"){S.view="ritual";render();return}
+  if(a==="delsch"){
+    post({action:"liveDelSchedule",name:S.sess.name,pin:S.sess.pin,row:+v}).then(function(d){S.msg=(d&&d.message)||"OK";if(window.__lvFetchLive)window.__lvFetchLive();setTimeout(render,700);render()}).catch(function(e){S.err=e.message;render()});
+    return;
+  }
   if(a==="addgo"){
-    var nm2=(S.sn||"").trim();
+    var nm2=(S.ss&&S.ss!=="__o"?S.ss:(S.sn||"")).trim();
     if(nm2.length<2||!S.st){S.err=T("eSch");render();return}
     var o2={action:"liveAddSchedule",kavu_id:(groups().filter(function(x){return x.k===S.kid})[0]||{e:{}}).e.kavu_id,ritual_name:nm2,time:S.st,next_day:!!S.sx};
     if(S.sess){o2.name=S.sess.name;o2.pin=S.sess.pin}else{o2.reporter_name=S.pname;o2.reporter_phone=S.pphone}
     S.busy=true;render();
-    post(o2).then(function(d){S.busy=false;S.sn="";S.st="";S.sx=false;S.view="ritual";S.msg=(d&&d.message)||"OK";render();if(S.sess&&window.__lvFetchLive)window.__lvFetchLive()})
+    post(o2).then(function(d){S.busy=false;S.sn="";S.ss="";S.st="";S.sx=false;S.view="ritual";S.msg=(d&&d.message)||"OK";render();if(S.sess&&window.__lvFetchLive)window.__lvFetchLive()})
       .catch(function(e){S.busy=false;S.err=e.message;render()});
     return;
   }
@@ -1110,6 +1131,16 @@ function doSend(){
     if(S.sess&&window.__lvFetchLive)window.__lvFetchLive();
   }).catch(function(e){S.busy=false;S.err=e.message;render()});
 }
+window.__lvrOpenAdd=function(kid){
+  modal().style.display="block";S.msg="";S.err="";S.sel=null;S.more=false;S.kid=String(kid);
+  var ok=S.sess||(S.pname&&S.pphone);
+  if(ok){S.view="add";S.want=""}else{S.view="home";S.tab="public";S.want="add"}
+  render();
+};
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest&&ev.target.closest(".lvr-addlink");if(!a)return;
+  ev.stopPropagation();ev.preventDefault();window.__lvrOpenAdd(a.getAttribute("data-lvr-add"));
+},true);
 function mount(){
   var w=document.getElementById("lvrWrap");if(!w||w.firstChild)return;
   w.innerHTML='<button class="lvr-btn" type="button"><span class="lvr-pulse"></span><span id="lvrBtnTx"></span></button>';
