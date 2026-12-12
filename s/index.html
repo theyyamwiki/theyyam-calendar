@@ -194,6 +194,13 @@
         <div class="kavu-result" style="background:#fdfaf5; margin-bottom:16px;">
           <div style="font-weight:700; color:var(--crimson);">നേരിട്ട് നോട്ടീസ് ചേർക്കുക (അഡ്മിൻ)</div>
           <div style="font-size:.88rem; color:var(--muted); margin-top:4px;">ചിത്രം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ പേസ്റ്റ് ചെയ്യുക. ചിത്രവും JSON-ഉം ഒന്നിച്ച് പേസ്റ്റ് ചെയ്താൽ ഫോം തനിയെ നിറയും.</div>
+          <div style="border:1px solid var(--gold); border-radius:8px; padding:10px; margin-top:10px; background:#fffaf0;">
+            <label for="admSearch" style="margin-top:0;">✏️ നിലവിലുള്ള കാവ് എഡിറ്റ് ചെയ്യാൻ തിരയുക (കാവ് ID / സ്ഥലം / പേര് — മലയാളം / English / Manglish)</label>
+            <div style="font-size:.82rem;"><span class="st-yes">പച്ച = status yes</span> • <span class="st-no">ചുവപ്പ് = status ശൂന്യം</span></div>
+            <input type="text" id="admSearch" placeholder="ഉദാ: kunnathur / കുന്നത്തൂർ / kav_0012" oninput="searchBox('admSearch','admResults',admPick,true)" />
+            <div id="admResults" style="margin-top:8px;"></div>
+            <div id="admPicked" class="alert alert-ok hidden"></div>
+          </div>
           <input type="file" id="adminFile" accept="image/jpeg,image/png,image/webp" onchange="onAdminFile(this)" style="margin-top:8px;" />
           <div class="paste-zone">
             📋 ഈ പേജിൽ എവിടെയും <b>Ctrl+V</b> (മൊബൈലിൽ താഴത്തെ ബട്ടൺ): ചിത്രം, JSON, അല്ലെങ്കിൽ രണ്ടും ഒന്നിച്ച്.
@@ -445,6 +452,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       const out = [];
       for (const k of kavuIndex) {
         if (k.kavu_id.toLowerCase() === q.toLowerCase()) { out.push({ k: k, score: 200 }); continue; }
+        if (/[\d_]/.test(q) && q.length >= 3 && k.kavu_id.toLowerCase().indexOf(q.toLowerCase()) > -1) { out.push({ k: k, score: 150 }); continue; }
         const hay = mal ? k.mal : k.lat;
         if (!hay) continue;
         const ht = hay.split(' ');
@@ -872,6 +880,25 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
 
     function adminMsg(type, text) { setMsg('adminAddMsg', type, text); }
 
+    /* അഡ്മിൻ: നിലവിലുള്ള കാവ് തിരഞ്ഞെടുത്ത് എഡിറ്റ് ചെയ്യൽ */
+    let adminPickedKavu = '';
+    const pinnedCards = {};
+    function admPick(k) {
+      adminPickedKavu = k.kavu_id;
+      const el = document.getElementById('admPicked');
+      el.className = 'alert alert-ok';
+      el.innerHTML = '<div>തിരഞ്ഞെടുത്തത്: ' + escapeHtml(k.kavu_name) + ' — ' + escapeHtml(k.place || '-') + ', ' + escapeHtml(k.district || '-') + ' [' + escapeHtml(k.kavu_id) + ']</div>' +
+        '<button type="button" class="btn btn-secondary tiny" style="margin-top:6px;" onclick="admClear()">✖ ഒഴിവാക്കുക</button>';
+      document.getElementById('admSearch').value = '';
+      document.getElementById('admResults').innerHTML = '';
+      adminMsg('ok', 'കാവ് തിരഞ്ഞെടുത്തു. ഇനി നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുക്കുക / പേസ്റ്റ് ചെയ്യുക, എന്നിട്ട് "പ്രോസസ് ചെയ്യാൻ ചേർക്കുക" അമർത്തുക. ഫോമിൽ ഷീറ്റിലെ പഴയ വിവരങ്ങൾ ചുവപ്പ് കോളത്തിൽ വരും.');
+    }
+    function admClear() {
+      adminPickedKavu = '';
+      const el = document.getElementById('admPicked');
+      if (el) { el.className = 'hidden'; el.innerHTML = ''; }
+    }
+
     function setAdminFile(f) {
       adminFileB64 = ''; adminFileHash = '';
       document.getElementById('adminAddMsg').className = 'hidden';
@@ -991,11 +1018,12 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       heldJson = null;
       const btn = document.getElementById('adminAddBtn');
       btn.disabled = true; btn.textContent = 'ചേർക്കുന്നു...';
-      const b64 = adminFileB64, mime = adminFileMime;
+      const b64 = adminFileB64, mime = adminFileMime, picked = adminPickedKavu;
       try {
-        const res = await api('adminAddNotice', { pin: adminPinVerified, fileName: adminFileName, mimeType: adminFileMime, base64Data: adminFileB64, fileHash: adminFileHash });
+        const res = await api('adminAddNotice', { pin: adminPinVerified, fileName: adminFileName, mimeType: adminFileMime, base64Data: adminFileB64, fileHash: adminFileHash, matchedKavuId: picked });
         btn.disabled = false; btn.textContent = 'പ്രോസസ് ചെയ്യാൻ ചേർക്കുക';
         const item = res.item; item.base64_image = b64; item.mime_type = mime;
+        if (picked) { item.matched_kavu_id = picked; item.is_new_kavu = 'NO'; }
         const container = document.getElementById('pendingListContainer');
         if (!container.querySelector('.notice-item')) container.innerHTML = '';
         const idx = directIdx++;
@@ -1003,6 +1031,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         const card = document.getElementById('notice_card_' + idx);
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+        if (picked) { pinnedCards[idx] = true; loadExistingKavuPreview(idx); admClear(); }
         let text = 'ചിത്രം ചേർത്തു. ';
         if (jd) { fillFormFromData(idx, jd); autoMatchKavuIdField(idx); text += 'JSON ഫോമിൽ നിറച്ചു — പരിശോധിച്ച് എഡിറ്റ് ചെയ്ത ശേഷം Approve ചെയ്യുക.'; }
         else text += 'താഴെ ഫോം പൂരിപ്പിച്ച് Approve ചെയ്യുക.';
@@ -1276,6 +1305,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       }
     }
     function autoMatchKavuIdField(idx) {
+      if (pinnedCards[idx]) return;   // അഡ്മിൻ തിരഞ്ഞെടുത്ത കാവ് ആണെങ്കിൽ ID മാറ്റില്ല
       const kavuName = document.getElementById('f_kavu_name_' + idx).value.trim();
       const place = document.getElementById('f_place_' + idx).value.trim();
       const district = document.getElementById('f_district_' + idx).value.trim();
@@ -1376,7 +1406,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     // അപ്‌ലോഡ് വിജയിച്ചാൽ: കാർഡും മുകളിലെ ചേർക്കൽ ബോക്സും ക്ലിയർ ചെയ്ത് അടുത്ത നോട്ടീസിന് തയ്യാറാക്കും
     function resetAdminAddBox() {
       adminFileB64 = ''; adminFileHash = ''; adminFileName = ''; adminFileMime = '';
-      heldJson = null;
+      heldJson = null; admClear();
       const f = document.getElementById('adminFile'); if (f) f.value = '';
       const p = document.getElementById('adminFilePreview'); if (p) p.classList.add('hidden');
       const img = document.getElementById('adminPreviewImg'); if (img) img.removeAttribute('src');
