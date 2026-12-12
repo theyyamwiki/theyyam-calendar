@@ -212,7 +212,8 @@ var parts=Object.keys(days).map(Number).sort(function(a,b){return a-b}).map(func
 return(prefix?prefix+" ":"")+parts.join("; ");
 }
 function schedSplit(raw){raw=schedExp(raw);var m=SCHED_START_RE.exec(raw);if(!m){if(schedDailyItems(raw))return{plain:"",body:"",daily:true};return{plain:raw.trim(),body:""}}var at=m.index+m[0].indexOf("D");return{plain:raw.slice(0,at).trim(),body:raw.slice(at)}}
-function schedDailyItems(raw){raw=String(raw==null?"":raw).trim();if(!raw)return null;var its=raw.split(/[,;\n]+/).map(schedItem).filter(Boolean);if(!its.length)return null;var f=its[0];if(!f.time||f.time.h===undefined)return null;return its}
+function schedSegItems(seg){var out=[];String(seg||"").split(/[;\n]+/).forEach(function(part){var grp=[];part.split(",").forEach(function(s){var it=schedItem(s);if(!it)return;if(grp.length&&!it.note&&!it.time&&grp[0].time)it.time=grp[0].time;grp.push(it)});var ty="";grp.forEach(function(g){if(g.type)ty=g.type});if(grp.length>1&&ty)grp.forEach(function(g){if(!g.type)g.type=ty});grp.forEach(function(g){out.push(g)})});return out}
+function schedDailyItems(raw){raw=String(raw==null?"":raw).trim();if(!raw)return null;var its=schedSegItems(raw);if(!its.length)return null;var f=its[0];if(!f.time||f.time.h===undefined)return null;return its}
 function stripSched(raw){return schedSplit(raw).plain}
 function schedItem(txt){var s=String(txt||"").trim();if(!s)return null;var note=false;if(s.charAt(0)==="*"){note=true;s=s.slice(1).trim()}
 var time=null,m=/^(\d{1,2})[:.](\d{2})\s*/.exec(s);
@@ -220,17 +221,17 @@ if(m&&+m[1]<24&&+m[2]<60){time={h:+m[1],m:+m[2]};s=s.slice(m[0].length);var em=/
 else{var w=Object.keys(SCHED_TW_IN).find(function(k){return s.indexOf(k)===0});if(w){time={w:SCHED_TW_IN[w]};s=s.slice(w.length).trim();var m2=/^(\d{1,2})[:.](\d{2})\s*/.exec(s);if(m2&&+m2[1]<24&&+m2[2]<60){time={h:+m2[1],m:+m2[2]};s=s.slice(m2[0].length)}}}
 var type="",tm=/\(([^()]*)\)\s*$/.exec(s);if(tm){type=tm[1].trim();s=s.slice(0,tm.index)}
 s=s.trim();if(!s)return null;return{note:note,time:time,name:s,type:type,key:schedKey(s)}}
-function schedDaysOf(raw){try{var sp=schedSplit(raw);if(sp.daily){var dd0=schedDailyItems(raw);return dd0?[{n:"*",items:dd0}]:null}if(!sp.body)return null;var re=/(?:^|[\s;,])D\s?(\d{1,2})\s*:/g,marks=[],m;while((m=re.exec(sp.body))!==null){marks.push({n:+m[1],cut:m.index,from:m.index+m[0].length})}var days=[];marks.forEach(function(mk,i){var seg=sp.body.slice(mk.from,i+1<marks.length?marks[i+1].cut:sp.body.length);days.push({n:mk.n,items:seg.split(/[,;\n]+/).map(schedItem).filter(Boolean)})});return days}catch(x){return null}}
+function schedDaysOf(raw){try{var sp=schedSplit(raw);if(sp.daily){var dd0=schedDailyItems(raw);return dd0?[{n:"*",items:dd0}]:null}if(!sp.body)return null;var re=/(?:^|[\s;,])D\s?(\d{1,2})\s*:/g,marks=[],m;while((m=re.exec(sp.body))!==null){marks.push({n:+m[1],cut:m.index,from:m.index+m[0].length})}var days=[];marks.forEach(function(mk,i){var seg=sp.body.slice(mk.from,i+1<marks.length?marks[i+1].cut:sp.body.length);days.push({n:mk.n,items:schedSegItems(seg)})});return days}catch(x){return null}}
 function schedAttachTr(e,res){if(currentLang==="ml"||!res)return;var td=schedDaysOf(L(e,"description"));if(!td)return;var ML=/[\u0D00-\u0D7F]/;res.days.forEach(function(d){var t2=td.find(function(x){return x.n===d.n||x.n==="*"});if(!t2||t2.items.length!==d.items.length)return;d.items.forEach(function(it,i){var o=t2.items[i];if(o&&o.name&&!ML.test(o.name)&&!ML.test(o.type||"")){it.trName=o.name;it.trType=o.type||""}})})}
 function schedParse(e){if(!e)return null;if(e.__sched!==undefined)return e.__sched;var res=null;
 try{var sp=schedSplit(e.description);if(sp.daily){var dits=schedDailyItems(e.description);if(dits&&e.startDateObj){var tot=e.endDateObj?Math.round((e.endDateObj-e.startDateObj)/864e5)+1:1;tot=Math.min(Math.max(tot,1),31);var dys=[];for(var q=1;q<=tot;q++)dys.push({n:q,items:dits.map(function(x){return Object.assign({},x)})});res={plain:"",days:dys,daily:true}}}else if(sp.body){var re=/(?:^|[\s;,])D\s?(\d{1,2})\s*:/g,marks=[],m;while((m=re.exec(sp.body))!==null){marks.push({n:+m[1],cut:m.index,from:m.index+m[0].length})}
-var days=[];marks.forEach(function(mk,i){var seg=sp.body.slice(mk.from,i+1<marks.length?marks[i+1].cut:sp.body.length);var items=seg.split(/[,;\n]+/).map(schedItem).filter(Boolean);if(items.length)days.push({n:mk.n,items:items})});
+var days=[];marks.forEach(function(mk,i){var seg=sp.body.slice(mk.from,i+1<marks.length?marks[i+1].cut:sp.body.length);var items=schedSegItems(seg);if(items.length)days.push({n:mk.n,items:items})});
 if(days.length)res={plain:sp.plain,days:days}}}catch(x){res=null}
 try{schedAttachTr(e,res)}catch(x){}
 e.__sched=res;return res}
 function schedDayIdx(e,date){if(!e||!e.startDateObj||!date)return 0;var a=new Date(e.startDateObj.getFullYear(),e.startDateObj.getMonth(),e.startDateObj.getDate()),b=new Date(date.getFullYear(),date.getMonth(),date.getDate());return Math.round((b-a)/864e5)+1}
 function schedDay(e,date){var sc=schedParse(e);if(!sc)return null;var n=schedDayIdx(e,date);return sc.days.find(function(d){return d.n===n})||null}
-function schedName(e,it){if(currentLang!=="ml"&&it.trName)return it.trName;if(it.note)return schedLang(SCHED_NOTE_N,it.name);if(currentLang==="ml")return it.name;var ml=tyList(e.theyyam_list),tg=tyList(L(e,"theyyam_list"));if(ml.length&&ml.length===tg.length){var i=ml.findIndex(function(x){return schedKey(x)===it.key});if(i>=0)return tg[i]}return schedLang(SCHED_NOTE_N,it.name)}
+function schedName(e,it){if(currentLang!=="ml"&&it.trName)return it.trName;if(it.note)return schedLang(SCHED_NOTE_N,it.name);if(currentLang==="ml")return it.name;var ml=tyList(e.theyyam_list),tg=tyList(L(e,"theyyam_list"));if(ml.length&&ml.length===tg.length){var i=ml.findIndex(function(x){return schedKey(x)===it.key});if(i>=0)return tg[i]}var _tr=(window.__lvTr||{})[it.key];if(_tr&&_tr[currentLang])return _tr[currentLang];return schedLang(SCHED_NOTE_N,it.name)}
 function schedTypeStr(it){if(currentLang!=="ml"&&it.trName!==undefined)return it.trType;return it.type?schedLang(SCHED_TYPE_N,it.type):""}
 function schedTimeStr(it){var tm=it.time;if(!tm)return"";if(tm.w){var o0=SCHED_TW[tm.w];return o0[currentLang]||o0.ml}var h=tm.h,mi=("0"+tm.m).slice(-2),h12=h%12===0?12:h%12;if(currentLang==="en")return h12+":"+mi+" "+(h<12?"AM":"PM");var per=h<6?"dawn":h<12?"morning":h<15?"noon":h<19?"evening":"night",o=SCHED_TW[per];return(o[currentLang]||o.ml)+" "+h12+":"+mi}
 /* theyyam names of one kavu for ONE date (falls back to the whole theyyam_list when no schedule) */
@@ -888,7 +889,7 @@ function normSch(x){
   if(!x||x.kavu_id==null)return null;
   var m=/^(\d{1,2}):(\d{2})$/.exec(String(x.time||"")),nm=String(x.name||"").trim();
   if(!m||!nm||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||"")))return null;
-  return{kid:String(x.kavu_id).trim(),date:x.date,h:+m[1],m:+m[2],next:x.next_day?1:0,name:nm,row:x.row||0};
+  return{kid:String(x.kavu_id).trim(),date:x.date,h:+m[1],m:+m[2],next:x.next_day?1:0,name:nm,row:x.row||0,ne:String(x.name_e||"").trim(),nh:String(x.name_h||"").trim()};
 }
 function fetchLive(){
   try{
@@ -896,7 +897,7 @@ function fetchLive(){
     fetch(window.TC_API_URL+(window.TC_API_URL.indexOf("?")<0?"?":"&")+"action=live&_="+Date.now()).then(function(r){return r.json()}).then(function(j){
       var arr=j&&j.live;if(!Array.isArray(arr))return;
       var out=arr.map(normLive).filter(Boolean),sch=(Array.isArray(j.sched)?j.sched:[]).map(normSch).filter(Boolean),sig=JSON.stringify([out,sch]);
-      if(sig===liveSig)return;liveSig=sig;LIVE=out;SCHED=sch;refresh();try{if(window.__lvLast&&toYYYYMMDD(lastShownDate)!==toYYYYMMDD(new Date()))dayBlocksRender.apply(null,window.__lvLast)}catch(x){}
+      if(sig===liveSig)return;liveSig=sig;sch.forEach(function(x){if(x.ne||x.nh)(window.__lvTr=window.__lvTr||{})[schedKey(x.name)]={en:x.ne,hi:x.nh}});LIVE=out;SCHED=sch;refresh();try{if(window.__lvLast&&toYYYYMMDD(lastShownDate)!==toYYYYMMDD(new Date()))dayBlocksRender.apply(null,window.__lvLast)}catch(x){}
     }).catch(function(){});
   }catch(x){}
 }
