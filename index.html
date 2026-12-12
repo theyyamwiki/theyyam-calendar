@@ -665,7 +665,7 @@ function tcNoticeBtn(e){
          ലൈവ് വിവരം ഉണ്ടെങ്കിൽ അത് നോട്ടീസ് സമയത്തെ മറികടക്കും; ഇല്ലെങ്കിൽ നോട്ടീസ് സമയം മാത്രം.
    പുതുക്കൽ: നില ഓരോ 15 മിനിറ്റിൽ (:00 :15 :30 :45), ലൈവ് വിവരം ഓരോ 5 മിനിറ്റിൽ. */
 (function(){
-var LV_REFRESH_MIN=15,LV_LIVE_FETCH_MS=300000,LV_LIVE_TTL=5*36e5,LV_LAST_RITUAL_MIN=120;
+var LV_REFRESH_MIN=15,LV_LIVE_FETCH_MS=300000,LV_LIVE_TTL=5*36e5,LV_LAST_RITUAL_MIN=120,LV_DAILY_MAX_MIN=300;
 Object.assign(I18N.ml,{lvNo:"ക്ര.നം",lvTy:"തെയ്യം / ചടങ്ങ്",lvTm:"അറിയിപ്പ് പ്രകാരം",lvTmS:"അറിയിപ്പ്",lvSt:"നില",lvLv:"ലൈവ്",lvNow:"നടക്കുന്നു",lvSoon:"ഉടൻ",lvDone:"കഴിഞ്ഞു",lvThen:"തുടർന്ന്",lvIn:function(d){return d+" കഴിഞ്ഞ്"},lvMin:"മിനിറ്റ്",lvHr:"മണിക്കൂർ",lvLate:function(d){return d+" വൈകും"},lvStarted:function(x){return"തുടങ്ങി "+x},lvUpd:function(x){return x+"-ന് അപ്ഡേറ്റ്"},lvAsOf:function(x){return"നില: "+x+" പ്രകാരം"},lvBadge:"ലൈവ്",lvCntNow:function(n){return n+" നടക്കുന്നു"},lvCntNext:function(n){return n+" ഇനി"},lvCntDone:function(n){return n+" കഴിഞ്ഞു"},lvNote:"നോട്ടീസ് സമയം പ്രകാരം · ലൈവ് വിവരം ഉണ്ടെങ്കിൽ അത് മുൻഗണന"});
 Object.assign(I18N.ml,{lvLiveW:"ലൈവ്",lvOnT:"കൃത്യസമയം"});Object.assign(I18N.en,{lvLiveW:"LIVE",lvOnT:"On time"});Object.assign(I18N.hi,{lvLiveW:"लाइव",lvOnT:"समय पर"});
 Object.assign(I18N.en,{lvNo:"No",lvTy:"Theyyam / Ritual",lvTm:"As per notice",lvTmS:"Notice",lvSt:"Status",lvLv:"Live",lvNow:"In progress",lvSoon:"Soon",lvDone:"Finished",lvThen:"Then",lvIn:function(d){return"In "+d},lvMin:"min",lvHr:"h",lvLate:function(d){return"Late by "+d},lvStarted:function(x){return"Started "+x},lvUpd:function(x){return"updated "+x},lvAsOf:function(x){return"Status as of "+x},lvBadge:"LIVE",lvCntNow:function(n){return n+" running"},lvCntNext:function(n){return n+" upcoming"},lvCntDone:function(n){return n+" finished"},lvNote:"As per notice timings · live updates take priority"});
@@ -701,7 +701,7 @@ function lvRows(e){
     var th=list.filter(function(x){return!x.it.note});
     th.forEach(function(x){
       var end=x.endAbs;
-      if(end===null){var nx=th.filter(function(y){return y.abs>x.abs}).map(function(y){return y.abs});end=nx.length?Math.min.apply(null,nx):x.abs+LV_LAST_RITUAL_MIN}
+      if(end===null){var nx=th.filter(function(y){return y.abs>x.abs}).map(function(y){return y.abs});end=nx.length?Math.min.apply(null,nx):x.abs+LV_LAST_RITUAL_MIN;if(sc.daily){var cyc=nx.length?Math.min.apply(null,nx):Math.min.apply(null,th.map(function(y){return y.abs}))+1440;end=Math.max(Math.min(cyc,x.abs+LV_DAILY_MAX_MIN),x.abs+LV_LAST_RITUAL_MIN)}}
       var st=base+x.abs*60000;
       out.push({e:e,it:x.it,approx:x.approx,start:st,end:base+end*60000,blk:base,hm:hmOf(st)});
     });
@@ -785,7 +785,7 @@ window.__lvTodayRows=function(nowMs,fd){
   return lvApply(rows,FUT?[]:LIVE,now);
 };
 function c24(ms,m0){
-  var d=new Date(ms),s=pad2(d.getHours())+":"+pad2(d.getMinutes());
+  var d=new Date(ms),s=dbEsc(schedTimeStr({time:{h:d.getHours(),m:d.getMinutes()}}));
   if(ms<m0||ms>=m0+864e5){var yy=pad2(d.getFullYear()%100),wd=d.toLocaleDateString(t("locale"),{weekday:"short"});return s+'<span class="lv-dt">'+pad2(d.getDate())+"-"+pad2(d.getMonth()+1)+"-"+yy+" "+dbEsc(wd)+"</span>"}
   return s}
 window.liveTheyyamBox=function(nowMs,fd,headT){
