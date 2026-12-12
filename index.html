@@ -194,7 +194,24 @@ function schedKey(s){return TY_NORM(String(s||"").replace(/ന്\u200d/g,"ൻ")
 function schedNormMap(src){var o={};Object.keys(src).forEach(function(k){o[schedKey(k)]=src[k]});return o}
 var SCHED_TYPE_N=schedNormMap(SCHED_TYPE_T),SCHED_NOTE_N=schedNormMap(SCHED_NOTE_T);
 function schedLang(map,raw){if(currentLang==="ml")return raw;var o=map[schedKey(raw)];return o?(o[currentLang]||o.en||raw):raw}
-function schedSplit(raw){raw=String(raw==null?"":raw);var m=SCHED_START_RE.exec(raw);if(!m){if(schedDailyItems(raw))return{plain:"",body:"",daily:true};return{plain:raw.trim(),body:""}}var at=m.index+m[0].indexOf("D");return{plain:raw.slice(0,at).trim(),body:raw.slice(at)}}
+/* ===== ദിവസ പരിധി: "D1 upto D29: 18:00 വെള്ളാട്ടം; D2 upto D30: 06:00 തെയ്യം" =====
+   D1 upto D29 / D1-D29 / D1 to D29 / D 1 upto D 29 എന്നിങ്ങനെ എഴുതാം. പരിധികൾ ഓവർലാപ്പ് ചെയ്യാം;
+   ഒരേ ദിവസത്തിന് ഒന്നിലധികം ഭാഗങ്ങൾ വന്നാൽ ആദ്യ സമയം അനുസരിച്ച് ക്രമത്തിൽ ചേർക്കും.
+   ഇവിടെ D1: ...; D2: ...; D3: ... എന്ന സാധാരണ രൂപത്തിലേക്ക് മാറ്റി, ബാക്കി എല്ലാ പാഴ്സറും അതേപടി ഉപയോഗിക്കുന്നു. */
+var __schedExpC={};
+function schedExp(raw){raw=String(raw==null?"":raw);if(__schedExpC[raw]!==undefined)return __schedExpC[raw];var out=raw;try{out=schedExpDo(raw)}catch(x){out=raw}__schedExpC[raw]=out;return out}
+function schedExpDo(raw){
+var re=/(?:^|[\s​;,.])D\s?(\d{1,2})(?:\s*(?:upto|up\s*to|to|till|until|[-–—])\s*D?\s?(\d{1,2}))?\s*:/gi,mk=[],m,hasR=false;
+while((m=re.exec(raw))!==null){var a=+m[1],b=m[2]?+m[2]:a;if(m[2])hasR=true;if(b<a)b=a;mk.push({a:a,b:b,at:m.index+m[0].search(/D/i),from:m.index+m[0].length})}
+if(!hasR||!mk.length)return raw;
+var W={"പുലർച്ചെ":300,"രാവിലെ":480,"ഉച്ചയ്ക്ക്":720,"ഉച്ചക്ക്":720,"വൈകുന്നേരം":1020,"വൈകീട്ട്":1020,"രാത്രി":1200};
+function key(seg){var q=/^\s*\*?\s*(\d{1,2})[:.](\d{2})/.exec(seg);if(q)return(+q[1])*60+(+q[2]);var t=seg.replace(/^\s*\*?\s*/,"");for(var w in W){if(t.indexOf(w)===0)return W[w]}return null}
+var prefix=raw.slice(0,mk[0].at).trim(),days={};
+mk.forEach(function(x,i){var seg=raw.slice(x.from,i+1<mk.length?mk[i+1].at:raw.length).replace(/[\s;,]+$/,"").replace(/^[\s;,]+/,"");if(!seg)return;for(var n=x.a;n<=Math.min(x.b,31);n++){(days[n]=days[n]||[]).push(seg)}});
+var parts=Object.keys(days).map(Number).sort(function(a,b){return a-b}).map(function(n){var segs=days[n].slice();if(segs.length>1){var ks=segs.map(key),slots=[],i0;for(i0=0;i0<segs.length;i0++)if(ks[i0]!==null)slots.push(i0);var ord=slots.slice().sort(function(i,j){return ks[i]-ks[j]||i-j}),res=segs.slice();slots.forEach(function(sl,q){res[sl]=segs[ord[q]]});segs=res}return"D"+n+": "+segs.join("; ")});
+return(prefix?prefix+" ":"")+parts.join("; ");
+}
+function schedSplit(raw){raw=schedExp(raw);var m=SCHED_START_RE.exec(raw);if(!m){if(schedDailyItems(raw))return{plain:"",body:"",daily:true};return{plain:raw.trim(),body:""}}var at=m.index+m[0].indexOf("D");return{plain:raw.slice(0,at).trim(),body:raw.slice(at)}}
 function schedDailyItems(raw){raw=String(raw==null?"":raw).trim();if(!raw)return null;var its=raw.split(/[,;\n]+/).map(schedItem).filter(Boolean);if(!its.length)return null;var f=its[0];if(!f.time||f.time.h===undefined)return null;return its}
 function stripSched(raw){return schedSplit(raw).plain}
 function schedItem(txt){var s=String(txt||"").trim();if(!s)return null;var note=false;if(s.charAt(0)==="*"){note=true;s=s.slice(1).trim()}
@@ -442,7 +459,7 @@ function ncTime(h,m){
 }
 /* "D1: 08:00 A, B; 13:00 C (type); D2: ..." -> days > slots (one slot = one time, many names, one type) */
 function ncParse(raw){
-  raw=String(raw||"").replace(/डी\s?(\d+)\s*:/g,"D$1:");
+  raw=String(raw||"").replace(/डी\s?(\d+)\s*:/g,"D$1:");raw=schedExp(raw);
   var re=/(?:^|[\s;,])D\s?(\d{1,2})\s*:/g,mk=[],m;
   while((m=re.exec(raw))!==null)mk.push({n:+m[1],cut:m.index,from:m.index+m[0].length});
   return mk.map(function(x,i){
