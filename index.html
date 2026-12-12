@@ -701,7 +701,7 @@ function lvRows(e){
     var th=list.filter(function(x){return!x.it.note});
     th.forEach(function(x){
       var end=x.endAbs;
-      if(end===null){var nx=th.filter(function(y){return y.abs>x.abs}).map(function(y){return y.abs});end=nx.length?Math.min.apply(null,nx):x.abs+LV_LAST_RITUAL_MIN;if(sc.daily){var cyc=nx.length?Math.min.apply(null,nx):Math.min.apply(null,th.map(function(y){return y.abs}))+1440;end=Math.max(Math.min(cyc,x.abs+LV_DAILY_MAX_MIN),x.abs+LV_LAST_RITUAL_MIN)}}
+      if(end===null){var nx=th.filter(function(y){return y.abs>x.abs}).map(function(y){return y.abs});end=nx.length?Math.min(Math.min.apply(null,nx),x.abs+LV_LAST_RITUAL_MIN):x.abs+LV_LAST_RITUAL_MIN;if(sc.daily){var cyc=nx.length?Math.min.apply(null,nx):Math.min.apply(null,th.map(function(y){return y.abs}))+1440;end=Math.max(Math.min(cyc,x.abs+LV_DAILY_MAX_MIN),x.abs+LV_LAST_RITUAL_MIN)}}
       var st=base+x.abs*60000;
       out.push({e:e,it:x.it,approx:x.approx,start:st,end:base+end*60000,blk:base,hm:hmOf(st)});
     });
