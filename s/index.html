@@ -851,8 +851,17 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       const container = document.getElementById('pendingListContainer');
       const banner = document.createElement('div');
       banner.className = 'alert alert-ok';
-      banner.textContent = 'സൈറ്റ് അപ്ഡേറ്റ് ആരംഭിക്കുന്നു...';
       container.prepend(banner);
+      // config.js-ൽ SITE_UPDATE_URL ഉണ്ടെങ്കിൽ ആ ട്രിഗർ സ്ക്രിപ്റ്റ് (doGet) നേരിട്ട് തുറക്കും — ഫലം പുതിയ ടാബിൽ കാണാം
+      if (typeof SITE_UPDATE_URL !== 'undefined' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(SITE_UPDATE_URL)) {
+        const w = window.open(SITE_UPDATE_URL, '_blank', 'noopener');
+        banner.textContent = w
+          ? 'സൈറ്റ് അപ്ഡേറ്റ് ട്രിഗർ ചെയ്യുന്നു — പുതിയ ടാബിൽ ✅/❌ ഫലം കാണാം. 30-60 സെക്കന്റിനുള്ളിൽ സൈറ്റിൽ പ്രതിഫലിക്കും.'
+          : 'പുതിയ ടാബ് തുറക്കാനായില്ല (pop-up ബ്ലോക്ക് ആയിരിക്കാം). അനുവദിച്ച ശേഷം വീണ്ടും അമർത്തുക.';
+        if (!w) banner.className = 'alert alert-warn';
+        return;
+      }
+      banner.textContent = 'സൈറ്റ് അപ്ഡേറ്റ് ആരംഭിക്കുന്നു...';
       btn.disabled = true;
       try {
         const r = await api('triggerSiteUpdate', { pin: adminPinVerified });
