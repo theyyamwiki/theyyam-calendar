@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-13T07:32:40+05:30",
+  "exported_at": "2026-12-13T07:44:05+05:30",
   "total_yes_records": 193,
   "kavu_list": [
     {
@@ -2965,7 +2965,7 @@
       "status": "yes",
       "contact_no": "",
       "googlemap_link": "",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/notices/kav_0062_1797128009126.png",
       "kavu_name_e": "Kannapuram Sree Poomalakkavu Kazhakam",
       "place_e": "Kannapuram",
       "district_e": "Kannur",
