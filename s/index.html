@@ -451,10 +451,26 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         });
         kavuCsvOk = kavuIndex.length > 0;
         setB('കാവ് ലിസ്റ്റ്: ' + kavuIndex.length + ' കാവുകൾ');
+        applyKavuParam();
       } catch (e) {
         kavuCsvOk = false;
         setB('കാവ് ലിസ്റ്റ്: ലോഡ് ആയില്ല');
       }
+    }
+
+    // പ്രധാന സൈറ്റിലെ "അപ്‌ഡേറ്റ് ചെയ്യുക" ബട്ടൺ: /s/?kavu=kav_0012 → ആ കാവ് തനിയെ തിരഞ്ഞെടുക്കും
+    let kavuParamDone = false;
+    function applyKavuParam() {
+      if (kavuParamDone) return;
+      let id = '';
+      try { id = (new URLSearchParams(location.search).get('kavu') || '').trim().toLowerCase(); } catch (e) {}
+      if (!id) { kavuParamDone = true; return; }
+      const k = kavuIndex.find(x => x.kavu_id.toLowerCase() === id);
+      kavuParamDone = true;
+      if (!k) return;
+      pubPick(k);
+      const f = document.getElementById('pubFile');
+      if (f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function modSearch(q, max) {
