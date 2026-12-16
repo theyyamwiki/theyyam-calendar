@@ -1,43 +1,35 @@
 #!/usr/bin/env python3
 """
-Theyyam Calendar - static page + SEO asset generator
-------------------------------------------------------
-Your site currently shows every kavu on one page (index.html) via JavaScript
-reading data.csv. Google can struggle to index individual kavu/theyyam
-content that way, and there is no single URL to rank for a specific search
-like "Parassinikadavu theyyam dates".
+Theyyam Calendar - static page + SEO asset generator  (v2: rich kavu pages)
+---------------------------------------------------------------------------
+Builds, from data.csv (plain or base64-encoded, same as the website):
 
-This script builds one real, crawlable HTML page per kavu (English content
-first, since that is your site's differentiator, Malayalam content below),
-plus:
+  kavu_pages/<slug>.html      English page   (one language per page)
+  kavu_pages/<slug>-ml.html   Malayalam page
+  kavu_pages/<slug>-hi.html   Hindi page
+  sitemap.xml, robots.txt, kavu_slugs.json   (unchanged behaviour)
 
-  kavu_pages/<slug>.html   - one static page per kavu, ready to upload
-  sitemap.xml              - submit this in Google Search Console
-  robots.txt               - starter file
-  kavu_links.html          - a plain <ul><li><a>...</a> block of links to
-                             every generated page. Paste this into index.html
-                             as real, static HTML (not JS-injected) somewhere
-                             on the page - e.g. as a footer "Browse all
-                             Kaavus" list. Actual <a href> links written
-                             directly in the HTML are what let Google's
-                             crawler discover and follow through to every
-                             kavu page; a JS-only list is far less reliable.
+What is new in v2 (the page itself):
+  * hero photo of the kavu (optional column  kavu_photo  - see below)
+  * live status badge (Happening now / Starts in N days / Ended)
+  * dates, kollavarsham, tags, notice image(s), notice text (scroll_box)
+  * Google Maps / Call / WhatsApp-share buttons (+ sticky bar on phones)
+  * theyyam cards WITH photos (from theyyam_photos.csv, same file the
+    home page uses)
+  * "More kavus in <district> around the same time" links
+  * language switch links + hreflang tags (better for Google)
+  * every piece of text is real static HTML, so Google can read it, and
+    the pages are rebuilt automatically whenever data.csv changes.
 
-USAGE:
+OPTIONAL new sheet column:
+  kavu_photo   one or more photo URLs of the kavu (separate several with a
+               space, comma, | or new line). Google Drive share links,
+               github.com/.../blob/... links and relative paths such as
+               kavu-photos/abc.jpg all work. If the column is missing or
+               empty, the page simply has no photo (nothing breaks).
+
+USAGE (same as before - the GitHub Action already runs this):
     python3 generate_static_pages.py data.csv https://theyyamcalendar.in
-
-Your actual data.csv headers (already matched below - edit only if your
-sheet's column names change):
-kavu_id, kavu_name, googlemap_link, kavu_name_e, place, place_e, district,
-district_e, start_date, end_date, theyyam_list, theyyam_list_e, kollavarsham,
-kollavarsham_e, contact_no, description, description_e, image_url_en,
-status, scroll_box, scroll_box_e, neeliyar_kottam, parassini_madappura,
-image_url, kativanur_veeran, kandanar_kelan, muchilot_bhagavathy,
-perumkaliyattam, thalappoli, theyyam_kettu, thulu_theyyam,
-mookambika_gulikan, panchuruli, kozhikode_district_theyyam,
-theekuttichathan, Dupli_id_No
-
-(thirumuttam / thirumuttam_e exist in the sheet but aren't used here.)
 """
 
 import base64
@@ -48,34 +40,18 @@ import re
 import sys
 from datetime import date
 from html import escape as h
-from urllib.parse import quote
 from io import StringIO
+from urllib.parse import quote
 from xml.sax.saxutils import escape as x
 
-# Your data.csv has at least one very long cell (likely a long description,
-# scroll_box text, or an embedded long URL) that exceeds Python's default
-# 131072-byte CSV field limit. Raise it so csv.DictReader doesn't error out.
 try:
     csv.field_size_limit(sys.maxsize)
 except OverflowError:
     csv.field_size_limit(2**31 - 1)
 
 OUTPUT_DIR = "kavu_pages"
-
-# NOTE: there is intentionally NO fallback image any more. When a kavu has no
-# notice image, the page carries no og:image / twitter:image at all, so
-# WhatsApp/Facebook/Telegram/X show a plain text card (name + place + dates)
-# instead of the site logo.
-
-# Rows whose `status` value (case-insensitive) is in this set are skipped.
-# Adjust this list once you know what values your `status` column actually uses.
 SKIP_STATUS_VALUES = {"draft", "inactive", "hide", "no"}
 
-# Category/tag columns from your sheet - each is treated as a checkbox
-# (see is_truthy below). Whichever ones are set for a row get listed as
-# tags on that kavu's page - this also helps that page turn up for
-# category-specific searches (e.g. "Kativanur Veeran theyyam kavu list").
-# Edit the display labels on the right if you'd like different wording.
 TAG_COLUMNS = {
     "kativanur_veeran": "Kativanur Veeran",
     "kandanar_kelan": "Kandanar Kelan",
@@ -91,25 +67,78 @@ TAG_COLUMNS = {
     "neeliyar_kottam": "Neeliyar Kottam",
     "parassini_madappura": "Parassini Madappura",
 }
-
-# Your sheet marks a tag column as set by putting the literal text "yes"
-# in it (blank otherwise) - only that value counts as true.
 TRUE_VALUE = "yes"
 
+PAGE_SUFFIX = {"en": "", "ml": "-ml", "hi": "-hi"}
+OG_LOCALE = {"en": "en_IN", "ml": "ml_IN", "hi": "hi_IN"}
+LANG_NAME = {"en": "English", "ml": "മലയാളം", "hi": "हिन्दी"}
 
+# --------------------------------------------------------------------------
+# Texts shown on the page, per language
+# --------------------------------------------------------------------------
+T = {
+    "en": {
+        "back": "Theyyam Calendar", "dates": "Dates", "place": "Place",
+        "theyyams": "Theyyams", "kolla": "Kollavarsham year",
+        "notice": "Notice", "notice_other": "Notice in another language",
+        "about": "About this kavu", "contact": "Contact",
+        "map": "Google Maps", "call": "Call", "share": "Share",
+        "photos": "Photos", "more": "More kavus in {d} around the same time",
+        "tap": "Tap the notice to open it full size",
+        "announce": "Announcement", "upd": "Know something that is missing? Tell us",
+        "tags": "Special", "perf": "Theyyams performed here",
+        "live": "Happening now", "today": "Starts today", "tomorrow": "Starts tomorrow",
+        "soon": "Starts in {n} days", "ended": "Ended", "kavu": "Kavu",
+        "auto": "{t} will be performed at {n}, {p}{d}. Dates: {r}.",
+        "share_txt": "{n} – {r}",
+    },
+    "ml": {
+        "back": "തെയ്യം കലണ്ടർ", "dates": "തീയതി", "place": "സ്ഥലം",
+        "theyyams": "തെയ്യങ്ങൾ", "kolla": "കൊല്ലവർഷം",
+        "notice": "നോട്ടീസ്", "notice_other": "മറ്റ് ഭാഷയിലെ നോട്ടീസ്",
+        "about": "ഈ കാവിനെക്കുറിച്ച്", "contact": "ബന്ധപ്പെടാൻ",
+        "map": "ഗൂഗിൾ മാപ്പ്", "call": "വിളിക്കുക", "share": "ഷെയർ",
+        "photos": "ഫോട്ടോകൾ", "more": "{d} ജില്ലയിലെ അടുത്ത ദിവസങ്ങളിലെ കാവുകൾ",
+        "tap": "നോട്ടീസ് വലുതായി കാണാൻ അതിൽ തൊടുക",
+        "announce": "അറിയിപ്പ്", "upd": "വിവരം വിട്ടുപോയോ? ഞങ്ങളെ അറിയിക്കൂ",
+        "tags": "പ്രത്യേകത", "perf": "ഇവിടെ കെട്ടിയാടുന്ന തെയ്യങ്ങൾ",
+        "live": "ഇപ്പോൾ നടക്കുന്നു", "today": "ഇന്ന് തുടങ്ങുന്നു", "tomorrow": "നാളെ തുടങ്ങുന്നു",
+        "soon": "{n} ദിവസം കഴിഞ്ഞ് തുടങ്ങും", "ended": "കഴിഞ്ഞു", "kavu": "കാവ്",
+        "auto": "{n}, {p}{d} {t} കെട്ടിയാടുന്നു. തീയതി: {r}.",
+        "share_txt": "{n} – {r}",
+    },
+    "hi": {
+        "back": "तेय्यम कैलेंडर", "dates": "तिथि", "place": "स्थान",
+        "theyyams": "तेय्यम", "kolla": "कोल्लवर्षम",
+        "notice": "सूचना", "notice_other": "दूसरी भाषा में सूचना",
+        "about": "इस कावु के बारे में", "contact": "संपर्क",
+        "map": "गूगल मैप", "call": "कॉल करें", "share": "शेयर",
+        "photos": "फ़ोटो", "more": "{d} में आसपास की तिथियों के कावु",
+        "tap": "सूचना को पूरा देखने के लिए उस पर टैप करें",
+        "announce": "घोषणा", "upd": "कोई जानकारी छूट गई? हमें बताएं",
+        "tags": "विशेष", "perf": "यहाँ होने वाले तेय्यम",
+        "live": "अभी चल रहा है", "today": "आज शुरू", "tomorrow": "कल शुरू",
+        "soon": "{n} दिन में शुरू", "ended": "समाप्त", "kavu": "कावु",
+        "auto": "{n}, {p}{d} में {t} होंगे। तिथि: {r}।",
+        "share_txt": "{n} – {r}",
+    },
+}
+
+MONTHS = {
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "ml": ["ജനുവരി", "ഫെബ്രുവരി", "മാർച്ച്", "ഏപ്രിൽ", "മേയ്", "ജൂൺ", "ജൂലൈ", "ഓഗസ്റ്റ്", "സെപ്റ്റംബർ", "ഒക്ടോബർ", "നവംബർ", "ഡിസംബർ"],
+    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+}
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
 def is_truthy(value):
     return (value or "").strip().lower() == TRUE_VALUE
 
 
 def to_direct_image_url(url, base_url=""):
-    """Turns whatever is in the sheet's image column into an absolute, directly
-    loadable image URL (needed for og:image - WhatsApp/Facebook ignore
-    relative paths and HTML pages):
-      - Google Drive share link  -> drive thumbnail URL (as the site does)
-      - github.com/.../blob/...  -> raw.githubusercontent.com/... (the blob
-                                    link is an HTML page, not an image)
-      - relative path (notices/x.jpg) -> https://<site>/notices/x.jpg
-    Anything else is left as-is."""
     if not url:
         return ""
     url = str(url).strip()
@@ -120,9 +149,7 @@ def to_direct_image_url(url, base_url=""):
         return f"https://raw.githubusercontent.com/{g.group(1)}/{g.group(2)}/{g.group(3)}"
     if base_url and not re.match(r"https?://", url) and not re.search(r"/d/|[?&]id=", url):
         return base_url.rstrip("/") + "/" + quote(re.sub(r"^(\./|/)+", "", url), safe="/%")
-    m = re.search(r"/d/([a-zA-Z0-9_-]+)", url)
-    if not m:
-        m = re.search(r"[?&]id=([a-zA-Z0-9_-]+)", url)
+    m = re.search(r"/d/([a-zA-Z0-9_-]+)", url) or re.search(r"[?&]id=([a-zA-Z0-9_-]+)", url)
     if m:
         return f"https://drive.google.com/thumbnail?id={m.group(1)}&sz=w1000"
     return url
@@ -134,156 +161,53 @@ def slugify(text):
     return text.strip("-") or "kavu"
 
 
-def decode_csv_payload(text):
-    """Mirrors the site's client-side decodeCsvPayload(): your data.csv is
-    stored base64-encoded (index.html base64-decodes it before parsing).
-    A plain csv.DictReader on the raw file therefore sees the whole payload
-    as a single unmatched header and reads zero real rows - which is why no
-    kavu_pages/ got generated. Decode it the same way the site does; if it
-    doesn't look like base64-encoded CSV, fall back to using it as-is."""
+def _maybe_b64(text, must_contain):
+    """Return decoded text when `text` is base64 of something containing
+    `must_contain`, else the text itself (same idea as the site's JS)."""
     text = (text or "").strip()
     if not text:
         return text
     try:
         decoded = base64.b64decode(text, validate=False).decode("utf-8")
-        if "kavu_name" in decoded:
+        if must_contain in decoded:
             return decoded
     except Exception:
         pass
     return text
 
 
+def decode_csv_payload(text):
+    return _maybe_b64(text, "kavu_name")
+
+
 def read_rows(csv_path):
     with open(csv_path, encoding="utf-8-sig") as f:
         raw = f.read()
-    content = decode_csv_payload(raw)
-    return list(csv.DictReader(StringIO(content)))
+    return list(csv.DictReader(StringIO(decode_csv_payload(raw))))
 
 
 def is_primary_row(row):
-    """Dupli_id_No is just a manual duplicate-check column the user keeps
-    in the sheet for their own reference - it doesn't mean anything about
-    whether this row should get a page, so it's not used here."""
-    status = (row.get("status") or "").strip().lower()
-    if status in SKIP_STATUS_VALUES:
-        return False
-    return True
+    return (row.get("status") or "").strip().lower() not in SKIP_STATUS_VALUES
 
 
 def parse_latlon(googlemap_link):
-    """Best-effort extraction of lat,lon from a Google Maps URL."""
     if not googlemap_link:
         return None, None
-    m = re.search(r"@(-?\d+\.\d+),(-?\d+\.\d+)", googlemap_link)
-    if not m:
-        m = re.search(r"q=(-?\d+\.\d+),(-?\d+\.\d+)", googlemap_link)
-    if m:
-        return m.group(1), m.group(2)
-    return None, None
+    m = re.search(r"@(-?\d+\.\d+),(-?\d+\.\d+)", googlemap_link) or re.search(
+        r"q=(-?\d+\.\d+),(-?\d+\.\d+)", googlemap_link)
+    return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def build_slug_map(rows):
-    used = set()
-    slugs = {}
+    used, slugs = set(), {}
     for row in rows:
         kavu_id = (row.get("kavu_id") or "").strip()
-        base = row.get("kavu_name_e") or row.get("kavu_name") or kavu_id
-        slug = slugify(base)
+        slug = slugify(row.get("kavu_name_e") or row.get("kavu_name") or kavu_id)
         if slug in used:
             slug = f"{slug}-{kavu_id}"
         used.add(slug)
         slugs[kavu_id] = slug
     return slugs
-
-
-PAGE_TEMPLATE = """<!DOCTYPE html>
-<html lang="{lang}">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title>
-<meta name="description" content="{meta_description}">
-<link rel="canonical" href="{page_url}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="Theyyam Calendar">
-<meta property="og:locale" content="{og_locale}">
-<meta property="og:title" content="{og_title}">
-<meta property="og:description" content="{og_description}">
-{og_image_tags}<meta property="og:url" content="{page_url}">
-<meta name="twitter:card" content="{twitter_card}">
-<meta name="twitter:title" content="{og_title}">
-<meta name="twitter:description" content="{og_description}">
-{twitter_image_tag}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
-<script type="application/ld+json">
-{json_ld}
-</script>
-<style>
-body{{font-family:'Noto Sans Malayalam',Arial,sans-serif;margin:0;padding:0;background-color:#f4e9dc;color:#333;font-size:.95em}}
-.container{{max-width:800px;margin:20px auto;padding:16px;background-color:#fffaf6;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2)}}
-.page-header{{background-color:#8f1414;margin:-16px -16px 18px -16px;padding:16px;border-radius:14px 14px 0 0;text-align:center}}
-.page-header h1{{color:#fff;margin:0;font-size:1.4em}}
-.back-link{{display:inline-block;margin-top:8px;color:gold;text-decoration:none;font-weight:700;font-size:.85em}}
-.content-box{{background:#fff;border:2px solid #c62828;border-radius:10px;padding:18px;line-height:1.7}}
-.content-box h2{{color:#c62828;margin-top:22px}}
-.meta-line{{color:#555;font-size:.9em;margin:4px 0}}
-img.kavu-photo{{max-width:100%;border-radius:8px;margin:10px 0}}
-.tags{{margin:10px 0}}
-.tags .tag{{display:inline-block;background:#fceceb;color:#7a1414;border-radius:12px;padding:3px 10px;font-size:.82em;margin:2px 4px 2px 0}}
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="page-header">
-    <h1>{h1_name}</h1>
-    <a class="back-link" href="../index.html">&larr; Back to Theyyam Calendar</a>
-  </div>
-  <div class="content-box">
-    <h2>English</h2>
-    <p class="meta-line"><strong>Place:</strong> {place_e}, {district_e}</p>
-    <p class="meta-line"><strong>Dates:</strong> {start_date} {end_date_str}</p>
-    <p class="meta-line"><strong>Theyyams:</strong> {theyyam_list_e}</p>
-    {kollavarsham_e_line}
-    {contact_line}
-    {image_en_html}
-    <p>{description_e}</p>
-    {scroll_box_e_html}
-    {tags_html}
-    {map_link_html}
-
-    <h2>മലയാളം</h2>
-    <p class="meta-line"><strong>സ്ഥലം:</strong> {place}, {district}</p>
-    <p class="meta-line"><strong>തെയ്യങ്ങൾ:</strong> {theyyam_list}</p>
-    {kollavarsham_line}
-    {image_ml_html}
-    <p>{description}</p>
-    {scroll_box_html}
-    {hindi_section}
-  </div>
-</div>
-</body>
-</html>
-"""
-
-
-def fmt_date(value):
-    """'2027-01-30' -> '30 Jan 2027'. Anything unparseable is returned as-is."""
-    v = (value or "").strip()
-    try:
-        d = date.fromisoformat(v[:10])
-        return f"{d.day} {d.strftime('%b %Y')}"
-    except ValueError:
-        return v
-
-
-def line(label, value):
-    return f"<p class=\"meta-line\"><strong>{h(label)}</strong> {h(value)}</p>" if value else ""
-
-
-MONTHS = {
-    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    "ml": ["ജനുവരി", "ഫെബ്രുവരി", "മാർച്ച്", "ഏപ്രിൽ", "മേയ്", "ജൂൺ", "ജൂലൈ", "ഓഗസ്റ്റ്", "സെപ്റ്റംബർ", "ഒക്ടോബർ", "നവംബർ", "ഡിസംബർ"],
-    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
-}
 
 
 def _parse_day(value):
@@ -294,8 +218,6 @@ def _parse_day(value):
 
 
 def fmt_range(lang, start, end):
-    """Share-card date text, written fully in the page's own language:
-    en '2 to 3 Nov 2026', ml '2 മുതൽ 3 നവംബർ 2026 വരെ', hi '2 से 3 नवंबर 2026'."""
     s_d, e_d = _parse_day(start), _parse_day(end)
     if not s_d:
         return (start or "").strip()
@@ -316,12 +238,90 @@ def fmt_range(lang, start, end):
     return f"{a} to {b}"
 
 
+def split_list(value):
+    """'A, B ,C' / 'A、B' / 'A / B' -> ['A','B','C']"""
+    parts = re.split(r"[,\u060c;\n|/]+", value or "")
+    out, seen = [], set()
+    for p in parts:
+        p = p.strip()
+        if p and p.lower() not in seen:
+            seen.add(p.lower())
+            out.append(p)
+    return out
+
+
+def split_urls(value):
+    return [u for u in re.split(r"[\s,|]+", value or "") if u]
+
+
+def ty_norm(s):
+    return re.sub(r"[\s\u200b-\u200d\u00a0]+", "", str(s or "").lower())
+
+
+def load_theyyam_photos(csv_dir, base_url):
+    """theyyam_photos.csv -> {normalised name: direct image url}.
+    Same columns the home page reads: theyyam_name, theyyam_name_e,
+    theyyam, image_url. File may be plain or base64-encoded."""
+    path = os.path.join(csv_dir, "theyyam_photos.csv")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            raw = f.read()
+        text = _maybe_b64(raw, "image_url")
+        out = {}
+        for r in csv.DictReader(StringIO(text)):
+            r = {(k or "").strip(): v for k, v in r.items()}
+            url = to_direct_image_url(r.get("image_url"), base_url)
+            if not url:
+                continue
+            for k in ("theyyam_name", "theyyam_name_e", "theyyam"):
+                n = ty_norm(r.get(k))
+                if n:
+                    out[n] = url
+        return out
+    except Exception as e:  # never break page generation because of photos
+        print("WARNING: theyyam_photos.csv not used:", e)
+        return {}
+
+
+def phones(contact_no):
+    """-> [(label, tel)] for up to 3 numbers found in the contact cell."""
+    out = []
+    for part in re.split(r"[,;/\n|]+", contact_no or ""):
+        digits = re.sub(r"\D", "", part)
+        if len(digits) >= 7:
+            tel = ("+" + digits) if part.strip().startswith("+") else digits
+            out.append((part.strip(), tel))
+        if len(out) == 3:
+            break
+    return out
+
+
+# --------------------------------------------------------------------------
+# per-language view of one row
+# --------------------------------------------------------------------------
+def view(row, lang):
+    g = lambda k: (row.get(k) or "").strip()
+    if lang == "ml":
+        return dict(name=g("kavu_name") or g("kavu_name_e"), place=g("place") or g("place_e"),
+                    district=g("district") or g("district_e"), theyyams=g("theyyam_list") or g("theyyam_list_e"),
+                    desc=g("description") or g("description_e"), kolla=g("kollavarsham") or g("kollavarsham_e"),
+                    scroll=g("scroll_box") or g("scroll_box_e"))
+    if lang == "hi":
+        return dict(name=g("kavu_name_h") or g("kavu_name_e") or g("kavu_name"),
+                    place=g("place_h") or g("place_e"), district=g("district_h") or g("district_e"),
+                    theyyams=g("theyyam_list_h") or g("theyyam_list_e"),
+                    desc=g("description_h") or g("description_e"),
+                    kolla=g("kollavarsham_h") or g("kollavarsham_e"),
+                    scroll=g("scroll_box_h") or g("scroll_box_e"))
+    return dict(name=g("kavu_name_e") or g("kavu_name") or "Theyyam Kavu", place=g("place_e"),
+                district=g("district_e"), theyyams=g("theyyam_list_e"), desc=g("description_e"),
+                kolla=g("kollavarsham_e"), scroll=g("scroll_box_e"))
+
+
 def pick_image(row, lang, base_url):
-    """Notice image for this language's page - same order the website uses.
-    Returns "" when the kavu has no notice image at all (-> text-only card)."""
-    en = row.get("image_url_en") or ""
-    ml = row.get("image_url") or ""
-    hi = row.get("image_url_hi") or ""
+    en, ml, hi = (row.get("image_url_en") or ""), (row.get("image_url") or ""), (row.get("image_url_hi") or "")
     order = {"ml": [ml, en], "en": [en, ml], "hi": [hi, en, ml]}[lang]
     for cand in order:
         url = to_direct_image_url(cand, base_url)
@@ -330,265 +330,365 @@ def pick_image(row, lang, base_url):
     return ""
 
 
-PAGE_SUFFIX = {"en": "", "ml": "-ml", "hi": "-hi"}
-OG_LOCALE = {"en": "en_IN", "ml": "ml_IN", "hi": "hi_IN"}
+def notice_images(row, lang, base_url):
+    """(primary, [others]) - distinct notice image URLs."""
+    main = pick_image(row, lang, base_url)
+    seen, others = {main}, []
+    for k in ("image_url_en", "image_url", "image_url_hi"):
+        u = to_direct_image_url(row.get(k) or "", base_url)
+        if u and u not in seen:
+            seen.add(u)
+            others.append(u)
+    return main, others
 
 
-def build_page(row, slug, base_url, lang="en"):
-    name_e = row.get("kavu_name_e") or row.get("kavu_name") or "Theyyam Kavu"
-    name_ml = row.get("kavu_name") or name_e
-    name_h = row.get("kavu_name_h") or name_e
-    place_e = row.get("place_e") or ""
-    place_ml = row.get("place") or ""
-    place_h = row.get("place_h") or place_e
-    district_e = row.get("district_e") or ""
-    district_ml = row.get("district") or ""
-    district_h = row.get("district_h") or district_e
-    start_date = row.get("start_date") or ""
-    end_date_val = row.get("end_date") or ""
-    theyyam_list_e = row.get("theyyam_list_e") or ""
-    theyyam_list_ml = row.get("theyyam_list") or ""
-    theyyam_list_h = row.get("theyyam_list_h") or theyyam_list_e
-    description_e = row.get("description_e") or ""
-    description_ml = row.get("description") or ""
-    description_h = row.get("description_h") or ""
-    image_en = row.get("image_url_en") or ""
-    image_ml = row.get("image_url") or ""
-    image_hi = row.get("image_url_hi") or ""
-    contact_no = row.get("contact_no") or ""
-    kollavarsham_e = row.get("kollavarsham_e") or ""
-    kollavarsham_ml = row.get("kollavarsham") or ""
-    kollavarsham_h = row.get("kollavarsham_h") or ""
-    scroll_box_e = row.get("scroll_box_e") or ""
-    scroll_box_ml = row.get("scroll_box") or ""
-    maplink = row.get("googlemap_link") or ""
+# --------------------------------------------------------------------------
+# page
+# --------------------------------------------------------------------------
+CSS = """
+:root{--red:#8f1414;--dark:#500300;--gold:#eab308;--cream:#fffaf6;--ink:#2b2b2b;--mute:#6b5b57}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Noto Sans Malayalam','Noto Sans Devanagari',system-ui,-apple-system,Arial,sans-serif;background:#f4e9dc;color:var(--ink);line-height:1.65;padding-bottom:76px}
+a{color:#8f1414}
+.wrap{max-width:820px;margin:0 auto;padding:12px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.back{color:#7a1414;font-weight:700;text-decoration:none;font-size:.9em}
+.langs{display:flex;gap:6px}
+.langs a{padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;text-decoration:none;font-size:.82em;font-weight:700}
+.langs a.on{background:#15803d;color:#fff;border-color:#fde047}
+.card{background:var(--cream);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow:hidden;margin-bottom:14px}
+.hero{position:relative;background:var(--dark);color:#fff}
+.hero img.cover{display:block;width:100%;max-height:300px;object-fit:cover}
+.hero .over{padding:14px 16px 14px;background:var(--dark)}
+.hero h1{margin:0 0 4px;font-size:1.45em;line-height:1.3}
+.hero .sub{color:#fde68a;font-size:.95em}
+.badge{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;font-size:.8em;font-weight:700;background:#fde68a;color:#5c0909}
+.badge.live{background:#16a34a;color:#fff}.badge.end{background:#cbd5e1;color:#334155}
+.sec{padding:14px 16px;border-top:1px solid #f0e2d3}
+.sec:first-of-type{border-top:0}
+.sec h2{margin:0 0 8px;font-size:1.05em;color:#8f1414}
+.facts{display:grid;gap:6px;margin:0}
+.facts div{display:grid;grid-template-columns:7.5em 1fr;gap:8px}
+.facts dt{font-weight:700;color:#5a4b47}
+.facts dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#fceceb;color:#7a1414;border-radius:999px;padding:3px 11px;font-size:.82em}
+.notice img{width:100%;height:auto;border-radius:10px;border:1px solid #e7d6c6;display:block}
+.hint{color:var(--mute);font-size:.8em;margin:6px 0 0}
+.ann{background:#fff7d6;border-left:4px solid var(--gold);padding:8px 12px;border-radius:6px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ty{background:#fff;border:1px solid #ecd9c8;border-radius:10px;overflow:hidden;text-align:center}
+.ty img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#f1e6da}
+.ty span{display:block;padding:6px 6px 8px;font-weight:700;font-size:.9em;color:#5c0909}
+.ty.noimg{padding:14px 6px}
+.ty.noimg span{padding:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.more{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.more a{display:block;background:#fff;border:1px solid #ecd9c8;border-radius:8px;padding:8px 12px;text-decoration:none;color:#5c0909;font-weight:700}
+.more small{display:block;color:var(--mute);font-weight:400}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#380404;border-top:2px solid var(--gold);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+.bar a{flex:1;max-width:220px;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:.9em;padding:10px 6px;border-radius:10px}
+.b-map{background:#1d4ed8}.b-call{background:#c2410c}.b-wa{background:#16a34a}
+.foot{text-align:center;color:var(--mute);font-size:.85em;margin:8px 0 18px}
+"""
 
-    active_tags = [label for col, label in TAG_COLUMNS.items() if is_truthy(row.get(col))]
+JS = """
+(function(){
+var el=document.getElementById('badge');if(!el)return;
+var S=el.getAttribute('data-start'),E=el.getAttribute('data-end')||S;
+var M={live:%LIVE%,today:%TODAY%,tomorrow:%TOMORROW%,soon:%SOON%,ended:%ENDED%};
+function d(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).getTime()}
+if(!S||isNaN(d(S)))return;
+var n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+var a=d(S),b=d(E),day=864e5,t,c='';
+if(n>b){t=M.ended;c='end'}
+else if(n>=a){t=(a===n&&b>a)?M.today:M.live;c='live'}
+else{var k=Math.round((a-n)/day);t=k===1?M.tomorrow:M.soon.replace('{n}',k)}
+el.textContent=t;if(c)el.className='badge '+c;
+})();
+"""
 
+
+def build_page(row, slug, base_url, lang, ctx):
+    """ctx = dict(ty_photos=..., related=[...], tags=...)"""
+    L = T[lang]
+    v = view(row, lang)
+    nm, pl, di, ty_str = v["name"], v["place"], v["district"], v["theyyams"]
+    start, end = (row.get("start_date") or "").strip(), (row.get("end_date") or "").strip()
+    rng = fmt_range(lang, start, end)
     page_url = f"{base_url.rstrip('/')}/kavu_pages/{slug}{PAGE_SUFFIX[lang]}.html"
+    maplink = (row.get("googlemap_link") or "").strip()
+    contact = (row.get("contact_no") or "").strip()
+    active_tags = [lbl for col, lbl in TAG_COLUMNS.items() if is_truthy(row.get(col))]
 
-    dash_end = f" - {end_date_val}" if end_date_val else ""
-    if lang == "ml":
-        nm, pl, di, ty = name_ml, place_ml, district_ml, theyyam_list_ml
-        title = f"{name_ml} - {theyyam_list_ml or name_ml} | Theyyam Calendar"
-        meta_desc = f"{theyyam_list_ml or name_ml}, {place_ml}, {district_ml}. {start_date}{dash_end}"
-    elif lang == "hi":
-        nm, pl, di, ty = name_h, place_h, district_h, theyyam_list_h
-        title = f"{name_h} - {theyyam_list_h or name_h} | Theyyam Calendar"
-        meta_desc = f"{theyyam_list_h or name_h}, {place_h}, {district_h}. {start_date}{dash_end}"
+    # ---- titles / meta ---------------------------------------------------
+    if lang == "en":
+        title = f"{nm} Kaliyattam & Theyyam Dates | Theyyam Calendar"
+        meta_desc = f"{ty_str or nm} at {pl}, {di}. Dates: {rng}."
     else:
-        nm, pl, di, ty = name_e, place_e, district_e, theyyam_list_e
-        title = f"{name_e} Kaliyattam & Theyyam Dates | Theyyam Calendar"
-        meta_desc = f"{theyyam_list_e or name_e} at {place_e}, {district_e}. Dates: {start_date}{' to ' + end_date_val if end_date_val else ''}."
-
-    # Share card (WhatsApp / Facebook / Telegram / X): title = kavu name only,
-    # description = dates + place, both in the page's own language.
-    og_title = nm
+        title = f"{nm} - {ty_str or nm} | Theyyam Calendar"
+        meta_desc = f"{ty_str or nm}, {pl}, {di}. {rng}"
     place_line = ", ".join(q for q in [pl, di] if q)
-    og_description = " \u00b7 ".join(p for p in [fmt_range(lang, start_date, end_date_val), place_line] if p)
-
-    og_image = pick_image(row, lang, base_url)
+    og_description = " \u00b7 ".join(p for p in [rng, place_line] if p)
+    notice_main, notice_others = notice_images(row, lang, base_url)
+    photos = [to_direct_image_url(u, base_url) for u in split_urls(row.get("kavu_photo"))]
+    photos = [p for p in photos if p]
+    og_image = photos[0] if photos else notice_main
     if og_image:
-        og_image_tags = f'<meta property="og:image" content="{h(og_image)}">\n'
-        twitter_image_tag = f'<meta name="twitter:image" content="{h(og_image)}">\n'
-        twitter_card = "summary_large_image"
+        og_img_tags = f'<meta property="og:image" content="{h(og_image)}">\n'
+        tw_img = f'<meta name="twitter:image" content="{h(og_image)}">\n'
+        tw_card = "summary_large_image"
     else:
-        og_image_tags = ""
-        twitter_image_tag = ""
-        twitter_card = "summary"
+        og_img_tags = tw_img = ""
+        tw_card = "summary"
 
+    # ---- JSON-LD -----------------------------------------------------------
     lat, lon = parse_latlon(maplink)
-    place_obj = {
-        "@type": "Place",
-        "name": place_e or name_e,
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": district_e or district_ml,
-            "addressRegion": "Kerala",
-            "addressCountry": "IN",
-        },
-    }
+    e_v = view(row, "en")
+    place_obj = {"@type": "Place", "name": e_v["place"] or e_v["name"],
+                 "address": {"@type": "PostalAddress",
+                             "addressLocality": e_v["district"] or di, "addressRegion": "Kerala",
+                             "addressCountry": "IN"}}
     if lat and lon:
         place_obj["geo"] = {"@type": "GeoCoordinates", "latitude": float(lat), "longitude": float(lon)}
-
-    json_ld = {
-        "@context": "https://schema.org",
-        "@type": "Event",
-        "name": f"{theyyam_list_e or name_e} - Kaliyattam",
-        "startDate": start_date,
-        "endDate": end_date_val or start_date,
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "location": place_obj,
-        "description": description_e or description_ml,
-        "url": page_url,
-    }
+    ld = {"@context": "https://schema.org", "@type": "Event",
+          "name": f"{e_v['theyyams'] or e_v['name']} - Kaliyattam",
+          "startDate": start, "endDate": end or start,
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "eventStatus": "https://schema.org/EventScheduled",
+          "location": place_obj, "description": e_v["desc"] or v["desc"], "url": page_url}
     if og_image:
-        json_ld["image"] = og_image
+        ld["image"] = og_image
     if active_tags:
-        json_ld["keywords"] = ", ".join(active_tags)
+        ld["keywords"] = ", ".join(active_tags)
 
-    hindi_section = ""
-    if any(row.get(k) for k in ("kavu_name_h", "place_h", "theyyam_list_h", "description_h")):
-        img_hi_html = ""
-        if image_hi and image_hi not in (image_en, image_ml):
-            img_hi_html = f'<img class="kavu-photo" src="{h(to_direct_image_url(image_hi, base_url))}" alt="{h(name_h)}">'
-        hindi_section = (
-            "<h2>हिन्दी</h2>\n"
-            f'    <p class="meta-line"><strong>स्थान:</strong> {h(place_h)}, {h(district_h)}</p>\n'
-            f'    <p class="meta-line"><strong>तेय्यम:</strong> {h(theyyam_list_h)}</p>\n'
-            f"    {line('कोल्लवर्षम:', kollavarsham_h)}\n"
-            f"    {img_hi_html}\n"
-            f"    <p>{h(description_h)}</p>"
-        )
+    # ---- hero ---------------------------------------------------------------
+    hero_img = (f'<img class="cover" src="{h(photos[0])}" alt="{h(nm)}" fetchpriority="high" onerror="this.remove()">'
+                if photos else "")
+    hero = (f'<div class="hero{" hasimg" if photos else ""}">{hero_img}<div class="over">'
+            f'<h1>{h(nm)}</h1><div class="sub">{h(place_line)}</div>'
+            f'<span id="badge" class="badge" data-start="{h(start)}" data-end="{h(end)}">{h(rng)}</span>'
+            f'</div></div>')
 
-    html = PAGE_TEMPLATE.format(
-        lang=lang,
-        og_locale=OG_LOCALE[lang],
-        og_title=h(og_title),
-        og_description=h(og_description),
-        og_image_tags=og_image_tags,
-        twitter_card=twitter_card,
-        twitter_image_tag=twitter_image_tag,
-        title=h(title),
-        meta_description=h(meta_desc),
-        page_url=h(page_url),
-        json_ld=json.dumps(json_ld, ensure_ascii=False, indent=2),
-        h1_name=h(nm),
-        place_e=h(place_e),
-        district_e=h(district_e),
-        start_date=h(start_date),
-        end_date_str=(f"&ndash; {h(end_date_val)}" if end_date_val else ""),
-        theyyam_list_e=h(theyyam_list_e),
-        kollavarsham_e_line=line("Kollavarsham year:", kollavarsham_e),
-        contact_line=line("Contact:", contact_no),
-        image_en_html=(f'<img class="kavu-photo" src="{h(to_direct_image_url(image_en, base_url))}" alt="{h(name_e)}">' if image_en else ""),
-        description_e=h(description_e),
-        scroll_box_e_html=(f"<p><em>{h(scroll_box_e)}</em></p>" if scroll_box_e else ""),
-        tags_html=(
-            '<div class="tags">' + "".join(f'<span class="tag">{h(t)}</span>' for t in active_tags) + "</div>"
-            if active_tags else ""
-        ),
-        map_link_html=(f'<p><a href="{h(maplink)}" target="_blank" rel="noopener">View on Google Maps</a></p>' if maplink else ""),
-        place=h(place_ml),
-        district=h(district_ml),
-        theyyam_list=h(theyyam_list_ml),
-        kollavarsham_line=line("കൊല്ലവർഷം:", kollavarsham_ml),
-        image_ml_html=(f'<img class="kavu-photo" src="{h(to_direct_image_url(image_ml, base_url))}" alt="{h(name_ml)}">' if image_ml and image_ml != image_en else ""),
-        description=h(description_ml),
-        scroll_box_html=(f"<p><em>{h(scroll_box_ml)}</em></p>" if scroll_box_ml else ""),
-        hindi_section=hindi_section,
-    )
-    return html, name_e, place_e, district_e
+    # ---- facts ---------------------------------------------------------------
+    facts = [f'<div><dt>{h(L["dates"])}</dt><dd>{h(rng)}</dd></div>']
+    if place_line:
+        facts.append(f'<div><dt>{h(L["place"])}</dt><dd>{h(place_line)}</dd></div>')
+    if v["kolla"]:
+        facts.append(f'<div><dt>{h(L["kolla"])}</dt><dd>{h(v["kolla"])}</dd></div>')
+    if contact:
+        links = " &middot; ".join(f'<a href="tel:{h(t)}">{h(lbl)}</a>' for lbl, t in phones(contact)) or h(contact)
+        facts.append(f'<div><dt>{h(L["contact"])}</dt><dd>{links}</dd></div>')
+    facts_html = '<dl class="facts">' + "".join(facts) + "</dl>"
+    tags_html = ""
+    if active_tags:
+        tags_html = ('<div class="chips" aria-label="' + h(L["tags"]) + '">' +
+                     "".join(f'<span class="chip">{h(t)}</span>' for t in active_tags) + "</div>")
+    sec_info = f'<div class="sec">{facts_html}{tags_html}</div>'
+
+    # ---- announcement + notice ----------------------------------------------
+    sec_notice = ""
+    ann = f'<p class="ann"><strong>{h(L["announce"])}:</strong> {h(v["scroll"])}</p>' if v["scroll"] else ""
+    if notice_main or ann:
+        img = ""
+        if notice_main:
+            img = (f'<a href="{h(notice_main)}" target="_blank" rel="noopener">'
+                   f'<img src="{h(notice_main)}" alt="{h(L["notice"])} - {h(nm)}" loading="lazy" onerror="this.parentNode.remove()"></a>'
+                   f'<p class="hint">{h(L["tap"])}</p>')
+            if notice_others:
+                img += (f'<p class="hint">{h(L["notice_other"])}: ' +
+                        " &middot; ".join(f'<a href="{h(u)}" target="_blank" rel="noopener">{i + 1}</a>'
+                                          for i, u in enumerate(notice_others)) + "</p>")
+        sec_notice = f'<div class="sec notice"><h2>{h(L["notice"])}</h2>{ann}{img}</div>'
+
+    # ---- about ---------------------------------------------------------------
+    desc = v["desc"]
+    if not desc and ty_str:
+        desc = L["auto"].format(t=ty_str, n=nm, p=pl or "", d=(", " + di) if di else "", r=rng)
+    sec_about = f'<div class="sec"><h2>{h(L["about"])}</h2><p style="margin:0">{h(desc)}</p></div>' if desc else ""
+
+    # ---- theyyam cards (with photos) -----------------------------------------
+    sec_ty = ""
+    items = split_list(ty_str)
+    if items:
+        ml_items, en_items = split_list(view(row, "ml")["theyyams"]), split_list(view(row, "en")["theyyams"])
+        cards = []
+        for i, name in enumerate(items):
+            cands = [name]
+            if len(ml_items) == len(items):
+                cands.append(ml_items[i])
+            if len(en_items) == len(items):
+                cands.append(en_items[i])
+            url = next((ctx["ty_photos"][ty_norm(c)] for c in cands if ty_norm(c) in ctx["ty_photos"]), "")
+            if url:
+                cards.append(f'<div class="ty"><img src="{h(url)}" alt="{h(name)} Theyyam" loading="lazy" onerror="this.remove()">'
+                             f'<span>{h(name)}</span></div>')
+            else:
+                cards.append(f'<div class="ty noimg"><span>{h(name)}</span></div>')
+        sec_ty = f'<div class="sec"><h2>{h(L["perf"])}</h2><div class="grid">{"".join(cards)}</div></div>'
+
+    # ---- more photos of the kavu ----------------------------------------------
+    sec_gal = ""
+    if len(photos) > 1:
+        sec_gal = (f'<div class="sec"><h2>{h(L["photos"])}</h2><div class="gal">' +
+                   "".join(f'<a href="{h(p)}" target="_blank" rel="noopener"><img src="{h(p)}" '
+                           f'alt="{h(nm)}" loading="lazy" onerror="this.parentNode.remove()"></a>' for p in photos[1:]) + "</div></div>")
+
+    # ---- related kavus ---------------------------------------------------------
+    sec_more = ""
+    if ctx["related"]:
+        lis = []
+        for r in ctx["related"]:
+            rv = r["v"][lang]
+            sub = " &middot; ".join(q for q in [fmt_range(lang, r["start"], r["end"]), rv["place"]] if q)
+            lis.append(f'<li><a href="{h(r["slug"])}{PAGE_SUFFIX[lang]}.html">{h(rv["name"])}'
+                       f'<small>{sub}</small></a></li>')
+        sec_more = (f'<div class="sec"><h2>{h(L["more"].format(d=di))}</h2>'
+                    f'<ul class="more">{"".join(lis)}</ul></div>')
+
+    # ---- language switch + action bar --------------------------------------------
+    switch = "".join(
+        f'<a href="{slug}{PAGE_SUFFIX[l]}.html" hreflang="{l}" lang="{l}"{" class=on aria-current=page" if l == lang else ""}>{LANG_NAME[l]}</a>'
+        for l in ("en", "ml", "hi"))
+    share_text = L["share_txt"].format(n=nm, r=rng) + "\n" + page_url
+    bar = []
+    if maplink:
+        bar.append(f'<a class="b-map" href="{h(maplink)}" target="_blank" rel="noopener">&#128205; {h(L["map"])}</a>')
+    ph = phones(contact)
+    if ph:
+        bar.append(f'<a class="b-call" href="tel:{h(ph[0][1])}">&#128222; {h(L["call"])}</a>')
+    bar.append(f'<a class="b-wa" href="https://wa.me/?text={quote(share_text)}" target="_blank" rel="noopener">'
+               f'&#128172; {h(L["share"])}</a>')
+
+    alternates = "".join(
+        f'<link rel="alternate" hreflang="{l}" href="{h(base_url.rstrip("/"))}/kavu_pages/{slug}{PAGE_SUFFIX[l]}.html">\n'
+        for l in ("en", "ml", "hi"))
+    alternates += (f'<link rel="alternate" hreflang="x-default" href="{h(base_url.rstrip("/"))}'
+                   f'/kavu_pages/{slug}.html">\n')
+
+    js = JS
+    for k in ("live", "today", "tomorrow", "soon", "ended"):
+        js = js.replace("%" + k.upper() + "%", json.dumps(L[k], ensure_ascii=False))
+
+    return f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{h(title)}</title>
+<meta name="description" content="{h(meta_desc)}">
+<link rel="canonical" href="{h(page_url)}">
+{alternates}<meta property="og:type" content="article">
+<meta property="og:site_name" content="Theyyam Calendar">
+<meta property="og:locale" content="{OG_LOCALE[lang]}">
+<meta property="og:title" content="{h(nm)}">
+<meta property="og:description" content="{h(og_description)}">
+{og_img_tags}<meta property="og:url" content="{h(page_url)}">
+<meta name="twitter:card" content="{tw_card}">
+<meta name="twitter:title" content="{h(nm)}">
+<meta name="twitter:description" content="{h(og_description)}">
+{tw_img}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
+<script type="application/ld+json">
+{json.dumps(ld, ensure_ascii=False, indent=2)}
+</script>
+<style>{CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a class="back" href="../index.html">&larr; {h(L["back"])}</a><nav class="langs" aria-label="Language">{switch}</nav></div>
+  <main class="card">
+    {hero}
+    {sec_info}
+    {sec_notice}
+    {sec_about}
+    {sec_ty}
+    {sec_gal}
+    {sec_more}
+  </main>
+  <p class="foot"><a href="../contact.html">{h(L["upd"])}</a></p>
+</div>
+<div class="bar">{"".join(bar)}</div>
+<script>{js}</script>
+</body>
+</html>
+"""
 
 
+# --------------------------------------------------------------------------
+# sitemap / robots / links (unchanged behaviour)
+# --------------------------------------------------------------------------
 def build_sitemap(entries, base_url):
     base_url = base_url.rstrip("/")
     today = date.today().isoformat()
-    lines = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        f"  <url><loc>{x(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>",
-    ]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+             f"  <url><loc>{x(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>"]
     for slug, _, _, _ in entries:
         loc = f"{base_url}/kavu_pages/{slug}.html"
-        lines.append(
-            f"  <url><loc>{x(loc)}</loc><lastmod>{today}</lastmod>"
-            f"<changefreq>monthly</changefreq><priority>0.6</priority></url>"
-        )
+        lines.append(f"  <url><loc>{x(loc)}</loc><lastmod>{today}</lastmod>"
+                     f"<changefreq>monthly</changefreq><priority>0.6</priority></url>")
     lines.append("</urlset>")
     return "\n".join(lines)
 
 
-def build_links_block(entries, base_url):
-    base_url = base_url.rstrip("/")
-    items = []
-    for slug, name_e, place_e, district_e in sorted(entries, key=lambda e: e[3] or ""):
-        label = f"{name_e} – {place_e}, {district_e}" if place_e else name_e
-        items.append(f'  <li><a href="kavu_pages/{h(slug)}.html">{h(label)}</a></li>')
-    return '<ul id="all-kavus">\n' + "\n".join(items) + "\n</ul>"
-
-
-LINKS_START_MARKER = "<!-- KAVU_LINKS_START -->"
-LINKS_END_MARKER = "<!-- KAVU_LINKS_END -->"
-
-
-def inject_links_into_index(index_path, links_html):
-    """If index.html contains the two marker comments, replace everything
-    between them with the current links list - so a CI job can keep
-    index.html's crawlable link list in sync automatically, every run.
-    Add the two marker comments (on their own lines) into index.html once,
-    by hand, wherever you want the list to appear; after that this
-    function keeps the content between them up to date on every run.
-    If the markers aren't found, index.html is left untouched."""
-    if not os.path.exists(index_path):
-        return False
-    with open(index_path, encoding="utf-8") as f:
-        content = f.read()
-    if LINKS_START_MARKER not in content or LINKS_END_MARKER not in content:
-        return False
-    pattern = re.compile(
-        re.escape(LINKS_START_MARKER) + r".*?" + re.escape(LINKS_END_MARKER),
-        re.DOTALL,
-    )
-    new_block = f"{LINKS_START_MARKER}\n{links_html}\n{LINKS_END_MARKER}"
-    content = pattern.sub(new_block, content, count=1)
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(content)
-    return True
-
-
 def build_robots_txt(base_url):
-    base_url = base_url.rstrip("/")
-    return f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n"
+    return f"User-agent: *\nAllow: /\n\nSitemap: {base_url.rstrip('/')}/sitemap.xml\n"
+
+
+def related_for(row, slug, all_info, limit=6):
+    d = (row.get("district_e") or "").strip().lower()
+    s = _parse_day(row.get("start_date"))
+    if not d or not s:
+        return []
+    cand = [i for i in all_info if i["slug"] != slug and i["district"] == d and i["start_day"]]
+    cand.sort(key=lambda i: abs((i["start_day"] - s).days))
+    return cand[:limit]
 
 
 def main():
     if len(sys.argv) < 3:
         print("Usage: python3 generate_static_pages.py <path-to-data.csv> <site-base-url>")
         sys.exit(1)
-
     csv_path, base_url = sys.argv[1], sys.argv[2]
-    rows = read_rows(csv_path)
-    rows = [r for r in rows if is_primary_row(r)]
+    rows = [r for r in read_rows(csv_path) if is_primary_row(r)]
     slug_map = build_slug_map(rows)
+    ty_photos = load_theyyam_photos(os.path.dirname(os.path.abspath(csv_path)), base_url)
+
+    all_info = []
+    for row in rows:
+        kid = (row.get("kavu_id") or "").strip()
+        all_info.append(dict(slug=slug_map.get(kid, slugify(kid or "kavu")),
+                             district=(row.get("district_e") or "").strip().lower(),
+                             start=(row.get("start_date") or "").strip(),
+                             end=(row.get("end_date") or "").strip(),
+                             start_day=_parse_day(row.get("start_date")),
+                             v={l: view(row, l) for l in ("en", "ml", "hi")}))
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     entries = []
     for row in rows:
-        kavu_id = (row.get("kavu_id") or "").strip()
-        slug = slug_map.get(kavu_id, slugify(kavu_id or "kavu"))
-
+        kid = (row.get("kavu_id") or "").strip()
+        slug = slug_map.get(kid, slugify(kid or "kavu"))
+        ctx = {"ty_photos": ty_photos, "related": related_for(row, slug, all_info)}
         for lang in ("en", "ml", "hi"):
-            page_html, name_e, place_e, district_e = build_page(row, slug, base_url, lang=lang)
+            page = build_page(row, slug, base_url, lang, ctx)
             with open(os.path.join(OUTPUT_DIR, f"{slug}{PAGE_SUFFIX[lang]}.html"), "w", encoding="utf-8") as f:
-                f.write(page_html)
-
-        entries.append((slug, name_e, place_e, district_e))
+                f.write(page)
+        ev = view(row, "en")
+        entries.append((slug, ev["name"], ev["place"], ev["district"]))
 
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write(build_sitemap(entries, base_url))
-
     with open("robots.txt", "w", encoding="utf-8") as f:
         f.write(build_robots_txt(base_url))
-
-    # kavu_id -> slug map, read by index.html so the "Share" button links
-    # straight to that kavu's static page (which carries the correct
-    # og:image) instead of the old ?date=&row= link, which always showed
-    # the site logo in WhatsApp/social previews.
     with open("kavu_slugs.json", "w", encoding="utf-8") as f:
         json.dump(slug_map, f, ensure_ascii=False)
 
-    # No public link list is written or injected into index.html on purpose -
-    # the sitemap.xml above is what gets these pages indexed by Google;
-    # index.html stays as it is, so there's no one-click browsable list of
-    # every kavu on the site itself.
-
     print(f"Generated {len(entries)} kavus x 3 language variants = {len(entries) * 3} pages in ./{OUTPUT_DIR}/")
+    print(f"Theyyam photos available: {len(ty_photos)}")
     print("Also wrote: sitemap.xml, robots.txt, kavu_slugs.json")
-    print("\nNext steps:")
-    print(f"1. Upload the whole '{OUTPUT_DIR}' folder, sitemap.xml and robots.txt to your site.")
-    print("2. Submit sitemap.xml in Google Search Console -> Sitemaps.")
 
 
 if __name__ == "__main__":
