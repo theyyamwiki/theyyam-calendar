@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>തെയ്യങ്ങൾ | Theyyam Calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
+<style>*{box-sizing:border-box}body{font-family:"Noto Sans Malayalam",sans-serif;margin:0;background:#fffaf0;color:#2b1d12;line-height:1.6}main{max-width:640px;margin:auto;padding:16px}h1{color:#c62828;font-size:1.5em;margin:8px 0}h3{color:#7a1414}a{color:#1565C0}.muted{color:#776}.pills a{display:inline-block;margin:3px;padding:4px 12px;border-radius:16px;background:#c62828;color:#fff;text-decoration:none}figure{margin:10px 0}img{max-width:100%;border-radius:8px}figcaption{font-size:.8em;color:#776}label{display:block;margin:10px 0}input[type=text],input[type=url],input[type=file],input[type=password]{display:block;width:100%;padding:8px;border:1px solid #d9a441;border-radius:6px;font:inherit;background:#fff}button,.btn{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:6px;background:#c62828;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}button.alt{background:#7a5a14}button:disabled{opacity:.5}section.card{background:#fff;border:1px solid #f0d9a0;border-radius:10px;padding:12px;margin:14px 0}ul{padding-left:18px}</style></head><body><main>
+<p><a href="index.html">← തെയ്യം കലണ്ടർ</a></p>
+<h1 id="name">തെയ്യങ്ങൾ</h1>
+<div id="all" hidden><label><input type="text" id="find" placeholder="തെയ്യം പേര് തിരയൂ..."></label><p class="muted" id="count">ലോഡ് ചെയ്യുന്നു...</p><div id="names" class="pills"></div></div>
+<div id="one" hidden><p><a href="theyyangal.html">← എല്ലാ തെയ്യങ്ങളും</a></p>
+<section class="card"><div id="photos"></div></section>
+<section class="card" id="up"></section>
+<section class="card"><h3>ഈ തെയ്യം കെട്ടിയാടുന്ന കാവുകൾ</h3><ul id="kv"><li>ലോഡ് ചെയ്യുന്നു...</li></ul></section>
+<section class="card" id="storyBox" hidden><h3>തെയ്യം കഥ</h3><div id="story" style="white-space:pre-line"></div></section></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="pages.js"></script>
+<script>
+var name=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,80);
+function same(a,b){return norm(a)===norm(b)}
+function showOne(){
+  $("one").hidden=false;$("name").textContent=name;document.title=name+" | Theyyam Calendar";
+  uploadForm($("up"),"theyyam",{theyyamName:name});
+  Promise.all([loadPhotos("theyyam",name),csv("theyyam_photos.csv").catch(function(){return[]})]).then(function(a){var list=a[0].photos||[];
+    var old=a[1].filter(function(r){return[r.theyyam_name,r.theyyam_name_e,r.theyyam].some(function(n){return n&&same(n,name)})})[0];
+    if(old&&safeUrl(old.image_url))list=list.concat([{url:old.image_url}]);showPhotos($("photos"),list)});
+  csv("theyyam_stories.csv").then(function(rows){var x=rows.filter(function(r){return r.story&&[r.theyyam_name,r.theyyam].some(function(n){return n&&same(n,name)})})[0];if(x){$("story").textContent=x.story;$("storyBox").hidden=false}}).catch(function(){});
+}
+function showAll(map){
+  var names=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.localeCompare(b,"ml")});
+  $("all").hidden=false;$("find").value=name;
+  function draw(){var f=norm($("find").value),l=names.filter(function(n){return norm(n).indexOf(f)>-1});
+    $("count").textContent="തെയ്യങ്ങൾ: "+l.length;
+    $("names").innerHTML=l.map(function(n){return '<a href="'+esc(tyLink(n))+'">'+esc(n)+'</a>'}).join("")}
+  $("find").oninput=draw;draw();
+}
+csv("data.csv").then(function(rows){
+  var map={},seen={},out=[];
+  rows.forEach(function(r){var id=String(r.kavu_id||"").trim();tyList(r.theyyam_list).forEach(function(n){var k=norm(n);if(!map[k])map[k]=n;
+    if(name&&same(n,name)&&id&&!seen[id]){seen[id]=1;out.push('<li><a href="'+esc(kavuLink(id))+'">'+esc(r.kavu_name)+'</a> <span class="muted">'+esc([r.place,r.district].filter(Boolean).join(", "))+'</span></li>')}})});
+  if(name&&map[norm(name)]){showOne();$("kv").innerHTML=out.join("")||'<li class="muted">വിവരം ഇല്ല.</li>'}else showAll(map);
+}).catch(function(){$("all").hidden=false;$("count").textContent="വിവരം ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."});
+</script></body></html>
