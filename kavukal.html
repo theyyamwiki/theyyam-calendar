@@ -10,17 +10,22 @@
 .box{background:rgba(255,255,255,.08);border-radius:10px;padding:10px;margin:10px 0;text-align:center}.alt{border:1px dashed #ffd700}
 .text{text-align:left;white-space:pre-line}.photo{border:2px solid #ffd700;border-radius:10px;padding:5px;background:#000;text-align:center;margin:10px 0}.photo img{max-width:100%;display:block;margin:auto}
 .date{background:#c00;border:1px solid #ffd700;border-radius:6px;padding:10px;margin:10px 0;text-align:center;color:#ffd700;font-weight:700;font-size:1.2em}
-.st{display:table;margin:8px auto;padding:3px 14px;border-radius:14px;background:#2e7d32;font-weight:700;font-size:.9em}.past{background:#555}
+.st{display:table;margin:8px auto;padding:3px 14px;border-radius:14px;background:#2e7d32;font-weight:700;font-size:.9em}.past{background:#555}.pend{background:#b36b00}
 .ty{background:#8b0000;border:1px solid #ffd700;border-radius:10px;padding:10px;margin:15px 0}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chip{display:flex;flex-direction:column;align-items:center;gap:4px;background:#000;border:1px solid #ffd700;border-radius:10px;padding:8px 12px;text-decoration:none;color:#fff}.chip img{width:90px;height:90px;object-fit:cover;border-radius:8px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;border:2px solid #f00;border-radius:15px;padding:15px;margin-top:20px}
-.btn{background:#8b0000;border:1px solid #fff;border-radius:15px;padding:8px 12px;font-weight:700;color:#fff;text-decoration:none}
+.btn{background:#8b0000;border:1px solid #fff;border-radius:15px;padding:8px 12px;font-weight:700;color:#fff;text-decoration:none;cursor:pointer;font-size:1em;font-family:inherit}.btn[disabled]{opacity:.35;cursor:default}
 input{width:100%;padding:12px;border:2px solid #ffd700;border-radius:8px;font-size:1em}
-.card{display:block;background:#004d26;border:1px solid #ffd700;border-radius:10px;padding:10px 14px;margin:10px 0;text-decoration:none;color:#fff}.card b{color:#ffd700;display:block;font-size:1.1em}
+.card{display:flex;gap:12px;align-items:center;background:#004d26;border:1px solid #ffd700;border-radius:10px;padding:10px 14px;margin:10px 0;text-decoration:none;color:#fff}.card b{color:#ffd700;display:block;font-size:1.1em}
+.no{flex:none;min-width:2.6em;text-align:center;background:#000;border-radius:8px;padding:2px 6px;color:#ffd700;font-weight:700}.kid{font-size:.8em;color:#aaa}
+.letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.lt{min-width:2.4em;text-align:center;background:#000;border:1px solid #ffd700;border-radius:8px;padding:2px 8px;color:#fff;cursor:pointer;font-size:1em;font-family:inherit}.lt.on{background:#ffd700;color:#000;font-weight:700}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
 </style></head>
 <body><main class="frame"><div class="hed"><img src="kavu-header.jpg" alt="" onerror="this.parentNode.textContent='തെയ്യം കലണ്ടർ · കാവുകൾ';document.querySelector('.hed').classList.add('txt')"></div><div id="page">ലോഡ് ചെയ്യുന്നു...</div>
 <div class="foot" id="foot"><a class="btn" href="index.html">📅 തെയ്യം കലണ്ടർ</a></div></main>
 <script>
+var PER=25;
 function decode(x){var t=x.trim();try{var b=atob(t),a=Uint8Array.from(b,function(c){return c.charCodeAt(0)}),n=new TextDecoder().decode(a);if(n.indexOf("kavu_name")>-1)return n}catch(e){}return x}
 function load(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(decode(x),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
 function v(o,k){return String(o&&o[k]||"").trim()}
@@ -32,32 +37,76 @@ function last(s){var d=s.split(/[,;]+/).pop().trim(),m=d.match(/^(\d{4})-(\d\d?)
 function fmt(s){var d=last(s);return d&&!/[,;]/.test(s)?d.toLocaleDateString("ml-IN",{day:"numeric",month:"long",year:"numeric"}):s}
 var today=new Date();today.setHours(0,0,0,0);
 
+/* "ശ്രീ" ഒഴിവാക്കി പേര് കാണിക്കാൻ (ശ്രീ + സ്പേസ് / ഡോട്ട് ഉണ്ടെങ്കിൽ മാത്രം) */
+var SREE=/^\s*(?:ശ്രീ|ശ്രി|sree|sri|shree)(?:\s*\.\s*|\s+)(?=\S)/i;
+function sd(n){var m=n.replace(SREE,"").trim();return m||n}
+function norm(s){return sd(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"")}
+function lev(a,b){var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){if(a===b)return true;if(!a||!b)return false;if(Math.min(a.length,b.length)>3&&(a.indexOf(b)>-1||b.indexOf(a)>-1))return true;return 1-lev(a,b)/Math.max(a.length,b.length)>=0.8}
+function dkey(e){var s=v(e,"start_date"),d=s?last(s.split(/[,;]+/)[0]):null;return d?String(d.getTime()):s}
+function filled(e){return Object.keys(e).filter(function(k){return v(e,k)}).length}
+function firstLetter(n){var c=Array.from(n)[0]||"#";return c.toUpperCase()}
+var COL=new Intl.Collator("ml");
+
 Promise.all([load("data.csv"),load("kavu_info.csv"),load("theyyam_photos.csv"),load("theyyam_stories.csv")]).then(function(r){
-var map=new Map();
-r[0].forEach(function(e){var n=v(e,"kavu_name");if(!n||!/^(yes|y|confirmed|true)$/i.test(v(e,"status")))return;
- var key=v(e,"kavu_id")||n+"|"+v(e,"place"),end=last(v(e,"end_date")||v(e,"start_date")),past=!!end&&end<today,o=map.get(key);
+/* 1. ഒരേ കാവിന്റെ പല വരികൾ ഒന്നാക്കുക (kavu_id, ഇല്ലെങ്കിൽ പേര്+സ്ഥലം) */
+var g=new Map();
+r[0].forEach(function(e){var n=v(e,"kavu_name");if(!n)return;
+ var id=v(e,"kavu_id"),key=id?"id:"+id:"n:"+norm(n)+"|"+norm(v(e,"place")),
+ end=last(v(e,"end_date")||v(e,"start_date")),past=!!end&&end<today,o=g.get(key),
+ conf=/^(yes|y|confirmed|true)$/i.test(v(e,"status"));
  var better=!o||(o.past&&!past)||(o.past===past&&end&&o.end&&(past?end>o.end:end<o.end));
- if(better)map.set(key,{key:key,name:n,e:e,end:end,past:past})});
-var all=Array.from(map.values()).sort(function(a,b){return a.name.localeCompare(b.name,"ml")});
+ if(better)g.set(key,{key:key,id:id,raw:n,name:sd(n),e:e,end:end,past:past,conf:conf})});
+/* 2. സാമ്യമുള്ള പേര് + സ്ഥലം + ഒരേ തീയതി ഉള്ളവ ഡ്യൂപ്ലിക്കേറ്റ് ആയി ഒഴിവാക്കുക */
+var cand=Array.from(g.values()).map(function(o){o.nn=norm(o.name);o.pn=norm(v(o.e,"place"));o.dk=dkey(o.e);o.fc=filled(o.e);return o}).sort(function(a,b){return b.fc-a.fc});
+var kept=[],alias=new Map(),dups=[];
+cand.forEach(function(o){var d=kept.find(function(x){return x.dk===o.dk&&sim(x.nn,o.nn)&&(sim(x.pn,o.pn)||!x.pn||!o.pn)});
+ if(d){alias.set(o.key,d);dups.push(o.id+" ~ "+d.id)}else kept.push(o)});
+if(dups.length)console.log("ഡ്യൂപ്ലിക്കേറ്റ് ഒഴിവാക്കി ("+dups.length+"):",dups);
+var all=kept.sort(function(a,b){return COL.compare(a.name,b.name)});
+var byKey=new Map();all.forEach(function(o,i){o.no=i+1;o.ch=firstLetter(o.name);byKey.set(o.key,o)});
+alias.forEach(function(d,k){byKey.set(k,d)});
 var P=document.getElementById("page");P.textContent="";
-var k=new URLSearchParams(location.search).get("k");
-var one=k&&map.get(k);
-if(one){var st=r[3].filter(function(x){return v(x,"story")}).length;detail(one,P,r[1],r[2],"🏛️ കാവുകൾ : "+all.length+(st?"  |  📝 തെയ്യം കഥകൾ : "+st:""))}else list(all,P);
+var q=new URLSearchParams(location.search),k=q.get("k"),one=k&&(byKey.get(k)||byKey.get("id:"+k));
+if(one){var st=r[3].filter(function(x){return v(x,"story")}).length;detail(one,P,r[1],r[2],"🏛️ കാവുകൾ : "+all.length+(st?"  |  📝 തെയ്യം കഥകൾ : "+st:""),q)}else list(all,P,q);
 });
 
 function place(e){return[v(e,"place"),v(e,"district")].filter(Boolean).join(", ")}
-function list(all,P){
- el("h1","","കാവുകൾ",P);el("div","bar","🏛️ ആകെ കാവുകൾ : "+all.length,P);
- var q=el("input","","",P);q.type="search";q.placeholder="കാവ്, സ്ഥലം, തെയ്യം തിരയൂ...";var L=el("div","","",P);
- function draw(){var s=q.value.trim().toLowerCase();L.textContent="";
-  all.filter(function(o){return(o.name+" "+place(o.e)+" "+v(o.e,"theyyam_list")).toLowerCase().indexOf(s)>-1}).forEach(function(o){var a=link("card","","?k="+encodeURIComponent(o.key),L);el("b","",o.name,a);el("span","","📍 "+place(o.e),a)});
-  if(!L.children.length)el("p","","വിവരങ്ങൾ ലഭ്യമല്ല.",L)}
- q.oninput=draw;draw()}
+function back(q){var l=q.get("l"),p=q.get("p"),s=[];if(l)s.push("l="+encodeURIComponent(l));if(p&&p!=="1")s.push("p="+encodeURIComponent(p));return"kavukal.html"+(s.length?"?"+s.join("&"):"")}
 
-function detail(o,P,info,photos,counts){
- var e=o.e,i=info.find(function(x){return v(x,"kavu_name")===o.name&&(!v(x,"place")||v(x,"place")===v(e,"place"))});
+function list(all,P,params){
+ var letters=[];all.forEach(function(o){if(letters.indexOf(o.ch)<0)letters.push(o.ch)});letters.sort(function(a,b){return COL.compare(a,b)});
+ var sel=params.get("l")||"",page=parseInt(params.get("p"),10)||1;if(sel&&letters.indexOf(sel)<0)sel="";
+ el("h1","","കാവുകൾ",P);var bar=el("div","bar","",P);
+ var qi=el("input","","",P);qi.type="search";qi.placeholder="കാവ്, സ്ഥലം, തെയ്യം, ID തിരയൂ...";
+ var LB=el("div","letters","",P),L=el("div","","",P),PG=el("div","pager","",P);
+ function go(l,p){sel=l;page=p;draw(true)}
+ function draw(scroll){
+  var s=qi.value.trim().toLowerCase(),src=all;
+  if(s)src=all.filter(function(o){return(o.name+" "+o.raw+" "+o.id+" "+place(o.e)+" "+v(o.e,"theyyam_list")).toLowerCase().indexOf(s)>-1});
+  else if(sel)src=all.filter(function(o){return o.ch===sel});
+  var pages=Math.max(1,Math.ceil(src.length/PER));if(page>pages)page=pages;if(page<1)page=1;
+  bar.textContent="🏛️ ആകെ കാവുകൾ : "+all.length+(s||sel?"  |  കണ്ടെത്തിയത് : "+src.length:"");
+  LB.textContent="";
+  [""].concat(letters).forEach(function(l){var b=el("button","lt"+((s?false:l===sel)?" on":""),l||"എല്ലാം",LB);b.type="button";b.onclick=function(){qi.value="";go(l,1)}});
+  L.textContent="";
+  src.slice((page-1)*PER,page*PER).forEach(function(o){
+   var u="?k="+encodeURIComponent(o.key)+(s?"":(sel?"&l="+encodeURIComponent(sel):"")+"&p="+page),a=link("card","",u,L);
+   el("span","no",String(o.no),a);var t=el("span","","",a);el("b","",o.name,t);el("span","","📍 "+place(o.e),t);el("div","kid","ID: "+(o.id||"—"),t)});
+  if(!src.length)el("p","","വിവരങ്ങൾ ലഭ്യമല്ല.",L);
+  PG.textContent="";
+  if(pages>1){var pv=el("button","btn","← മുമ്പത്തേത്",PG);pv.type="button";pv.disabled=page<=1;pv.onclick=function(){go(sel,page-1)};
+   el("span","","പേജ് "+page+" / "+pages,PG);
+   var nx=el("button","btn","അടുത്തത് →",PG);nx.type="button";nx.disabled=page>=pages;nx.onclick=function(){go(sel,page+1)}}
+  if(!s){var st="?"+(sel?"l="+encodeURIComponent(sel)+"&":"")+"p="+page;try{history.replaceState(null,"",st)}catch(e){}}
+  if(scroll===true)bar.scrollIntoView()}
+ qi.oninput=function(){page=1;draw()};draw()}
+
+function detail(o,P,info,photos,counts,q){
+ var e=o.e,i=info.find(function(x){var n=v(x,"kavu_name");return(n===o.raw||sd(n)===o.name)&&(!v(x,"place")||v(x,"place")===v(e,"place"))});
  document.title=o.name+" | Theyyam Calendar";
- link("","← എല്ലാ കാവുകളും","kavukal.html",P);el("div","bar",counts,P);el("h1","",o.name,P);
+ link("",  "← എല്ലാ കാവുകളും",back(q),P);el("div","bar",counts,P);el("h1","",o.name,P);
+ el("div","kid","ക്രമ നമ്പർ: "+o.no+"  |  ID: "+(o.id||"—"),P).style.textAlign="center";
  if(v(i,"other_names"))el("div","box alt","📌 അറിയപ്പെടുന്ന മറ്റ് പേരുകൾ: "+v(i,"other_names"),P);
  var b=el("div","box","📍 "+place(e),P),map=v(e,"googlemap_link"),ph=v(e,"contact_no");
  if(/^https?:/.test(map)){el("br","","",b);link("","🗺️ ലൊക്കേഷൻ മാപ്പ് കാണുക",map,b)}
@@ -69,7 +118,7 @@ function detail(o,P,info,photos,counts){
  var nu=v(e,"image_url"),nt=img(nu),d=el("div","photo","",P);el("h3","","📜 കളിയാട്ടം നോട്ടീസ്",d);
  if(nt){var za=link("","",nt,d),z=el("img","","",za);za.target="_blank";z.src=nt;z.alt=o.name+" നോട്ടീസ്";z.onerror=function(){za.textContent="നോട്ടീസ് തുറക്കാൻ ഇവിടെ തൊടൂ";if(/^https:/.test(nu))za.href=nu};el("small","","നോട്ടീസ് ഈ വർഷത്തേതാണോ എന്ന് ഉറപ്പുവരുത്തുക",d)}
  else{el("div","ph","നോട്ടീസ് ലഭിച്ചിട്ടില്ല",d);link("btn","നോട്ടീസ് അയക്കൂ","upload.html",d)}
- el("div","st"+(o.past?" past":""),o.past?"കഴിഞ്ഞു":"സ്ഥിരീകരിച്ചത്",P);
+ el("div","st"+(o.past?" past":o.conf?"":" pend"),o.past?"കഴിഞ്ഞു":o.conf?"സ്ഥിരീകരിച്ചത്":"സ്ഥിരീകരണം ബാക്കി",P);
  [["thirumuttam","🪔 തിരുമുറ്റം"],["scroll_box","📣 അറിയിപ്പ്"]].forEach(function(x){if(v(e,x[0])){var bx=el("div","box text","",P);el("h3","",x[1],bx);el("div","",v(e,x[0]),bx)}});
  var ts=split(v(e,"theyyam_list"));if(ts.length){var t=el("div","ty","",P);el("h3","","🔥 പ്രധാന തെയ്യങ്ങൾ",t);var c=el("div","chips","",t);
   ts.forEach(function(name){var a=link("chip","","theyyangal.html?q="+encodeURIComponent(name),c),p=photos.find(function(x){return[x.theyyam_name,x.theyyam].indexOf(name)>-1}),u=img(v(p,"image_url"));
