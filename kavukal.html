@@ -21,9 +21,11 @@ input{width:100%;padding:12px;border:2px solid #ffd700;border-radius:8px;font-si
 .letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 .lt{min-width:2.4em;text-align:center;background:#000;border:1px solid #ffd700;border-radius:8px;padding:2px 8px;color:#fff;cursor:pointer;font-size:1em;font-family:inherit}.lt.on{background:#ffd700;color:#000;font-weight:700}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.up{text-align:left}.up h3{margin-top:0}.up label{display:block;margin:10px 0}.up input[type=url],.up input[type=text],.up input[type=file]{display:block;background:#fff;color:#000;font-size:.95em}.up input[type=checkbox]{width:auto}.up button{background:#8b0000;color:#fff;border:1px solid #fff;border-radius:15px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.up button:disabled{opacity:.5}.pub figure{margin:8px 0}.pub img{max-width:100%;border-radius:8px}.pub figcaption{font-size:.8em;color:#ccc}
 </style></head>
 <body><main class="frame"><div class="hed" id="hed"><img src="kavu-header.jpg" alt="" onerror="var p=this.parentNode;p.setAttribute('data-f','1');this.remove()"></div><div class="lsw" id="lsw"></div><div id="page"></div>
 <div class="foot" id="foot"></div></main>
+<script src="pages.js"></script>
 <script>
 var PER=25;
 var I18N={
@@ -133,9 +135,10 @@ function detail(o,P,F,counts,q){
  el("div","kid",t("no")+": "+o.no+"  |  ID: "+(o.id||"—"),P).style.textAlign="center";
  if(L(i,"other_names"))el("div","box alt",t("other")+L(i,"other_names"),P);
  var b=el("div","box","📍 "+place(e),P),map=v(e,"googlemap_link"),ph=v(e,"contact_no");
- if(/^https?:/.test(map)){el("br","","",b);link("",t("map"),map,b)}
+ var ml=el("span","","",b);function setMap(u){if(!/^https?:/.test(u))return;ml.textContent="";el("br","","",ml);link("",t("map"),u,ml)}setMap(map);
  if(ph){el("br","","",b);el("span","","📞 "+ph,b)}
  var pic=img(v(i,"image_url")),f=el("div","photo","",P);if(pic){var m=el("img","","",f);m.src=pic;m.alt=o.name}else el("div","ph",t("addPhoto"),f);
+ if(o.id){var pub=el("div","pub","",f);loadPhotos("kavu",o.id).then(function(d){var list=d.photos||[];if(list.length){showPhotos(pub,list);var ph0=f.querySelector(".ph");if(ph0)ph0.remove()}if(d.mapLink)setMap(d.mapLink)});uploadForm(el("div","box up","",P),"kavu",{kavuId:o.id})}
  el("div","box text",[L(i,"about"),L(e,"description")].filter(Boolean).join("\n\n")||t("addDesc"),P);
  var s=v(e,"start_date"),n=v(e,"end_date"),kv=L(e,"kollavarsham"),db=el("div","date",t("kal")+(s?(n&&n!==s?t("range")(fmt(s),fmt(n)):fmt(s)):t("nodate")),P);
  if(kv){el("br","","",db);el("span","","("+kv+")",db)}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ഫോട്ടോ അംഗീകാരം</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
+<style>*{box-sizing:border-box}body{font-family:"Noto Sans Malayalam",sans-serif;margin:0;background:#fffaf0;color:#2b1d12;line-height:1.6}main{max-width:640px;margin:auto;padding:16px}h1{color:#c62828;font-size:1.5em;margin:8px 0}h3{color:#7a1414}a{color:#1565C0}.muted{color:#776}.pills a{display:inline-block;margin:3px;padding:4px 12px;border-radius:16px;background:#c62828;color:#fff;text-decoration:none}figure{margin:10px 0}img{max-width:100%;border-radius:8px}figcaption{font-size:.8em;color:#776}label{display:block;margin:10px 0}input[type=text],input[type=url],input[type=file],input[type=password]{display:block;width:100%;padding:8px;border:1px solid #d9a441;border-radius:6px;font:inherit;background:#fff}button,.btn{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:6px;background:#c62828;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}button.alt{background:#7a5a14}button:disabled{opacity:.5}section.card{background:#fff;border:1px solid #f0d9a0;border-radius:10px;padding:12px;margin:14px 0}ul{padding-left:18px}</style></head><body><main>
+<p><a href="index.html">← തെയ്യം കലണ്ടർ</a></p>
+<h1>ഫോട്ടോ / ലൊക്കേഷൻ അംഗീകാരം</h1>
+<form id="f"><label>അഡ്മിൻ പിൻ<input type="password" id="pin" required></label><button>കാണുക</button></form><p id="msg" role="status"></p><div id="list"></div>
+</main>
+
+<script src="pages.js"></script>
+<script>
+var pin="";
+function load(){$("msg").textContent="ലോഡ് ചെയ്യുന്നു...";post({action:"getPendingPhotos",pin:pin}).then(function(j){var L=j.data;$("msg").textContent=L.length?"":"അംഗീകാരം കാത്തിരിക്കുന്നവ ഒന്നുമില്ല.";$("list").innerHTML="";L.forEach(function(p){var d=document.createElement("section");d.className="card";d.innerHTML='<h3>'+esc(p.title)+'</h3>'+(p.base64?'<img alt="" src="data:'+esc(p.mime)+';base64,'+p.base64+'">':'')+(safeUrl(p.mapLink)?'<p><a href="'+esc(p.mapLink)+'" target="_blank" rel="noopener">ലൊക്കേഷൻ പരിശോധിക്കുക</a></p>':'')+(p.credit?'<p>നൽകിയത്: '+esc(p.credit)+'</p>':'')+'<button>അംഗീകരിക്കുക</button> <button class="alt">നിരസിക്കുക</button>';
+  var b=d.querySelectorAll("button");[true,false].forEach(function(ok,i){b[i].onclick=function(){b[0].disabled=b[1].disabled=true;post({action:"decidePhoto",pin:pin,rowIndex:p.rowIndex,approve:ok}).then(load).catch(function(e){$("msg").textContent=e.message;b[0].disabled=b[1].disabled=false})}});$("list").appendChild(d)})}).catch(function(e){$("msg").textContent=e.message})}
+$("f").onsubmit=function(e){e.preventDefault();pin=$("pin").value.trim();load()};
+</script></body></html>
