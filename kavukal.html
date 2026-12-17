@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>കാവുകൾ | Theyyam Calendar</title><meta name="description" content="ഉത്തര മലബാറിലെ കാവുകൾ, കളിയാട്ട തീയതികൾ, തെയ്യങ്ങൾ.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:system-ui,"Noto Sans Malayalam",sans-serif;line-height:1.7}
+.frame{max-width:900px;margin:auto;background:#002613;border:4px double #ffd700;border-radius:15px;padding:15px;color:#fff;overflow-wrap:anywhere}
+.txt{background:#8b0000;border:2px solid #ffd700;border-radius:8px;padding:18px 8px;text-align:center;color:#ffd700;font-weight:700;font-size:1.3em}.ph{padding:40px 10px;color:#aaa}.hed img{display:block;width:100%;border-radius:8px}a{color:#ffd700}h1,h3{color:#ffd700;text-align:center;margin:10px 0}h1{font-size:1.8em}
+.bar{background:#004d26;border:2px solid #fff;border-radius:8px;padding:5px;margin:10px 0;text-align:center;font-weight:700}
+.box{background:rgba(255,255,255,.08);border-radius:10px;padding:10px;margin:10px 0;text-align:center}.alt{border:1px dashed #ffd700}
+.text{text-align:left;white-space:pre-line}.photo{border:2px solid #ffd700;border-radius:10px;padding:5px;background:#000;text-align:center;margin:10px 0}.photo img{max-width:100%;display:block;margin:auto}
+.date{background:#c00;border:1px solid #ffd700;border-radius:6px;padding:10px;margin:10px 0;text-align:center;color:#ffd700;font-weight:700;font-size:1.2em}
+.st{display:table;margin:8px auto;padding:3px 14px;border-radius:14px;background:#2e7d32;font-weight:700;font-size:.9em}.past{background:#555}
+.ty{background:#8b0000;border:1px solid #ffd700;border-radius:10px;padding:10px;margin:15px 0}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{display:flex;flex-direction:column;align-items:center;gap:4px;background:#000;border:1px solid #ffd700;border-radius:10px;padding:8px 12px;text-decoration:none;color:#fff}.chip img{width:90px;height:90px;object-fit:cover;border-radius:8px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;border:2px solid #f00;border-radius:15px;padding:15px;margin-top:20px}
+.btn{background:#8b0000;border:1px solid #fff;border-radius:15px;padding:8px 12px;font-weight:700;color:#fff;text-decoration:none}
+input{width:100%;padding:12px;border:2px solid #ffd700;border-radius:8px;font-size:1em}
+.card{display:block;background:#004d26;border:1px solid #ffd700;border-radius:10px;padding:10px 14px;margin:10px 0;text-decoration:none;color:#fff}.card b{color:#ffd700;display:block;font-size:1.1em}
+</style></head>
+<body><main class="frame"><div class="hed"><img src="kavu-header.jpg" alt="" onerror="this.parentNode.textContent='തെയ്യം കലണ്ടർ · കാവുകൾ';document.querySelector('.hed').classList.add('txt')"></div><div id="page">ലോഡ് ചെയ്യുന്നു...</div>
+<div class="foot" id="foot"><a class="btn" href="index.html">📅 തെയ്യം കലണ്ടർ</a></div></main>
+<script>
+function decode(x){var t=x.trim();try{var b=atob(t),a=Uint8Array.from(b,function(c){return c.charCodeAt(0)}),n=new TextDecoder().decode(a);if(n.indexOf("kavu_name")>-1)return n}catch(e){}return x}
+function load(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(decode(x),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
+function v(o,k){return String(o&&o[k]||"").trim()}
+function el(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;parent.appendChild(e);return e}
+function link(cls,text,href,parent){var a=el("a",cls,text,parent);a.href=href;return a}
+function img(u){var m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1600":(/^https:/.test(u)||/^[\w.\/-]+\.(jpe?g|png|webp)$/i.test(u)?u:"")}
+function split(s){return s.split(/[,;\/\n]+/).map(function(x){return x.trim()}).filter(Boolean)}
+function last(s){var d=s.split(/[,;]+/).pop().trim(),m=d.match(/^(\d{4})-(\d\d?)-(\d\d?)/);if(m)return new Date(m[1],m[2]-1,m[3]);m=d.match(/^(\d\d?)[-\/.](\d\d?)[-\/.](\d{4})/);if(m)return new Date(m[3],m[2]-1,m[1]);var x=new Date(d);return isNaN(x)?null:x}
+function fmt(s){var d=last(s);return d&&!/[,;]/.test(s)?d.toLocaleDateString("ml-IN",{day:"numeric",month:"long",year:"numeric"}):s}
+var today=new Date();today.setHours(0,0,0,0);
+
+Promise.all([load("data.csv"),load("kavu_info.csv"),load("theyyam_photos.csv"),load("theyyam_stories.csv")]).then(function(r){
+var map=new Map();
+r[0].forEach(function(e){var n=v(e,"kavu_name");if(!n||!/^(yes|y|confirmed|true)$/i.test(v(e,"status")))return;
+ var key=v(e,"kavu_id")||n+"|"+v(e,"place"),end=last(v(e,"end_date")||v(e,"start_date")),past=!!end&&end<today,o=map.get(key);
+ var better=!o||(o.past&&!past)||(o.past===past&&end&&o.end&&(past?end>o.end:end<o.end));
+ if(better)map.set(key,{key:key,name:n,e:e,end:end,past:past})});
+var all=Array.from(map.values()).sort(function(a,b){return a.name.localeCompare(b.name,"ml")});
+var P=document.getElementById("page");P.textContent="";
+var k=new URLSearchParams(location.search).get("k");
+var one=k&&map.get(k);
+if(one){var st=r[3].filter(function(x){return v(x,"story")}).length;detail(one,P,r[1],r[2],"🏛️ കാവുകൾ : "+all.length+(st?"  |  📝 തെയ്യം കഥകൾ : "+st:""))}else list(all,P);
+});
+
+function place(e){return[v(e,"place"),v(e,"district")].filter(Boolean).join(", ")}
+function list(all,P){
+ el("h1","","കാവുകൾ",P);el("div","bar","🏛️ ആകെ കാവുകൾ : "+all.length,P);
+ var q=el("input","","",P);q.type="search";q.placeholder="കാവ്, സ്ഥലം, തെയ്യം തിരയൂ...";var L=el("div","","",P);
+ function draw(){var s=q.value.trim().toLowerCase();L.textContent="";
+  all.filter(function(o){return(o.name+" "+place(o.e)+" "+v(o.e,"theyyam_list")).toLowerCase().indexOf(s)>-1}).forEach(function(o){var a=link("card","","?k="+encodeURIComponent(o.key),L);el("b","",o.name,a);el("span","","📍 "+place(o.e),a)});
+  if(!L.children.length)el("p","","വിവരങ്ങൾ ലഭ്യമല്ല.",L)}
+ q.oninput=draw;draw()}
+
+function detail(o,P,info,photos,counts){
+ var e=o.e,i=info.find(function(x){return v(x,"kavu_name")===o.name&&(!v(x,"place")||v(x,"place")===v(e,"place"))});
+ document.title=o.name+" | Theyyam Calendar";
+ link("","← എല്ലാ കാവുകളും","kavukal.html",P);el("div","bar",counts,P);el("h1","",o.name,P);
+ if(v(i,"other_names"))el("div","box alt","📌 അറിയപ്പെടുന്ന മറ്റ് പേരുകൾ: "+v(i,"other_names"),P);
+ var b=el("div","box","📍 "+place(e),P),map=v(e,"googlemap_link"),ph=v(e,"contact_no");
+ if(/^https?:/.test(map)){el("br","","",b);link("","🗺️ ലൊക്കേഷൻ മാപ്പ് കാണുക",map,b)}
+ if(ph){el("br","","",b);el("span","","📞 "+ph,b)}
+ var pic=img(v(i,"image_url")),f=el("div","photo","",P);if(pic){var m=el("img","","",f);m.src=pic;m.alt=o.name}else el("div","ph","📷 കാവ് ചിത്രം ചേർക്കുക",f);
+ el("div","box text",[v(i,"about"),v(e,"description")].filter(Boolean).join("\n\n")||"വിവരണം ചേർക്കുക...",P);
+ var s=v(e,"start_date"),n=v(e,"end_date"),kv=v(e,"kollavarsham"),db=el("div","date","📅 കളിയാട്ടം: "+(s?fmt(s)+(n&&n!==s?" മുതൽ "+fmt(n)+" വരെ":""):"തീയതി ലഭ്യമല്ല"),P);
+ if(kv){el("br","","",db);el("span","","("+kv+")",db)}
+ var nu=v(e,"image_url"),nt=img(nu),d=el("div","photo","",P);el("h3","","📜 കളിയാട്ടം നോട്ടീസ്",d);
+ if(nt){var za=link("","",nt,d),z=el("img","","",za);za.target="_blank";z.src=nt;z.alt=o.name+" നോട്ടീസ്";z.onerror=function(){za.textContent="നോട്ടീസ് തുറക്കാൻ ഇവിടെ തൊടൂ";if(/^https:/.test(nu))za.href=nu};el("small","","നോട്ടീസ് ഈ വർഷത്തേതാണോ എന്ന് ഉറപ്പുവരുത്തുക",d)}
+ else{el("div","ph","നോട്ടീസ് ലഭിച്ചിട്ടില്ല",d);link("btn","നോട്ടീസ് അയക്കൂ","upload.html",d)}
+ el("div","st"+(o.past?" past":""),o.past?"കഴിഞ്ഞു":"സ്ഥിരീകരിച്ചത്",P);
+ [["thirumuttam","🪔 തിരുമുറ്റം"],["scroll_box","📣 അറിയിപ്പ്"]].forEach(function(x){if(v(e,x[0])){var bx=el("div","box text","",P);el("h3","",x[1],bx);el("div","",v(e,x[0]),bx)}});
+ var ts=split(v(e,"theyyam_list"));if(ts.length){var t=el("div","ty","",P);el("h3","","🔥 പ്രധാന തെയ്യങ്ങൾ",t);var c=el("div","chips","",t);
+  ts.forEach(function(name){var a=link("chip","","theyyangal.html?q="+encodeURIComponent(name),c),p=photos.find(function(x){return[x.theyyam_name,x.theyyam].indexOf(name)>-1}),u=img(v(p,"image_url"));
+   if(u){var g=el("img","","",a);g.src=u;g.alt=name;g.loading="lazy"}el("span","",name,a)})}
+ var TAGS={neeliyar_kottam:"നീലിയാർ കോട്ടം",parassini_madappura:"പറശ്ശിനി മടപ്പുര",kativanur_veeran:"കതിവനൂർ വീരൻ",kandanar_kelan:"കണ്ഠനാർകേളൻ",muchilot_bhagavathy:"മുച്ചിലോട്ട് ഭഗവതി",perumkaliyattam:"പെരുങ്കളിയാട്ടം",thalappoli:"തലപ്പൊലി",theyyam_kettu:"തെയ്യം കെട്ട്",thulu_theyyam:"തുളു തെയ്യങ്ങൾ",mookambika_gulikan:"മൂകാംബിക ഗുളികൻ",panchuruli:"പഞ്ചുരുളി",theechamundi_ottakolam:"തീച്ചാമുണ്ടി ഒറ്റക്കോലം",theekuttichathan:"തീക്കുട്ടിച്ചാത്തൻ"};
+ var tg=Object.keys(TAGS).filter(function(c){return v(e,c).toLowerCase()==="yes"});if(tg.length){var tc=el("div","chips","",P);tg.forEach(function(c){el("span","chip",TAGS[c],tc)})}
+ var F=document.getElementById("foot");[["gallery_link","📸 ചിത്രശാല"],["youtube_link","🎥 വീഡിയോ"]].forEach(function(x){var u=v(i,x[0]);if(/^https?:/.test(u))link("btn",x[1],u,F)})}
+</script></body></html>
