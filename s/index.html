@@ -11,11 +11,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="തെയ്യംകലണ്ടർ" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root { --crimson:#8b0000; --crimson-dark:#5c0000; --gold:#d4af37; --cream:#fffdf8; --ink:#1b1614; --muted:#6b5e58; --border:#e5d5c0; --ok-bg:#eefaf1; --ok-text:#166534; --warn-bg:#fff7ed; --warn-text:#9a3412; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:'Noto Sans Malayalam','Noto Sans Devanagari',sans-serif; text-rendering:optimizeLegibility; background:#f6efe4; color:var(--ink); line-height:1.6; }
+    body { margin:0; font-family:'Manjari','Noto Sans Malayalam','Noto Sans Devanagari',sans-serif; text-rendering:optimizeLegibility; background:#f6efe4; color:var(--ink); line-height:1.6; }
     .topbar { background:linear-gradient(135deg,var(--crimson-dark),var(--crimson)); color:#fff; padding:16px 20px; border-bottom:3px solid var(--gold); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
     .brand h1 { margin:0; font-size:1.35rem; }
     .brand small { color:#fde68a; display:block; }
@@ -274,6 +274,7 @@
           <div id="adminAddMsg" class="hidden"></div>
         </div>
 
+        <div id="photoPendingContainer"></div>
         <div id="modUpdatesContainer"></div>
         <div id="pendingListContainer">പെൻഡിംഗ് നോട്ടീസുകൾ ലോഡ് ചെയ്യുന്നു...</div>
       </div>
@@ -398,7 +399,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           const c = document.createElement('canvas'); c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
           URL.revokeObjectURL(url);
-          resolve(c.toDataURL('image/jpeg', q));
+          resolve(webpOrJpeg(c, q));
         };
         img.onerror = function() { reject(new Error('ചിത്രം വായിക്കാനായില്ല')); };
         img.src = url;
@@ -676,11 +677,9 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       if (!f) { document.getElementById('pubPreview').classList.add('hidden'); pubRefreshView(); return; }
       if (OKMIME.indexOf(f.type) === -1) { setMsg('pubMsg', 'warn', 'JPG / PNG / WebP ചിത്രങ്ങൾ മാത്രം.'); if (input) input.value = ''; pubRefreshView(); return; }
       try {
-        let dataUrl;
-        if (f.size > 7 * 1024 * 1024) { dataUrl = await resizeToDataUrl(f, 2400, 0.88); pubMime = 'image/jpeg'; }
-        else { dataUrl = await readAsDataUrl(f); pubMime = f.type; }
+        const dataUrl = await resizeToDataUrl(f, 2400, 0.9); pubMime = mimeOf(dataUrl);
         pubB64 = dataUrl.split(',')[1] || '';
-        pubName = f.name || ('pasted_' + Date.now() + '.' + (f.type.split('/')[1] || 'png'));
+        pubName = (f.name || ('pasted_' + Date.now())).replace(/\.[^.]*$/, '') + '.' + extOf(pubMime);
         document.getElementById('pubPreviewImg').src = dataUrl;
         document.getElementById('pubPreview').classList.remove('hidden');
         pubRefreshView();
@@ -803,7 +802,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       else m.className = 'hidden';
     }
 
-    function refreshAdmin() { loadPendingNotices(); loadModUpdates(); refreshLastExportBadge(); loadKavuCsv(); }
+    function refreshAdmin() { loadPendingNotices(); loadModUpdates(); loadPendingPhotos(); refreshLastExportBadge(); loadKavuCsv(); }
 
     /* ====================== മോഡറേറ്റർ പാനൽ ====================== */
     const TAGS = ['neeliyar_kottam','parassini_madappura','kativanur_veeran','kandanar_kelan','muchilot_bhagavathy','perumkaliyattam','thalappoli','theyyam_kettu','thulu_theyyam','mookambika_gulikan','panchuruli','theechamundi_ottakolam','theekuttichathan'];
@@ -872,7 +871,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       TAGS.forEach(t => { fields[t] = document.getElementById('m_tag_' + t).checked ? 'yes' : ''; });
       const payload = { pin: adminPinVerified, kavu_id: modCurrent, fields: fields };
       payload.lang = document.getElementById('m_lang').value;
-      if (modImgDataUrl) { payload.base64Data = modImgDataUrl.split(',')[1]; payload.mimeType = 'image/jpeg'; }
+      if (modImgDataUrl) { payload.base64Data = modImgDataUrl.split(',')[1]; payload.mimeType = mimeOf(modImgDataUrl); }
       const btn = document.getElementById('modSaveBtn');
       btn.disabled = true; btn.textContent = 'സേവ് ചെയ്യുന്നു...';
       try {
@@ -1061,7 +1060,8 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       if (f.size > 8 * 1024 * 1024) { adminMsg('warn', 'ചിത്രം 8MB-ൽ താഴെ ആയിരിക്കണം.'); return Promise.resolve(false); }
       adminFileName = f.name || ('pasted_' + Date.now() + '.' + (f.type.split('/')[1] || 'png'));
       adminFileMime = f.type;
-      return readAsDataUrl(f).then(async function(url) {
+      return resizeToDataUrl(f, 2400, 0.9).then(async function(url) {
+        adminFileMime = mimeOf(url); adminFileName = adminFileName.replace(/\.[^.]*$/, '') + '.' + extOf(adminFileMime);
         document.getElementById('adminPreviewImg').src = url;
         document.getElementById('adminFilePreview').classList.remove('hidden');
         adminFileB64 = url.split(',')[1] || '';
@@ -1596,6 +1596,53 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     })();
   </script>
 <script>
+
+/* ====================== അഡ്മിൻ: ഫോട്ടോ അംഗീകാരം ====================== */
+async function loadPendingPhotos() {
+  const c = document.getElementById('photoPendingContainer');
+  if (!c) return;
+  c.innerHTML = 'ഫോട്ടോകൾ ലോഡ് ചെയ്യുന്നു...';
+  try {
+    const list = await api('getPendingPhotos', { pin: adminPinVerified });
+    if (!list || !list.length) { c.innerHTML = '<div class="alert alert-ok">അംഗീകരിക്കാൻ പുതിയ കാവ് / തെയ്യം ഫോട്ടോകൾ ഇല്ല.</div>'; return; }
+    c.innerHTML = '<div class="gtitle">📷 പെൻഡിംഗ് ഫോട്ടോ / ലൊക്കേഷൻ (' + list.length + ')</div>' + list.map(photoCardHtml).join('');
+  } catch (err) { c.innerHTML = '<div class="alert alert-warn">ഫോട്ടോ ലിസ്റ്റ് ലോഡ് ചെയ്യാനായില്ല: ' + escapeHtml(err.message) + '</div>'; }
+}
+function photoCardHtml(p) {
+  const mime = OKMIME.indexOf(p.mime) > -1 ? p.mime : 'image/jpeg';
+  const map = /^https:\/\//.test(p.mapLink || '') ? '<div style="margin-top:6px;"><a href="' + escapeHtml(p.mapLink) + '" target="_blank" rel="noopener">📍 ലൊക്കേഷൻ പരിശോധിക്കുക</a></div>' : '';
+  return '<div class="notice-item" id="ph_card_' + p.rowIndex + '">' +
+    '<div><span class="badge">' + (p.kind === 'theyyam' ? 'തെയ്യം' : 'കാവ്') + '</span> <strong>' + escapeHtml(p.title) + '</strong></div>' +
+    (p.credit ? '<div style="font-size:.88rem;color:var(--muted);">ഫോട്ടോ: ' + escapeHtml(p.credit) + '</div>' : '') + map +
+    (p.base64 ? '<div class="preview-box"><img alt="" src="data:' + mime + ';base64,' + escapeHtml(p.base64) + '" /></div>' : '') +
+    '<div class="actions-bar">' +
+    '<button type="button" class="btn btn-success" id="ph_ok_' + p.rowIndex + '" onclick="decidePhoto(' + p.rowIndex + ', true)">Approve</button>' +
+    '<button type="button" class="btn btn-danger" id="ph_rej_' + p.rowIndex + '" onclick="decidePhoto(' + p.rowIndex + ', false)">❌ Reject</button></div>' +
+    '<div id="ph_msg_' + p.rowIndex + '" class="hidden"></div></div>';
+}
+const phArmed = {};
+async function decidePhoto(row, approve) {
+  const ok = document.getElementById('ph_ok_' + row), rej = document.getElementById('ph_rej_' + row);
+  if (!approve && !phArmed[row]) {
+    phArmed[row] = true; rej.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക';
+    setTimeout(function() { if (phArmed[row]) { phArmed[row] = false; rej.textContent = '❌ Reject'; } }, 5000);
+    return;
+  }
+  ok.disabled = rej.disabled = true; (approve ? ok : rej).textContent = 'ചെയ്യുന്നു...';
+  try {
+    await api('decidePhoto', { pin: adminPinVerified, rowIndex: row, approve: approve });
+    const card = document.getElementById('ph_card_' + row);
+    if (card) card.innerHTML = '<div class="alert alert-ok">' + (approve ? 'ഫോട്ടോ അംഗീകരിച്ചു — കാവ് / തെയ്യം പേജിൽ വരും.' : 'ഫോട്ടോ നിരസിച്ചു.') + '</div>';
+  } catch (err) {
+    ok.disabled = rej.disabled = false; ok.textContent = 'Approve'; rej.textContent = '❌ Reject';
+    setMsg('ph_msg_' + row, 'warn', 'പിഴവ്: ' + err.message);
+  }
+}
+
+/* ====================== WebP ====================== */
+function webpOrJpeg(c, q) { const u = c.toDataURL('image/webp', q); return u.indexOf('data:image/webp') === 0 ? u : c.toDataURL('image/jpeg', q); }
+function mimeOf(u) { const m = /^data:(image\/[a-z]+)/.exec(u); return m ? m[1] : 'image/jpeg'; }
+function extOf(m) { return m === 'image/webp' ? 'webp' : 'jpg'; }
 /* ====================== ഫോട്ടോ ബ്ലോക്ക് ====================== */
 window._cat = 'notice';
 function showCat(c) {
@@ -1696,7 +1743,8 @@ async function phSubmit() {
     for (let i = 0; i < jobs.length; i++) {
       msg('അയക്കുന്നു ' + (i + 1) + '/' + jobs.length + '...', true);
       const p = Object.assign({}, o);
-      p.base64Data = jobs[i] ? (await resizeToDataUrl(jobs[i], 1600, 0.85)).split(',')[1] : '';
+      const du = jobs[i] ? await resizeToDataUrl(jobs[i], 1600, 0.85) : '';
+      p.base64Data = du ? du.split(',')[1] : ''; p.mimeType = du ? mimeOf(du) : 'image/jpeg';
       if (i > 0) p.mapLink = '';
       await api('photoSubmit', p); done++;
     }
