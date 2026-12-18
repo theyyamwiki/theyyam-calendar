@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="തെയ്യം വിവരങ്ങളും ഫോട്ടോകളും ചേർക്കാം — പുരാവൃത്തം, വിശ്വാസം, അണിയലം, തോറ്റം. തെയ്യം കലണ്ടർ (theyyamcalendar.in)"><link rel="canonical" href="https://theyyamcalendar.in/t/"><title>തെയ്യം വിവരങ്ങൾ ചേർക്കാം | Theyyam Calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:"Manjari","Noto Sans Malayalam",sans-serif;line-height:1.7;color:#fff}
+.frame{max-width:760px;margin:auto;background:linear-gradient(180deg,#7a0000,#4a0000);border:8px double #ffd700;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.6)}
+@media(max-width:520px){.frame{border-width:5px;padding:12px}}
+a{color:#ffd700}h1{margin:6px 0;text-align:center;font-size:1.9em;text-shadow:2px 2px 8px #000}.sub{text-align:center;color:#f0d9a0;font-size:.95em;margin-bottom:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs span{flex:1;min-width:120px;text-align:center;padding:8px;border-radius:10px;border:1px solid #ffd700;font-weight:700}.tabs .on{background:#ffd700;color:#000}.tabs .soon{opacity:.45}
+.box{background:rgba(0,0,0,.3);border:1px solid #ffd700;border-radius:12px;padding:14px;margin:14px 0}.box h3{color:#ffd700;margin:0 0 8px}
+label{display:block;margin:12px 0 4px;font-weight:700}input[type=text],input[type=url],input[type=search],input[type=file],textarea{display:block;width:100%;padding:10px;border:0;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:#000}textarea{min-height:90px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px 20px;background:#ffd700;color:#000;cursor:pointer}button:disabled{opacity:.5}
+.res button{display:block;width:100%;text-align:left;border-radius:8px;margin:4px 0;background:#fff3cd;font-weight:400}.sel{background:#e8f5e9;color:#14532d;border-radius:8px;padding:8px 12px;margin:10px 0;font-weight:700}
+.msg{margin-top:10px;font-weight:700}.ok{color:#a5f3a5}.err{color:#ffb4b4}.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:22px;height:22px;flex:none;margin-top:4px}
+.hid{display:none}.fig{text-align:center}
+</style></head><body><main class="frame">
+<p><a href="../index.html">← തെയ്യം കലണ്ടർ</a> &nbsp;|&nbsp; <a href="../theyyangal.html">എല്ലാ തെയ്യങ്ങളും</a></p>
+<h1>👹 തെയ്യം വിവരങ്ങൾ ചേർക്കാം</h1>
+<div class="sub">നിങ്ങൾക്ക് അറിയുന്ന വിവരങ്ങളും ഫോട്ടോകളും ചേർക്കൂ. അഡ്മിൻ പരിശോധിച്ച ശേഷം തെയ്യം പേജിൽ വരും.</div>
+<div class="tabs"><span class="on">👹 തെയ്യം</span><span class="soon">🛕 കാവ് (ഉടൻ)</span><span class="soon">🥁 വാദ്യങ്ങൾ (ഉടൻ)</span><span class="soon">📜 തോറ്റങ്ങൾ (ഉടൻ)</span></div>
+
+<div class="box"><h3>1. തെയ്യം തിരഞ്ഞെടുക്കുക</h3>
+<input type="search" id="q" autocomplete="off" placeholder="മലയാളം / English / Manglish — ഉദാ: muthappan / മുത്തപ്പൻ">
+<div class="res" id="res"></div><div class="sel hid" id="sel"></div></div>
+
+<div id="work" class="hid">
+<div class="box"><h3>2. വിവരങ്ങൾ</h3><div style="font-size:.9em;color:#f0d9a0">നിലവിലുള്ള വിവരം ബോക്സുകളിൽ വരും. ചേർക്കാനോ തിരുത്താനോ ഉള്ളത് മാത്രം മാറ്റിയാൽ മതി. പകർപ്പവകാശമുള്ള പുസ്തകങ്ങളിൽ നിന്ന് പകർത്തരുത്, സ്വന്തം വാക്കുകളിൽ എഴുതുക.</div>
+<div id="flds"></div>
+<label>നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)<input type="text" id="credit" maxlength="60"></label>
+<label class="chk"><input type="checkbox" id="ok"> ഇത് ഞാൻ എഴുതിയതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ വിവരമാണ്</label>
+<p><button id="go">വിവരങ്ങൾ അയക്കുക</button></p><div class="msg" id="msg" role="status"></div></div>
+<div class="box"><h3>3. ഫോട്ടോ ചേർക്കുക</h3><div id="up"></div></div>
+</div>
+</main>
+<script src="../pages.js"></script>
+<script>
+var F=[["english_name","English പേര്","t"],["story_puravriththam1","പുരാവൃത്തം / ഐതിഹ്യം (1)","a"],["story_puravriththam2","പുരാവൃത്തം (2) — ഓപ്ഷണൽ","a"],["story_puravriththam3","പുരാവൃത്തം (3) — ഓപ്ഷണൽ","a"],["beliefs","വിശ്വാസങ്ങൾ","a"],["aniyal_name","അണിയലങ്ങൾ","a"],["mukhathezhuth_name","മുഖത്തെഴുത്ത്","a"],["mekkezhuth_name","മേക്കെഴുത്ത്","a"],["crown_name","തിരുമുടി","a"],["thiruvayudham_name","തിരുവായുധം","a"],["thottam_text","തോറ്റം / വെള്ളാട്ടം","a"],["other_name1","മറ്റു പേര് 1","t"],["other_name2","മറ്റു പേര് 2","t"],["other_name3","മറ്റു പേര് 3","t"],["other_name4","മറ്റു പേര് 4","t"],["other_name5","മറ്റു പേര് 5","t"],["gallery_link","ചിത്രശാല ലിങ്ക് (https://)","t"],["youtube_link","YouTube ലിങ്ക് (https://)","t"]];
+$("flds").innerHTML=F.map(function(f){return"<label>"+esc(f[1])+(f[2]==="a"?'<textarea id="f_'+f[0]+'"></textarea>':'<input type="text" id="f_'+f[0]+'">')+"</label>"}).join("");
+/* മലയാളം → ലാറ്റിൻ (Manglish തിരയൽ) */
+var V={"അ":"a","ആ":"aa","ഇ":"i","ഈ":"ee","ഉ":"u","ഊ":"oo","ഋ":"ru","എ":"e","ഏ":"e","ഐ":"ai","ഒ":"o","ഓ":"o","ഔ":"au"},M={"ാ":"aa","ി":"i","ീ":"ee","ു":"u","ൂ":"oo","ൃ":"ru","െ":"e","േ":"e","ൈ":"ai","ൊ":"o","ോ":"o","ൗ":"au"},
+C={"ക":"k","ഖ":"kh","ഗ":"g","ഘ":"gh","ങ":"ng","ച":"ch","ഛ":"chh","ജ":"j","ഝ":"jh","ഞ":"nj","ട":"t","ഠ":"th","ഡ":"d","ഢ":"dh","ണ":"n","ത":"th","ഥ":"th","ദ":"d","ധ":"dh","ന":"n","പ":"p","ഫ":"ph","ബ":"b","ഭ":"bh","മ":"m","യ":"y","ര":"r","ല":"l","വ":"v","ശ":"sh","ഷ":"sh","സ":"s","ഹ":"h","ള":"l","ഴ":"zh","റ":"r"},H={"ൺ":"n","ൻ":"n","ർ":"r","ൽ":"l","ൾ":"l","ൿ":"k"};
+function lat(s){s=String(s).replace(/ന്\u200d/g,"ൻ").replace(/ര്\u200d/g,"ർ").replace(/ല്\u200d/g,"ൽ").replace(/ള്\u200d/g,"ൾ").replace(/ണ്\u200d/g,"ൺ").replace(/[\u200c\u200d]/g,"");var cs=Array.from(s),e="";
+ for(var i=0;i<cs.length;i++){var c=cs[i],n=cs[i+1];if(V[c]!==undefined){e+=V[c];continue}if(H[c]!==undefined){e+=H[c];continue}
+  if(C[c]!==undefined){if(n==="്"){e+=C[c]+(i+2>=cs.length?"u":"");i++;continue}if(n&&M[n]!==undefined){e+=C[c]+M[n];i++;continue}e+=C[c]+"a";continue}if(c==="ം"){e+="m";continue}e+=c}return e}
+function lnorm(s){return String(s||"").toLowerCase().replace(/zh/g,"l").replace(/sh/g,"s").replace(/th/g,"t").replace(/dh/g,"d").replace(/([bkgcjp])h/g,"$1").replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u").replace(/w/g,"v").replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1")}
+function isMl(s){return /[\u0D00-\u0D7F]/.test(s)}
+var L=[],INFO=[],cur="";
+function say(t,ok){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err")}
+function pick(name){cur=name;$("res").innerHTML="";$("q").value="";$("sel").textContent="തിരഞ്ഞെടുത്തത്: "+name;$("sel").className="sel";$("work").className="";
+ var row=INFO.filter(function(r){return norm(r.theyyam_name)===norm(name)})[0]||{};
+ F.forEach(function(f){$("f_"+f[0]).value=row[f[0]]||""});
+ say(row.theyyam_name?"നിലവിലുള്ള വിവരങ്ങൾ വന്നിട്ടുണ്ട്. മാറ്റിയവ മാത്രം അയക്കും.":"ഈ തെയ്യത്തിന്റെ വിവരങ്ങൾ ഇതുവരെ ഇല്ല. അറിയുന്നവ എഴുതുക.",true);
+ uploadForm($("up"),"theyyam",{theyyamName:name})}
+$("q").oninput=function(){var q=this.value.trim(),box=$("res");box.innerHTML="";if(q.length<2)return;var m=isMl(q),qn=m?norm(q):lnorm(q);
+ var f=L.filter(function(x){return m?x.nk.indexOf(qn)>-1:x.lk.indexOf(qn)>-1}).slice(0,8);
+ function add(l,n){var b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=function(){pick(n)};box.appendChild(b)}
+ f.forEach(function(x){add(x.ml,x.ml)});if(m)add("➕ ഈ പേര് തന്നെ ഉപയോഗിക്കുക: "+q,q);else if(!f.length)box.innerHTML="<div>ഒന്നും കണ്ടെത്തിയില്ല. മലയാളത്തിൽ ടൈപ്പ് ചെയ്യൂ.</div>"};
+$("go").onclick=function(){if(!cur)return say("ആദ്യം തെയ്യം തിരഞ്ഞെടുക്കുക.");if(!$("ok").checked)return say("അനുമതി ടിക്ക് ചെയ്യുക.");
+ var row=INFO.filter(function(r){return norm(r.theyyam_name)===norm(cur)})[0]||{},fields={};
+ F.forEach(function(f){var v=$("f_"+f[0]).value.trim();if(v&&v!==(row[f[0]]||""))fields[f[0]]=v});
+ if(!Object.keys(fields).length)return say("പുതിയതോ മാറ്റിയതോ ആയ വിവരം ഒന്നും ഇല്ല.");
+ var b=this;b.disabled=true;say("അയക്കുന്നു...",true);
+ post({action:"theyyamInfoSubmit",theyyamName:cur,fields:fields,credit:$("credit").value.trim()}).then(function(j){say(j.message||"സമർപ്പിച്ചു.",true)}).catch(function(e){say(e.message)}).then(function(){b.disabled=false})};
+Promise.all([csv("../data.csv").catch(function(){return[]}),csv("../theyyam_info.csv").catch(function(){return[]})]).then(function(a){var m=new Map();
+ a[0].forEach(function(r){tyList(r.theyyam_list).forEach(function(n){var k=norm(n);if(k&&!m.has(k))m.set(k,{ml:n,nk:k,lk:lnorm(lat(n))})})});
+ L=Array.from(m.values()).sort(function(x,y){return x.ml.localeCompare(y.ml,"ml")});INFO=a[1];
+ var p=(new URLSearchParams(location.search).get("name")||"").trim().slice(0,80);if(p)pick(p)});
+</script></body></html>
