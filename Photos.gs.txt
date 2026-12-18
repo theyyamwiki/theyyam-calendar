@@ -161,10 +161,16 @@ function decidePhoto(b) {
         sh.getRange(row, 3).setValue(kavuId);   // ഇനി ഈ ID വച്ച് ഫോട്ടോ കാണിക്കും
       }
       if (rec[4]) {
-        const b64 = driveB64_(rec[4]);
+        // അഡ്മിൻ പേജ് WebP ആക്കി അയച്ചാൽ (b.base64Data) അത് ഉപയോഗിക്കും; ഇല്ലെങ്കിൽ Drive-ലെ ഒറിജിനൽ
+        let b64 = '', mimeUse = String(rec[5]);
+        if (b.base64Data && ALLOWED_MIME.indexOf(b.mimeType) > -1) {
+          const raw = Utilities.base64Decode(b.base64Data);
+          if (raw.length && raw.length <= MAX_IMAGE_BYTES) { b64 = b.base64Data; mimeUse = b.mimeType; }
+        }
+        if (!b64) b64 = driveB64_(rec[4]);
         if (!b64) throw new Error('ചിത്രം Drive-ൽ കണ്ടെത്താനായില്ല.');
         const folder = rec[1] === 'theyyam' ? 'theyyam' : 'kavu';
-        const ext = MOD_IMG_EXT[rec[5]] || 'jpg';
+        const ext = MOD_IMG_EXT[mimeUse] || 'jpg';
         // വേറെ റിപ്പോയിൽ (GITHUB_KAVU_REPO / GITHUB_THEYYAM_REPO): കാവ് → <kavu_id>/..., തെയ്യം → <വർഷം>/...
         const sub = folder === 'kavu'
           ? String(kavuId || 'unknown').replace(/[^\w\-]/g, '_')
