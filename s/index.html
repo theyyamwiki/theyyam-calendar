@@ -124,6 +124,11 @@
 
   <main class="container">
 
+    <div id="catBar" class="actions-bar" style="margin:0 0 14px;">
+      <button type="button" class="btn btn-primary" id="catNotice" style="flex:1;" onclick="showCat('notice')">📜 നോട്ടീസ് അയക്കുക</button>
+      <button type="button" class="btn btn-secondary" id="catPhoto" style="flex:1;" onclick="showCat('photo')">📷 കാവ് / തെയ്യം ഫോട്ടോ</button>
+    </div>
+
     <!-- ===================== പബ്ലിക് ===================== -->
     <section id="publicSection" class="card">
       <h2>തെയ്യം നോട്ടീസ് അയക്കുക</h2>
@@ -167,6 +172,48 @@
       </div>
       <div id="pubMsg" class="hidden"></div>
 
+      <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
+    </section>
+
+    <!-- ===================== ഫോട്ടോ ===================== -->
+    <section id="photoSection" class="card hidden">
+      <h2>കാവ് / തെയ്യം ഫോട്ടോ അയക്കുക</h2>
+      <div style="color:var(--muted); font-size:.92rem;">ഫോട്ടോ പരിശോധിച്ച ശേഷം കാവ് / തെയ്യം പേജിൽ ചേർക്കും.</div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-primary" id="phKBtn" style="flex:1;" onclick="phKindSet('kavu')">🛕 കാവ്</button>
+        <button type="button" class="btn btn-secondary" id="phTBtn" style="flex:1;" onclick="phKindSet('theyyam')">👹 തെയ്യം</button>
+      </div>
+
+      <div id="phKavuBox">
+        <label for="phSearch">കാവ് തിരയുക (മലയാളം / English / Manglish — പേര്, സ്ഥലം, ID)</label>
+        <input type="text" id="phSearch" placeholder="ഉദാ: kunnathur padi / കുന്നത്തൂർ / kav_0012" oninput="searchBox('phSearch','phResults',phPick)" />
+        <div id="phResults" style="margin-top:8px;"></div>
+        <label class="chk"><input type="checkbox" id="phNew" onchange="phNewToggle()" /> ഈ കാവ് ലിസ്റ്റിൽ ഇല്ല / പുതിയ കാവ് ആണ്</label>
+        <div class="row">
+          <div><label for="ph_id">കാവ് ID</label><input type="text" id="ph_id" readonly placeholder="തിരഞ്ഞെടുത്താൽ വരും" /></div>
+          <div><label for="ph_name">കാവിന്റെ പേര്</label><input type="text" id="ph_name" /></div>
+          <div><label for="ph_place">സ്ഥലം</label><input type="text" id="ph_place" /></div>
+          <div><label for="ph_district">ജില്ല</label><input type="text" id="ph_district" /></div>
+          <div><label for="ph_map">Google Maps ലിങ്ക്</label><input type="text" id="ph_map" placeholder="https://maps.app.goo.gl/..." /></div>
+          <div><label for="ph_tel">കോൺടാക്ട് നമ്പർ</label><input type="text" id="ph_tel" /></div>
+        </div>
+      </div>
+
+      <div id="phTyBox" class="hidden">
+        <label for="phTySearch">തെയ്യം തിരയുക (മലയാളം / English / Manglish)</label>
+        <input type="text" id="phTySearch" placeholder="ഉദാ: muthappan / മുത്തപ്പൻ" oninput="phTySearch()" />
+        <div id="phTyResults" style="margin-top:8px;"></div>
+        <label for="ph_tyname">തിരഞ്ഞെടുത്ത തെയ്യം</label>
+        <input type="text" id="ph_tyname" readonly />
+      </div>
+
+      <label for="phFile">ഫോട്ടോ (ഒന്നിലധികം തിരഞ്ഞെടുക്കാം)</label>
+      <input type="file" id="phFile" accept="image/*" multiple />
+      <label for="ph_credit">ഫോട്ടോ എടുത്തയാളുടെ പേര് (ഓപ്ഷണൽ)</label>
+      <input type="text" id="ph_credit" maxlength="60" />
+      <label class="chk"><input type="checkbox" id="ph_ok" /> ഇത് ഞാൻ എടുത്തതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ വിവരമാണ്</label>
+      <div class="actions-bar"><button type="button" class="btn btn-primary" id="phBtn" onclick="phSubmit()">അയക്കുക</button></div>
+      <div id="phMsg" class="hidden"></div>
       <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
     </section>
 
@@ -376,10 +423,13 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     /* ====================== മോഡ് മാറ്റം ====================== */
     function showMode(m) {
       const staff = m === 'staff';
-      document.getElementById('publicSection').classList.toggle('hidden', staff);
+      const ph = window._cat === 'photo';
+      document.getElementById('publicSection').classList.toggle('hidden', staff || ph);
+      document.getElementById('photoSection').classList.toggle('hidden', staff || !ph);
+      document.getElementById('catBar').classList.toggle('hidden', staff);
       document.getElementById('staffSection').classList.toggle('hidden', !staff);
       document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'തെയ്യംകലണ്ടർ ടീം ലോഗിൻ';
-      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : 'നോട്ടീസ് അയക്കുക';
+      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : (ph ? 'ഫോട്ടോ അയക്കുക' : 'നോട്ടീസ് അയക്കുക');
     }
     function toggleMode() { showMode(document.getElementById('staffSection').classList.contains('hidden') ? 'staff' : 'public'); }
 
@@ -432,7 +482,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         const ix = k => h.indexOf(k);
         const iId = ix('kavu_id'), iName = ix('kavu_name'), iPlace = ix('place'), iDist = ix('district');
         const iNameE = ix('kavu_name_e'), iPlaceE = ix('place_e'), iDistE = ix('district_e'), iStat = ix('status');
-        const iImgs = ['image_url', 'image_url_en', 'image_url_hi'].map(ix), iStart = ix('start_date'), iEnd = ix('end_date'), iThey = ix('theyyam_list');
+        const iImgs = ['image_url', 'image_url_en', 'image_url_hi'].map(ix), iStart = ix('start_date'), iEnd = ix('end_date'), iThey = ix('theyyam_list'), iMap = ix('googlemap_link'), iTel = ix('contact_no');
         kavuHasImgCols = iImgs.some(i => i >= 0);
         if (iId < 0 || iName < 0) throw new Error('kavu_id / kavu_name കോളം ഇല്ല');
         const g = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
@@ -441,7 +491,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           const nameE = g(r, iNameE), placeE = g(r, iPlaceE), distE = g(r, iDistE);
           return {
             status: iStat >= 0 ? (String(r[iStat] || '').trim().toLowerCase() === 'yes' ? 'yes' : 'no') : '',
-            imgs: iImgs.map(i => g(r, i)).filter(Boolean), start_date: g(r, iStart), end_date: g(r, iEnd), theyyam_list: g(r, iThey),
+            imgs: iImgs.map(i => g(r, i)).filter(Boolean), start_date: g(r, iStart), end_date: g(r, iEnd), theyyam_list: g(r, iThey), googlemap_link: g(r, iMap), contact_no: g(r, iTel),
             kavu_id: r[iId].trim(), kavu_name: name, place: place, district: district, kavu_name_e: nameE, place_e: placeE,
             nName: normText(name), nPlace: normText(place), nDist: normText(district),
             mal: normText(name + ' ' + place + ' ' + district),
@@ -1545,5 +1595,116 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       if (location.hash === '#staff') showMode('staff');
     })();
   </script>
+<script>
+/* ====================== ഫോട്ടോ ബ്ലോക്ക് ====================== */
+window._cat = 'notice';
+function showCat(c) {
+  window._cat = c;
+  document.getElementById('catNotice').className = 'btn ' + (c === 'notice' ? 'btn-primary' : 'btn-secondary');
+  document.getElementById('catPhoto').className = 'btn ' + (c === 'photo' ? 'btn-primary' : 'btn-secondary');
+  showMode('public');
+}
+const _V={'അ':'a','ആ':'aa','ഇ':'i','ഈ':'ee','ഉ':'u','ഊ':'oo','ഋ':'ru','എ':'e','ഏ':'e','ഐ':'ai','ഒ':'o','ഓ':'o','ഔ':'au'},
+_M={'ാ':'aa','ി':'i','ീ':'ee','ു':'u','ൂ':'oo','ൃ':'ru','െ':'e','േ':'e','ൈ':'ai','ൊ':'o','ോ':'o','ൗ':'au'},
+_C={'ക':'k','ഖ':'kh','ഗ':'g','ഘ':'gh','ങ':'ng','ച':'ch','ഛ':'chh','ജ':'j','ഝ':'jh','ഞ':'nj','ട':'t','ഠ':'th','ഡ':'d','ഢ':'dh','ണ':'n','ത':'th','ഥ':'th','ദ':'d','ധ':'dh','ന':'n','പ':'p','ഫ':'ph','ബ':'b','ഭ':'bh','മ':'m','യ':'y','ര':'r','ല':'l','വ':'v','ശ':'sh','ഷ':'sh','സ':'s','ഹ':'h','ള':'l','ഴ':'zh','റ':'r'},
+_CH={'ൺ':'n','ൻ':'n','ർ':'r','ൽ':'l','ൾ':'l','ൿ':'k'};
+function mlLat(s) {
+  s = String(s || '').replace(/ന്\u200d/g,'ൻ').replace(/ര്\u200d/g,'ർ').replace(/ല്\u200d/g,'ൽ').replace(/ള്\u200d/g,'ൾ').replace(/ണ്\u200d/g,'ൺ').replace(/[\u200c\u200d]/g,'');
+  const cs = Array.from(s); let e = '';
+  for (let i = 0; i < cs.length; i++) {
+    const c = cs[i], n = cs[i+1];
+    if (_V[c] !== undefined) { e += _V[c]; continue; }
+    if (_CH[c] !== undefined) { e += _CH[c]; continue; }
+    if (_C[c] !== undefined) {
+      if (n === '്') { e += _C[c] + (i + 2 >= cs.length ? 'u' : ''); i++; continue; }
+      if (n && _M[n] !== undefined) { e += _C[c] + _M[n]; i++; continue; }
+      e += _C[c] + 'a'; continue;
+    }
+    if (c === 'ം') { e += 'm'; continue; }
+    e += c;
+  }
+  return e.replace(/thth/g,'th');
+}
+let phKind = 'kavu', phSel = null, phTyName = '', phTyAll = null;
+function phKindSet(k) {
+  phKind = k;
+  document.getElementById('phKBtn').className = 'btn ' + (k === 'kavu' ? 'btn-primary' : 'btn-secondary');
+  document.getElementById('phTBtn').className = 'btn ' + (k === 'theyyam' ? 'btn-primary' : 'btn-secondary');
+  document.getElementById('phKavuBox').classList.toggle('hidden', k !== 'kavu');
+  document.getElementById('phTyBox').classList.toggle('hidden', k !== 'theyyam');
+}
+const PHF = ['ph_id','ph_name','ph_place','ph_district','ph_map','ph_tel'];
+function phFill(k) {
+  const v = k ? [k.kavu_id, k.kavu_name, k.place, k.district, k.googlemap_link, k.contact_no] : ['','','','','',''];
+  PHF.forEach((id, i) => { document.getElementById(id).value = v[i] || ''; });
+}
+function phPick(k) {
+  phSel = k; document.getElementById('phNew').checked = false; phFill(k);
+  document.getElementById('phSearch').value = '';
+}
+function phNewToggle() {
+  const on = document.getElementById('phNew').checked;
+  phSel = null; phFill(null);
+  document.getElementById('phSearch').disabled = on;
+  document.getElementById('ph_id').placeholder = on ? 'പുതിയ കാവ് — ID ടീം നൽകും' : 'തിരഞ്ഞെടുത്താൽ വരും';
+}
+function phTyBuild() {
+  if (phTyAll) return phTyAll;
+  const m = new Map();
+  kavuIndex.forEach(k => String(k.theyyam_list || '').split(/,\s*|\s*\/\s*/).forEach(n => {
+    n = n.trim(); const key = normText(n);
+    if (n && !m.has(key)) m.set(key, { name: n, nm: key, lat: latinNorm(mlLat(n)).replace(/ /g,'') });
+  }));
+  phTyAll = Array.from(m.values()); return phTyAll;
+}
+function phTySearch() {
+  const q = document.getElementById('phTySearch').value.trim(), box = document.getElementById('phTyResults');
+  box.innerHTML = ''; if (q.length < 2) return;
+  const mal = isMalayalam(q), qn = mal ? normText(q) : latinNorm(q).replace(/ /g,'');
+  const list = phTyBuild().filter(x => (mal ? x.nm : x.lat).indexOf(qn) > -1).slice(0, 8);
+  const add = (label, name) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary resbtn'; b.textContent = label;
+    b.onclick = () => { phTyName = name; document.getElementById('ph_tyname').value = name; box.innerHTML = ''; document.getElementById('phTySearch').value = ''; };
+    box.appendChild(b);
+  };
+  list.forEach(x => add(x.name, x.name));
+  if (mal) add('➕ ഈ പേര് തന്നെ ഉപയോഗിക്കുക: ' + q, q);
+  else if (!list.length) box.innerHTML = '<div style="color:var(--muted);">ഒന്നും കണ്ടെത്തിയില്ല. മലയാളത്തിൽ ടൈപ്പ് ചെയ്താൽ പുതിയ പേര് ചേർക്കാം.</div>';
+}
+async function phSubmit() {
+  const msg = (t, ok) => setMsg('phMsg', ok ? 'ok' : 'warn', t);
+  const files = Array.from(document.getElementById('phFile').files || []);
+  const isNew = document.getElementById('phNew').checked;
+  const map = document.getElementById('ph_map').value.trim();
+  const o = { kind: phKind, credit: document.getElementById('ph_credit').value.trim(), mimeType: 'image/jpeg' };
+  if (phKind === 'kavu') {
+    if (!isNew && !phSel) return msg('ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ "പുതിയ കാവ്" ടിക്ക് ചെയ്യുക.');
+    if (isNew && !document.getElementById('ph_name').value.trim()) return msg('പുതിയ കാവിന്റെ പേര് നൽകുക.');
+    o.mapLink = map;
+    if (isNew) Object.assign(o, { newKavu: true, kavuName: document.getElementById('ph_name').value.trim(), place: document.getElementById('ph_place').value.trim(), district: document.getElementById('ph_district').value.trim(), contactNo: document.getElementById('ph_tel').value.trim() });
+    else o.kavuId = phSel.kavu_id;
+    if (!files.length && !map) return msg('ഫോട്ടോയോ ലൊക്കേഷൻ ലിങ്കോ ചേർക്കുക.');
+  } else {
+    if (!phTyName) return msg('ആദ്യം തെയ്യം തിരഞ്ഞെടുക്കുക.');
+    o.theyyamName = phTyName;
+    if (!files.length) return msg('ഫോട്ടോ തിരഞ്ഞെടുക്കുക.');
+  }
+  if (!document.getElementById('ph_ok').checked) return msg('അനുമതി ടിക്ക് ചെയ്യുക.');
+  const btn = document.getElementById('phBtn'); btn.disabled = true; let done = 0;
+  try {
+    const jobs = files.length ? files : [null];
+    for (let i = 0; i < jobs.length; i++) {
+      msg('അയക്കുന്നു ' + (i + 1) + '/' + jobs.length + '...', true);
+      const p = Object.assign({}, o);
+      p.base64Data = jobs[i] ? (await resizeToDataUrl(jobs[i], 1600, 0.85)).split(',')[1] : '';
+      if (i > 0) p.mapLink = '';
+      await api('photoSubmit', p); done++;
+    }
+    msg('നന്ദി! ' + done + ' ഇനം സമർപ്പിച്ചു. പരിശോധിച്ച ശേഷം സൈറ്റിൽ ചേർക്കും.', true);
+    document.getElementById('phFile').value = '';
+  } catch (e) { msg((done ? done + ' എണ്ണം അയച്ചു. ' : '') + e.message); }
+  btn.disabled = false;
+}
+</script>
 </body>
 </html>
