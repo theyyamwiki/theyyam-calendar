@@ -1,41 +1,57 @@
 <!DOCTYPE html>
 <html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>തെയ്യങ്ങൾ | Theyyam Calendar</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
-<style>*{box-sizing:border-box}body{font-family:"Noto Sans Malayalam",sans-serif;margin:0;background:#fffaf0;color:#2b1d12;line-height:1.6}main{max-width:640px;margin:auto;padding:16px}h1{color:#c62828;font-size:1.5em;margin:8px 0}h3{color:#7a1414}a{color:#1565C0}.muted{color:#776}.pills a{display:inline-block;margin:3px;padding:4px 12px;border-radius:16px;background:#c62828;color:#fff;text-decoration:none}figure{margin:10px 0}img{max-width:100%;border-radius:8px}figcaption{font-size:.8em;color:#776}label{display:block;margin:10px 0}input[type=text],input[type=url],input[type=file],input[type=password]{display:block;width:100%;padding:8px;border:1px solid #d9a441;border-radius:6px;font:inherit;background:#fff}button,.btn{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:6px;background:#c62828;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}button.alt{background:#7a5a14}button:disabled{opacity:.5}section.card{background:#fff;border:1px solid #f0d9a0;border-radius:10px;padding:12px;margin:14px 0}ul{padding-left:18px}</style></head><body><main>
-<p><a href="index.html">← തെയ്യം കലണ്ടർ</a></p>
-<h1 id="name">തെയ്യങ്ങൾ</h1>
-<div id="all" hidden><label><input type="text" id="find" placeholder="തെയ്യം പേര് തിരയൂ..."></label><p class="muted" id="count">ലോഡ് ചെയ്യുന്നു...</p><div id="names" class="pills"></div></div>
-<div id="one" hidden><p><a href="theyyangal.html">← എല്ലാ തെയ്യങ്ങളും</a></p>
-<section class="card"><div id="photos"></div></section>
-<section class="card" id="up"></section>
-<section class="card"><h3>ഈ തെയ്യം കെട്ടിയാടുന്ന കാവുകൾ</h3><ul id="kv"><li>ലോഡ് ചെയ്യുന്നു...</li></ul></section>
-<section class="card" id="storyBox" hidden><h3>തെയ്യം കഥ</h3><div id="story" style="white-space:pre-line"></div></section></div>
-</main>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700;900&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:"Noto Sans Malayalam","Noto Sans Devanagari",sans-serif;line-height:1.6;color:#fff}
+.frame{max-width:900px;margin:auto;background:linear-gradient(180deg,#7a0000,#4a0000);border:8px double #ffd700;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.6)}
+@media(max-width:520px){.frame{border-width:5px;padding:12px}}
+a{color:#ffd700}h1{margin:8px 0;text-align:center;font-size:2em;font-weight:900;text-shadow:2px 2px 8px #000}
+.lsw{display:flex;gap:6px;justify-content:center;margin:10px 0}.lsw button{flex:1;max-width:130px;background:#c9c9c9;color:#222;border:2px solid transparent;border-radius:8px;padding:5px;font:inherit;font-weight:700;cursor:pointer}.lsw button.on{background:#2e7d32;color:#fff;border-color:#a5d6a7}
+input{display:block;width:100%;padding:11px;border:2px solid #ffd700;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#000;margin:12px 0}
+.cnt{text-align:center;color:#ffd700;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.grid a{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(0,0,0,.35);border:1px solid #ffd700;border-radius:10px;padding:9px 12px;color:#fff;text-decoration:none;overflow-wrap:anywhere}
+.grid a:hover{background:rgba(255,215,0,.2)}.grid small{color:#ffd700;white-space:nowrap}
+.more{display:block;margin:14px auto;background:#ffd700;color:#000;border:0;border-radius:18px;padding:9px 22px;font:inherit;font-weight:700;cursor:pointer}
+</style></head><body><main class="frame">
+<a href="index.html" id="back"></a>
+<h1 id="h"></h1>
+<div class="lsw" id="lsw"></div>
+<input type="search" id="q" autocomplete="off">
+<div class="cnt" id="cnt"></div>
+<div class="grid" id="g"></div>
+<button class="more" id="more" hidden></button>
+</main>
 <script src="pages.js"></script>
 <script>
-var name=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,80);
-function same(a,b){return norm(a)===norm(b)}
-function showOne(){
-  $("one").hidden=false;$("name").textContent=name;document.title=name+" | Theyyam Calendar";
-  uploadForm($("up"),"theyyam",{theyyamName:name});
-  Promise.all([loadPhotos("theyyam",name),csv("theyyam_photos.csv").catch(function(){return[]})]).then(function(a){var list=a[0].photos||[];
-    var old=a[1].filter(function(r){return[r.theyyam_name,r.theyyam_name_e,r.theyyam].some(function(n){return n&&same(n,name)})})[0];
-    if(old&&safeUrl(old.image_url))list=list.concat([{url:old.image_url}]);showPhotos($("photos"),list)});
-  csv("theyyam_stories.csv").then(function(rows){var x=rows.filter(function(r){return r.story&&[r.theyyam_name,r.theyyam].some(function(n){return n&&same(n,name)})})[0];if(x){$("story").textContent=x.story;$("storyBox").hidden=false}}).catch(function(){});
-}
-function showAll(map){
-  var names=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.localeCompare(b,"ml")});
-  $("all").hidden=false;$("find").value=name;
-  function draw(){var f=norm($("find").value),l=names.filter(function(n){return norm(n).indexOf(f)>-1});
-    $("count").textContent="തെയ്യങ്ങൾ: "+l.length;
-    $("names").innerHTML=l.map(function(n){return '<a href="'+esc(tyLink(n))+'">'+esc(n)+'</a>'}).join("")}
-  $("find").oninput=draw;draw();
-}
-csv("data.csv").then(function(rows){
-  var map={},seen={},out=[];
-  rows.forEach(function(r){var id=String(r.kavu_id||"").trim();tyList(r.theyyam_list).forEach(function(n){var k=norm(n);if(!map[k])map[k]=n;
-    if(name&&same(n,name)&&id&&!seen[id]){seen[id]=1;out.push('<li><a href="'+esc(kavuLink(id))+'">'+esc(r.kavu_name)+'</a> <span class="muted">'+esc([r.place,r.district].filter(Boolean).join(", "))+'</span></li>')}})});
-  if(name&&map[norm(name)]){showOne();$("kv").innerHTML=out.join("")||'<li class="muted">വിവരം ഇല്ല.</li>'}else showAll(map);
-}).catch(function(){$("all").hidden=false;$("count").textContent="വിവരം ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."});
+var T={ml:{back:"← തെയ്യം കലണ്ടർ",h:"👹 തെയ്യങ്ങൾ",ph:"തെയ്യം തിരയുക (മലയാളം / English / Manglish)",n:"തെയ്യങ്ങൾ",ld:"ലോഡ് ചെയ്യുന്നു...",no:"ഒന്നും കണ്ടെത്തിയില്ല.",more:"കൂടുതൽ കാണിക്കുക",kv:"കാവ്"},
+en:{back:"← Theyyam Calendar",h:"👹 Theyyams",ph:"Search Theyyam (Malayalam / English / Manglish)",n:"Theyyams",ld:"Loading...",no:"Nothing found.",more:"Show more",kv:"kavus"},
+hi:{back:"← तेय्यम कैलेंडर",h:"👹 तेय्यम",ph:"तेय्यम खोजें (मलयालम / English / Manglish)",n:"तेय्यम",ld:"लोड हो रहा है...",no:"कुछ नहीं मिला।",more:"और दिखाएँ",kv:"काव"}};
+var lang=(function(){try{return localStorage.getItem("theyyam_lang")}catch(e){return null}})()||"ml";if(!T[lang])lang="ml";
+function t(k){return T[lang][k]}
+/* മലയാളം → ലാറ്റിൻ (Manglish തിരയലിന്) */
+var V={"അ":"a","ആ":"aa","ഇ":"i","ഈ":"ee","ഉ":"u","ഊ":"oo","ഋ":"ru","എ":"e","ഏ":"e","ഐ":"ai","ഒ":"o","ഓ":"o","ഔ":"au"},M={"ാ":"aa","ി":"i","ീ":"ee","ു":"u","ൂ":"oo","ൃ":"ru","െ":"e","േ":"e","ൈ":"ai","ൊ":"o","ോ":"o","ൗ":"au"},
+C={"ക":"k","ഖ":"kh","ഗ":"g","ഘ":"gh","ങ":"ng","ച":"ch","ഛ":"chh","ജ":"j","ഝ":"jh","ഞ":"nj","ട":"t","ഠ":"th","ഡ":"d","ഢ":"dh","ണ":"n","ത":"th","ഥ":"th","ദ":"d","ധ":"dh","ന":"n","പ":"p","ഫ":"ph","ബ":"b","ഭ":"bh","മ":"m","യ":"y","ര":"r","ല":"l","വ":"v","ശ":"sh","ഷ":"sh","സ":"s","ഹ":"h","ള":"l","ഴ":"zh","റ":"r"},H={"ൺ":"n","ൻ":"n","ർ":"r","ൽ":"l","ൾ":"l","ൿ":"k"};
+function lat(s){s=String(s).replace(/ന്\u200d/g,"ൻ").replace(/ര്\u200d/g,"ർ").replace(/ല്\u200d/g,"ൽ").replace(/ള്\u200d/g,"ൾ").replace(/ണ്\u200d/g,"ൺ").replace(/[\u200c\u200d]/g,"");var cs=Array.from(s),e="";
+ for(var i=0;i<cs.length;i++){var c=cs[i],n=cs[i+1];if(V[c]!==undefined){e+=V[c];continue}if(H[c]!==undefined){e+=H[c];continue}
+  if(C[c]!==undefined){if(n==="്"){e+=C[c]+(i+2>=cs.length?"u":"");i++;continue}if(n&&M[n]!==undefined){e+=C[c]+M[n];i++;continue}e+=C[c]+"a";continue}if(c==="ം"){e+="m";continue}e+=c}
+ return e}
+function lnorm(s){return String(s||"").toLowerCase().replace(/zh/g,"l").replace(/sh/g,"s").replace(/th/g,"t").replace(/dh/g,"d").replace(/([bkgcjp])h/g,"$1").replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u").replace(/w/g,"v").replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1")}
+function isMl(s){return /[\u0D00-\u0D7F]/.test(s)}
+var L=[],shown=60,qv=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,60);
+function nm(x){return lang==="hi"?(x.h||x.e||x.ml):lang==="en"?(x.e||x.ml):x.ml}
+function render(){document.documentElement.lang=lang;$("back").textContent=t("back");$("h").textContent=t("h");$("q").placeholder=t("ph");$("more").textContent=t("more");
+ var lw=$("lsw");lw.innerHTML="";[["en","English"],["hi","हिन्दी"],["ml","മലയാളം"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];b.className=x[0]===lang?"on":"";b.onclick=function(){lang=x[0];try{localStorage.setItem("theyyam_lang",lang)}catch(e){}render()};lw.appendChild(b)});
+ var q=$("q").value.trim(),f=L;
+ if(q){var m=isMl(q),qn=m?norm(q):lnorm(q);f=L.filter(function(x){return m?x.nk.indexOf(qn)>-1:(x.lk.indexOf(qn)>-1||lnorm(x.e).indexOf(qn)>-1)})}
+ $("cnt").textContent=L.length?f.length+" "+t("n"):t("ld");
+ $("g").innerHTML=f.slice(0,shown).map(function(x){return'<a href="'+esc(tyLink(x.ml))+'"><span>'+esc(nm(x))+"</span><small>"+x.c+" "+esc(t("kv"))+"</small></a>"}).join("")||(L.length?"<p>"+esc(t("no"))+"</p>":"");
+ $("more").hidden=f.length<=shown}
+$("q").oninput=function(){shown=60;render()};$("more").onclick=function(){shown+=120;render()};
+$("q").value=qv;render();
+csv("data.csv").then(function(rows){var m=new Map();
+ rows.forEach(function(r){var ml=tyList(r.theyyam_list),e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h),id=String(r.kavu_id||"").trim();
+  ml.forEach(function(n,i){var k=norm(n);if(!k)return;var x=m.get(k);if(!x){x={ml:n,e:e.length===ml.length?e[i]:"",h:h.length===ml.length?h[i]:"",nk:k,lk:lnorm(lat(n)),ids:{}};m.set(k,x)}if(id)x.ids[id]=1})});
+ L=Array.from(m.values()).map(function(x){x.c=Object.keys(x.ids).length;return x}).sort(function(a,b){return a.ml.localeCompare(b.ml,"ml")});render()}).catch(function(){$("cnt").textContent="!"});
 </script></body></html>
