@@ -127,6 +127,7 @@
     <div id="catBar" class="actions-bar" style="margin:0 0 14px;">
       <button type="button" class="btn btn-primary" id="catNotice" style="flex:1;" onclick="showCat('notice')">📜 നോട്ടീസ് അയക്കുക</button>
       <button type="button" class="btn btn-secondary" id="catPhoto" style="flex:1;" onclick="showCat('photo')">📷 കാവ് / തെയ്യം ഫോട്ടോ</button>
+      <button type="button" class="btn btn-secondary" id="catInfo" style="flex:1;" onclick="showCat('info')">🧾 തെയ്യം വിവരങ്ങൾ</button>
     </div>
 
     <!-- ===================== പബ്ലിക് ===================== -->
@@ -217,6 +218,41 @@
       <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
     </section>
 
+    <!-- ===================== തെയ്യം വിവരങ്ങൾ ===================== -->
+    <section id="infoSection" class="card hidden">
+      <h2>തെയ്യം വിവരങ്ങൾ അയക്കുക</h2>
+      <div style="color:var(--muted); font-size:.92rem;">തെയ്യം തിരഞ്ഞെടുത്താൽ നിലവിലുള്ള വിവരങ്ങൾ ബോക്സുകളിൽ വരും. ചേർക്കാനുള്ളത് മാത്രം എഴുതിയാൽ മതി. അഡ്മിൻ പരിശോധിച്ച ശേഷം തെയ്യം പേജിൽ ചേർക്കും.</div>
+      <label for="tiSearch">തെയ്യം തിരയുക (മലയാളം / English / Manglish)</label>
+      <input type="text" id="tiSearch" placeholder="ഉദാ: muthappan / മുത്തപ്പൻ" oninput="tiSearch()" />
+      <div id="tiResults" style="margin-top:8px;"></div>
+      <label for="ti_name">തിരഞ്ഞെടുത്ത തെയ്യം</label>
+      <input type="text" id="ti_name" readonly />
+<label for="ti_english_name">English പേര്</label><input type="text" id="ti_english_name" />
+<label for="ti_story_puravriththam1">പുരാവൃത്തം / ഐതിഹ്യം (1)</label><textarea id="ti_story_puravriththam1" rows="3"></textarea>
+<label for="ti_story_puravriththam2">പുരാവൃത്തം (2) — ഓപ്ഷണൽ</label><textarea id="ti_story_puravriththam2" rows="3"></textarea>
+<label for="ti_story_puravriththam3">പുരാവൃത്തം (3) — ഓപ്ഷണൽ</label><textarea id="ti_story_puravriththam3" rows="3"></textarea>
+<label for="ti_beliefs">വിശ്വാസങ്ങൾ</label><textarea id="ti_beliefs" rows="3"></textarea>
+<label for="ti_aniyal_name">അണിയലങ്ങൾ</label><textarea id="ti_aniyal_name" rows="3"></textarea>
+<label for="ti_mukhathezhuth_name">മുഖത്തെഴുത്ത്</label><textarea id="ti_mukhathezhuth_name" rows="3"></textarea>
+<label for="ti_mekkezhuth_name">മേക്കെഴുത്ത്</label><textarea id="ti_mekkezhuth_name" rows="3"></textarea>
+<label for="ti_crown_name">തിരുമുടി</label><textarea id="ti_crown_name" rows="3"></textarea>
+<label for="ti_thiruvayudham_name">തിരുവായുധം</label><textarea id="ti_thiruvayudham_name" rows="3"></textarea>
+<label for="ti_thottam_text">തോറ്റം / വെള്ളാട്ടം</label><textarea id="ti_thottam_text" rows="3"></textarea>
+<label for="ti_other_name1">മറ്റു പേര് 1</label><input type="text" id="ti_other_name1" />
+<label for="ti_other_name2">മറ്റു പേര് 2</label><input type="text" id="ti_other_name2" />
+<label for="ti_other_name3">മറ്റു പേര് 3</label><input type="text" id="ti_other_name3" />
+<label for="ti_other_name4">മറ്റു പേര് 4</label><input type="text" id="ti_other_name4" />
+<label for="ti_other_name5">മറ്റു പേര് 5</label><input type="text" id="ti_other_name5" />
+<label for="ti_gallery_link">ചിത്രശാല ലിങ്ക് (https://)</label><input type="text" id="ti_gallery_link" />
+<label for="ti_youtube_link">YouTube ലിങ്ക് (https://)</label><input type="text" id="ti_youtube_link" />
+      <label for="ti_credit">നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)</label>
+      <input type="text" id="ti_credit" maxlength="60" />
+      <label class="chk"><input type="checkbox" id="ti_ok" /> ഇത് ഞാൻ എഴുതിയതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ വിവരമാണ് (പകർപ്പവകാശമുള്ള പുസ്തകങ്ങളിൽ നിന്ന് പകർത്തരുത്)</label>
+      <div class="actions-bar"><button type="button" class="btn btn-primary" id="tiBtn" onclick="tiSubmit()">അയക്കുക</button></div>
+      <div id="tiMsg" class="hidden"></div>
+      <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
+    </section>
+
     <!-- ===================== ടീം ===================== -->
     <section id="staffSection" class="card hidden">
       <h2>തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</h2>
@@ -246,6 +282,7 @@
         </div>
         <div class="actions-bar" style="margin-top:0; margin-bottom:14px;">
           <button type="button" class="btn btn-success" id="siteUpdBtn" onclick="triggerSiteUpdate()">🌐 സൈറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുക</button>
+          <button type="button" class="btn btn-gold" id="tiExportBtn" onclick="tiExport()">🧾 തെയ്യം വിവരം സൈറ്റിൽ ചേർക്കുക</button>
             <button type="button" class="btn btn-gold" onclick="triggerExportYesToGitHub('both')">status=yes GitHub-ലേക്ക് അയക്കുക (JSON + CSV)</button>
           <button type="button" class="btn btn-secondary" onclick="refreshAdmin()">ലിസ്റ്റ് പുതുക്കുക</button>
         </div>
@@ -274,6 +311,7 @@
           <div id="adminAddMsg" class="hidden"></div>
         </div>
 
+        <div id="tyiPendingContainer"></div>
         <div id="photoPendingContainer"></div>
         <div id="modUpdatesContainer"></div>
         <div id="pendingListContainer">പെൻഡിംഗ് നോട്ടീസുകൾ ലോഡ് ചെയ്യുന്നു...</div>
@@ -424,13 +462,14 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     /* ====================== മോഡ് മാറ്റം ====================== */
     function showMode(m) {
       const staff = m === 'staff';
-      const ph = window._cat === 'photo';
-      document.getElementById('publicSection').classList.toggle('hidden', staff || ph);
+      const ph = window._cat === 'photo', inf = window._cat === 'info';
+      document.getElementById('publicSection').classList.toggle('hidden', staff || ph || inf);
+      document.getElementById('infoSection').classList.toggle('hidden', staff || !inf);
       document.getElementById('photoSection').classList.toggle('hidden', staff || !ph);
       document.getElementById('catBar').classList.toggle('hidden', staff);
       document.getElementById('staffSection').classList.toggle('hidden', !staff);
       document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'തെയ്യംകലണ്ടർ ടീം ലോഗിൻ';
-      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : (ph ? 'ഫോട്ടോ അയക്കുക' : 'നോട്ടീസ് അയക്കുക');
+      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : (ph ? 'ഫോട്ടോ അയക്കുക' : inf ? 'തെയ്യം വിവരങ്ങൾ അയക്കുക' : 'നോട്ടീസ് അയക്കുക');
     }
     function toggleMode() { showMode(document.getElementById('staffSection').classList.contains('hidden') ? 'staff' : 'public'); }
 
@@ -802,7 +841,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       else m.className = 'hidden';
     }
 
-    function refreshAdmin() { loadPendingNotices(); loadModUpdates(); loadPendingPhotos(); refreshLastExportBadge(); loadKavuCsv(); }
+    function refreshAdmin() { loadPendingNotices(); loadModUpdates(); loadPendingPhotos(); loadTyiPending(); refreshLastExportBadge(); loadKavuCsv(); }
 
     /* ====================== മോഡറേറ്റർ പാനൽ ====================== */
     const TAGS = ['neeliyar_kottam','parassini_madappura','kativanur_veeran','kandanar_kelan','muchilot_bhagavathy','perumkaliyattam','thalappoli','theyyam_kettu','thulu_theyyam','mookambika_gulikan','panchuruli','theechamundi_ottakolam','theekuttichathan'];
@@ -1651,6 +1690,94 @@ async function decidePhoto(row, approve) {
   }
 }
 
+
+/* ====================== തെയ്യം വിവരങ്ങൾ ====================== */
+const TI_KEYS = ['english_name','story_puravriththam1','story_puravriththam2','story_puravriththam3','beliefs','aniyal_name','mukhathezhuth_name','mekkezhuth_name','crown_name','thiruvayudham_name','thottam_text','other_name1','other_name2','other_name3','other_name4','other_name5','gallery_link','youtube_link'];
+let tiInfoRows = null;
+function tiKey(s) { return String(s || '').replace(/ന്\u200d/g,'ൻ').replace(/ര്\u200d/g,'ർ').replace(/ല്\u200d/g,'ൽ').replace(/ള്\u200d/g,'ൾ').replace(/ണ്\u200d/g,'ൺ').replace(/[\s\u200b-\u200d\u00a0]+/g,'').toLowerCase(); }
+async function tiLoadInfo() {
+  if (tiInfoRows) return tiInfoRows;
+  try {
+    const r = await fetch('../theyyam_info.csv?_=' + Date.now());
+    if (!r.ok) throw 0;
+    const rows = parseCsv(await r.text()), h = rows[0].map(x => x.trim());
+    tiInfoRows = rows.slice(1).filter(x => x[0]).map(x => { const o = {}; h.forEach((k, i) => { o[k] = (x[i] || '').trim(); }); return o; });
+  } catch (e) { tiInfoRows = []; }
+  return tiInfoRows;
+}
+function tiSearch() {
+  const q = document.getElementById('tiSearch').value.trim(), box = document.getElementById('tiResults');
+  box.innerHTML = ''; if (q.length < 2) return;
+  const mal = isMalayalam(q), qn = mal ? normText(q) : latinNorm(q).replace(/ /g, '');
+  const list = phTyBuild().filter(x => (mal ? x.nm : x.lat).indexOf(qn) > -1).slice(0, 8);
+  const add = (label, name) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary resbtn'; b.textContent = label;
+    b.onclick = () => { box.innerHTML = ''; document.getElementById('tiSearch').value = ''; tiPick(name); };
+    box.appendChild(b);
+  };
+  list.forEach(x => add(x.name, x.name));
+  if (mal) add('➕ ഈ പേര് തന്നെ ഉപയോഗിക്കുക: ' + q, q);
+  else if (!list.length) box.innerHTML = '<div style="color:var(--muted);">ഒന്നും കണ്ടെത്തിയില്ല. മലയാളത്തിൽ ടൈപ്പ് ചെയ്താൽ പുതിയ പേര് ചേർക്കാം.</div>';
+}
+async function tiPick(name) {
+  document.getElementById('ti_name').value = name;
+  const rows = await tiLoadInfo(), cur = rows.find(r => tiKey(r.theyyam_name) === tiKey(name)) || {};
+  TI_KEYS.forEach(k => { document.getElementById('ti_' + k).value = cur[k] || ''; });
+  setMsg('tiMsg', 'ok', cur.theyyam_name ? 'നിലവിലുള്ള വിവരങ്ങൾ ബോക്സുകളിൽ വന്നിട്ടുണ്ട്. മാറ്റം വരുത്തിയവ മാത്രം അയക്കാം.' : 'ഈ തെയ്യത്തിന്റെ വിവരങ്ങൾ ഇതുവരെ ഇല്ല. അറിയുന്നവ എഴുതുക.');
+}
+async function tiSubmit() {
+  const msg = (t, ok) => setMsg('tiMsg', ok ? 'ok' : 'warn', t);
+  const name = document.getElementById('ti_name').value.trim();
+  if (!name) return msg('ആദ്യം തെയ്യം തിരഞ്ഞെടുക്കുക.');
+  if (!document.getElementById('ti_ok').checked) return msg('അനുമതി ടിക്ക് ചെയ്യുക.');
+  const rows = await tiLoadInfo(), cur = rows.find(r => tiKey(r.theyyam_name) === tiKey(name)) || {}, fields = {};
+  TI_KEYS.forEach(k => { const v = document.getElementById('ti_' + k).value.trim(); if (v && v !== (cur[k] || '')) fields[k] = v; });   // മാറിയവ മാത്രം
+  if (!Object.keys(fields).length) return msg('പുതിയതോ മാറ്റിയതോ ആയ വിവരം ഒന്നും ഇല്ല.');
+  const btn = document.getElementById('tiBtn'); btn.disabled = true;
+  try {
+    const r = await api('theyyamInfoSubmit', { theyyamName: name, fields: fields, credit: document.getElementById('ti_credit').value.trim() });
+    msg(r.message || 'സമർപ്പിച്ചു.', true);
+  } catch (e) { msg(e.message); }
+  btn.disabled = false;
+}
+async function loadTyiPending() {
+  const c = document.getElementById('tyiPendingContainer'); if (!c) return;
+  c.innerHTML = 'തെയ്യം വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...';
+  try {
+    const list = await api('getPendingTheyyamInfo', { pin: adminPinVerified });
+    if (!list || !list.length) { c.innerHTML = '<div class="alert alert-ok">അംഗീകരിക്കാൻ പുതിയ തെയ്യം വിവരങ്ങൾ ഇല്ല.</div>'; return; }
+    c.innerHTML = '<div class="gtitle">🧾 പെൻഡിംഗ് തെയ്യം വിവരങ്ങൾ (' + list.length + ')</div>' + list.map(tyiCardHtml).join('');
+  } catch (err) { c.innerHTML = '<div class="alert alert-warn">ലോഡ് ചെയ്യാനായില്ല: ' + escapeHtml(err.message) + '</div>'; }
+}
+function tyiCardHtml(it) {
+  const rows = Object.keys(it.fields).map(k => '<div class="cmp-row"><div class="cmp-label">' + escapeHtml(k) + '</div><div class="cmp-grid">' +
+    '<div class="cmp-cell ' + (it.current[k] ? 'cmp-old' : 'cmp-same') + '">' + escapeHtml(it.current[k] || '(ശൂന്യം)') + '</div>' +
+    '<div class="cmp-cell cmp-new">' + escapeHtml(it.fields[k]) + '</div></div></div>').join('');
+  return '<div class="notice-item" id="ty_card_' + it.rowIndex + '"><div><span class="badge">' + (it.exists ? 'നിലവിലുള്ള തെയ്യം' : 'പുതിയ തെയ്യം') + '</span> <strong>' + escapeHtml(it.theyyam_name) + '</strong>' +
+    (it.credit ? ' <small style="color:var(--muted);">— ' + escapeHtml(it.credit) + '</small>' : '') + '</div>' +
+    '<div class="cmp-legend" style="margin-top:8px;"><span style="color:#b91c1c;">🟥 ഇപ്പോൾ ഷീറ്റിൽ</span><span style="color:#15803d;">🟩 പുതിയത്</span></div>' + rows +
+    '<div class="actions-bar"><button type="button" class="btn btn-success" id="ty_ok_' + it.rowIndex + '" onclick="tyiDecide(' + it.rowIndex + ', true)">Approve</button>' +
+    '<button type="button" class="btn btn-danger" id="ty_rej_' + it.rowIndex + '" onclick="tyiDecide(' + it.rowIndex + ', false)">❌ Reject</button></div><div id="ty_msg_' + it.rowIndex + '" class="hidden"></div></div>';
+}
+const tyArmed = {};
+async function tyiDecide(row, approve) {
+  const ok = document.getElementById('ty_ok_' + row), rej = document.getElementById('ty_rej_' + row);
+  if (!approve && !tyArmed[row]) { tyArmed[row] = true; rej.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക'; setTimeout(function() { tyArmed[row] = false; rej.textContent = '❌ Reject'; }, 5000); return; }
+  ok.disabled = rej.disabled = true;
+  try {
+    await api('decideTheyyamInfo', { pin: adminPinVerified, rowIndex: row, approve: approve });
+    document.getElementById('ty_card_' + row).innerHTML = '<div class="alert alert-ok">' + (approve ? 'അംഗീകരിച്ചു (Theyyam_Info ഷീറ്റിൽ ചേർന്നു). സൈറ്റിൽ വരാൻ "🧾 തെയ്യം വിവരം സൈറ്റിൽ ചേർക്കുക" അമർത്തുക.' : 'നിരസിച്ചു.') + '</div>';
+  } catch (err) { ok.disabled = rej.disabled = false; setMsg('ty_msg_' + row, 'warn', 'പിഴവ്: ' + err.message); }
+}
+async function tiExport() {
+  const b = document.getElementById('tiExportBtn'), c = document.getElementById('tyiPendingContainer');
+  const banner = document.createElement('div'); banner.className = 'alert alert-ok'; banner.textContent = 'തെയ്യം വിവരങ്ങൾ GitHub-ലേക്ക് അയക്കുന്നു...'; c.prepend(banner);
+  b.disabled = true;
+  try { const r = await api('exportTheyyamInfo', { pin: adminPinVerified }); banner.textContent = 'പൂർത്തിയായി: ' + r.count + ' തെയ്യങ്ങൾ. 1-2 മിനിറ്റിനുള്ളിൽ തെയ്യം പേജിൽ കാണാം.'; }
+  catch (e) { banner.className = 'alert alert-warn'; banner.textContent = 'എക്സ്പോർട്ട് പിഴവ്: ' + e.message; }
+  b.disabled = false;
+}
+
 /* ====================== WebP ====================== */
 function webpOrJpeg(c, q) { const u = c.toDataURL('image/webp', q); return u.indexOf('data:image/webp') === 0 ? u : c.toDataURL('image/jpeg', q); }
 function mimeOf(u) { const m = /^data:(image\/[a-z]+)/.exec(u); return m ? m[1] : 'image/jpeg'; }
@@ -1661,6 +1788,7 @@ function showCat(c) {
   window._cat = c;
   document.getElementById('catNotice').className = 'btn ' + (c === 'notice' ? 'btn-primary' : 'btn-secondary');
   document.getElementById('catPhoto').className = 'btn ' + (c === 'photo' ? 'btn-primary' : 'btn-secondary');
+  document.getElementById('catInfo').className = 'btn ' + (c === 'info' ? 'btn-primary' : 'btn-secondary');
   showMode('public');
 }
 const _V={'അ':'a','ആ':'aa','ഇ':'i','ഈ':'ee','ഉ':'u','ഊ':'oo','ഋ':'ru','എ':'e','ഏ':'e','ഐ':'ai','ഒ':'o','ഓ':'o','ഔ':'au'},
