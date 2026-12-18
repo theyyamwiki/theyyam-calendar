@@ -1630,7 +1630,19 @@ async function decidePhoto(row, approve) {
   }
   ok.disabled = rej.disabled = true; (approve ? ok : rej).textContent = 'ചെയ്യുന്നു...';
   try {
-    await api('decidePhoto', { pin: adminPinVerified, rowIndex: row, approve: approve });
+    const payload = { pin: adminPinVerified, rowIndex: row, approve: approve };
+    if (approve) {
+      const im = document.querySelector('#ph_card_' + row + ' img');
+      if (im && /^data:image\/(jpeg|png)/.test(im.src)) {   // പഴയ JPG/PNG → WebP ആക്കി അയക്കും
+        try {
+          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+          c.getContext('2d').drawImage(im, 0, 0);
+          const u = webpOrJpeg(c, 0.85);
+          if (u.indexOf('data:image/webp') === 0) { payload.base64Data = u.split(',')[1]; payload.mimeType = 'image/webp'; }
+        } catch (e) {}
+      }
+    }
+    await api('decidePhoto', payload);
     const card = document.getElementById('ph_card_' + row);
     if (card) card.innerHTML = '<div class="alert alert-ok">' + (approve ? 'ഫോട്ടോ അംഗീകരിച്ചു — കാവ് / തെയ്യം പേജിൽ വരും.' : 'ഫോട്ടോ നിരസിച്ചു.') + '</div>';
   } catch (err) {
