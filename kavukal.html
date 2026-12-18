@@ -3,7 +3,7 @@
 <title>Kavus | Theyyam Calendar</title><meta name="description" content="ഉത്തര മലബാറിലെ കാവുകൾ, കളിയാട്ട തീയതികൾ, തെയ്യങ്ങൾ.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:system-ui,"Noto Sans Malayalam",sans-serif;line-height:1.7}
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:"Manjari","Noto Sans Malayalam","Noto Sans Devanagari",sans-serif;line-height:1.7}
 .frame{max-width:900px;margin:auto;background:#002613;border:4px double #ffd700;border-radius:15px;padding:15px;color:#fff;overflow-wrap:anywhere}
 .hed[data-f]{background:#8b0000;border:2px solid #ffd700;border-radius:8px;padding:18px 8px;text-align:center;color:#ffd700;font-weight:700;font-size:1.3em}.hed[data-f]::before{content:attr(data-t)}.lsw{display:flex;gap:6px;justify-content:center;margin:10px 0}.lsw button{flex:1;max-width:140px;background:#c9c9c9;color:#222;border:2px solid transparent;border-radius:8px;padding:6px;font-weight:700;font-size:.95em;font-family:inherit;cursor:pointer}.lsw button.on{background:#2e7d32;color:#fff;border-color:#a5d6a7}.txt{background:#8b0000;border:2px solid #ffd700;border-radius:8px;padding:18px 8px;text-align:center;color:#ffd700;font-weight:700;font-size:1.3em}.ph{padding:40px 10px;color:#aaa}.hed img{display:block;width:100%;border-radius:8px}a{color:#ffd700}h1,h3{color:#ffd700;text-align:center;margin:10px 0}h1{font-size:1.8em}
 .bar{background:#004d26;border:2px solid #fff;border-radius:8px;padding:5px;margin:10px 0;text-align:center;font-weight:700}
@@ -22,7 +22,8 @@ input{width:100%;padding:12px;border:2px solid #ffd700;border-radius:8px;font-si
 .lt{min-width:2.4em;text-align:center;background:#000;border:1px solid #ffd700;border-radius:8px;padding:2px 8px;color:#fff;cursor:pointer;font-size:1em;font-family:inherit}.lt.on{background:#ffd700;color:#000;font-weight:700}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .up{text-align:left}.up h3{margin-top:0}.up label{display:block;margin:10px 0}.up input[type=url],.up input[type=text],.up input[type=file]{display:block;background:#fff;color:#000;font-size:.95em}.up input[type=checkbox]{width:auto}.up button{background:#8b0000;color:#fff;border:1px solid #fff;border-radius:15px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.up button:disabled{opacity:.5}.pub figure{margin:8px 0}.pub img{max-width:100%;border-radius:8px}.pub figcaption{font-size:.8em;color:#ccc}
-</style></head>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
+</head>
 <body><main class="frame"><div class="hed" id="hed"><img src="kavu-header.jpg" alt="" onerror="var p=this.parentNode;p.setAttribute('data-f','1');this.remove()"></div><div class="lsw" id="lsw"></div><div id="page"></div>
 <div class="foot" id="foot"></div></main>
 <script src="pages.js"></script>
@@ -151,9 +152,10 @@ function detail(o,P,F,counts,q){
  [["thirumuttam","thir"],["scroll_box","scroll"]].forEach(function(x){var tx=L(e,x[0]);if(tx){var bx=el("div","box text","",P);el("h3","",t(x[1]),bx);el("div","",tx,bx)}});
  var base=split(v(e,"theyyam_list")),shown=split(L(e,"theyyam_list")),ts=shown.length?shown:base;
  if(ts.length){var ty=el("div","ty","",P);el("h3","",t("tys"),ty);var c=el("div","chips","",ty);
-  ts.forEach(function(name,ix){var bn=(base.length===ts.length?base[ix]:name),a=link("chip","","theyyangal.html?q="+encodeURIComponent(bn),c),
+  ts.forEach(function(name,ix){var bn=(base.length===ts.length?base[ix]:name),a=link("chip","","theyyam.html?name="+encodeURIComponent(bn),c),
    p=photos.find(function(x){return[x.theyyam_name,x.theyyam,x.theyyam_name_e].indexOf(bn)>-1||[x.theyyam_name,x.theyyam,x.theyyam_name_e].indexOf(name)>-1}),u=img(v(p,"image_url"));
-   if(u){var gi=el("img","","",a);gi.src=u;gi.alt=name;gi.loading="lazy"}el("span","",name,a)})}
+   function setImg(src){var gi=a.querySelector("img");if(!gi){gi=document.createElement("img");a.insertBefore(gi,a.firstChild)}gi.src=src;gi.alt=name;gi.loading="lazy"}
+   if(u)setImg(u);else loadPhotos("theyyam",bn).then(function(d){var f=(d.photos||[])[0];if(f&&/^https:/.test(f.url||""))setImg(f.url)});el("span","",name,a)})}
  var tg=Object.keys(t("tags")).filter(function(c){return v(e,c).toLowerCase()==="yes"});if(tg.length){var tc=el("div","chips","",P);tg.forEach(function(c){el("span","chip",t("tags")[c],tc)})}
  [["gallery_link","gal"],["youtube_link","vid"]].forEach(function(x){var u=v(i,x[0]);if(/^https?:/.test(u))link("btn",t(x[1]),u,F)})}
 </script></body></html>
