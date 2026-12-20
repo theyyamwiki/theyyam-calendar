@@ -124,23 +124,39 @@
 
   <main class="container">
 
-    <div id="catBar" class="actions-bar" style="margin:0 0 14px;">
-      <button type="button" class="btn btn-primary" id="catNotice" style="flex:1;" onclick="showCat('notice')">📜 നോട്ടീസ് അയക്കുക</button>
-      <button type="button" class="btn btn-secondary" id="catPhoto" style="flex:1;" onclick="showCat('photo')">📷 കാവ് / തെയ്യം ഫോട്ടോ</button>
+    <div id="catBar" class="actions-bar hidden" style="margin:0 0 14px;">
+      <button type="button" class="btn btn-primary" id="catNotice" style="flex:1;" onclick="showCat('notice')">📝 നോട്ടീസ് / കാവ് ഫോട്ടോ</button>
+      <button type="button" class="btn btn-secondary" id="catPhoto" style="flex:1;" onclick="showCat('photo')">👹 തെയ്യം ഫോട്ടോ</button>
       <button type="button" class="btn btn-secondary" id="catInfo" style="flex:1;" onclick="showCat('info')">🧾 തെയ്യം വിവരങ്ങൾ</button>
     </div>
 
     <!-- ===================== പബ്ലിക് ===================== -->
     <section id="publicSection" class="card">
-      <h2>തെയ്യം നോട്ടീസ് അയക്കുക</h2>
-      <div style="color:var(--muted); font-size:.92rem;">കളിയാട്ടത്തിന്റെ നോട്ടീസ് ചിത്രം അയക്കൂ. പരിശോധിച്ച ശേഷം കലണ്ടറിൽ ചേർക്കും.</div>
+      <h2>തെയ്യം കലണ്ടറിലേക്ക് നോട്ടീസ് - കാവ് ഫോട്ടോ സമർപ്പിക്കുക</h2>
+      <div style="color:var(--muted); font-size:.92rem;">ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക. പരിശോധിച്ച ശേഷം കലണ്ടറിലും കാവ് പേജിലും ചേർക്കും.</div>
 
-      <label for="pubSearch">കാവ് തിരയുക (ഓപ്ഷണൽ — മലയാളം / English / Manglish)</label>
-      <input type="text" id="pubSearch" placeholder="കാവിന്റെ പേര് അല്ലെങ്കിൽ സ്ഥലം" oninput="searchBox('pubSearch','pubResults',pubPick)" />
+      <label for="pubDistrict">ജില്ല (തിരയൽ എളുപ്പമാക്കാൻ)</label>
+      <select id="pubDistrict" onchange="pubSearchRun()"><option value="">എല്ലാ ജില്ലകളും</option></select>
+      <label for="pubSearch">കാവ് പേര് / സ്ഥലം / കാവ് ഐഡി</label>
+      <input type="text" id="pubSearch" autocomplete="off" oninput="pubSearchRun()" />
       <div id="pubResults" style="margin-top:8px;"></div>
       <div id="pubPicked" class="alert alert-ok hidden"></div>
+      <input type="checkbox" id="pubNew" class="hidden" />
+
+      <div id="pubWork" class="hidden">
+      <div id="pubInfoBox" class="alert alert-ok hidden" style="font-weight:400;"></div>
+      <div id="pubNewBox" class="hidden">
+        <div class="alert alert-warn" style="font-weight:400;">ഈ കാവ് ലിസ്റ്റിൽ ഇല്ല. പുതിയ കാവായി ചേർക്കും. പേരും സ്ഥലവും നിർബന്ധം.</div>
+        <div class="row">
+          <div><label for="pn_name">കാവിന്റെ പേര്</label><input type="text" id="pn_name" /></div>
+          <div><label for="pn_place">സ്ഥലം</label><input type="text" id="pn_place" /></div>
+          <div><label for="pn_district">ജില്ല</label><select id="pn_district"><option value="">തിരഞ്ഞെടുക്കുക</option></select></div>
+          <div><label for="pn_map">ലൊക്കേഷൻ (Google Maps ലിങ്ക്)</label><input type="text" id="pn_map" /></div>
+          <div><label for="pn_tel">കോൺടാക്ട് നമ്പർ</label><input type="text" id="pn_tel" /></div>
+        </div>
+      </div>
       <div id="pubStatus" class="hidden"></div>
-      <label class="chk"><input type="checkbox" id="pubNew" onchange="pubRefreshView()" /> ഈ കാവ് ലിസ്റ്റിൽ ഇല്ല / പുതിയ കാവ് ആണ്</label>
+      <div style="font-weight:700; margin-top:14px;">📜 നോട്ടീസ്</div>
 
       <label for="pubFile">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP)</label>
       <input type="file" id="pubFile" accept="image/jpeg,image/png,image/webp" onchange="onPubFile(this)" />
@@ -173,34 +189,24 @@
       </div>
       <div id="pubMsg" class="hidden"></div>
 
+      <div style="font-weight:700; margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">📷 കാവ് ഫോട്ടോ (പരമാവധി 3)</div>
+      <input type="file" id="pfFile" accept="image/*" multiple />
+      <div id="pfMapWrap"><label for="pf_map">ലൊക്കേഷൻ ലിങ്ക് (ഓപ്ഷണൽ)</label><input type="text" id="pf_map" /></div>
+      <label for="pf_credit">ഫോട്ടോ എടുത്തയാളുടെ പേര് (ഓപ്ഷണൽ)</label>
+      <input type="text" id="pf_credit" maxlength="60" />
+      <label class="chk"><input type="checkbox" id="pf_ok" /> ഇത് ഞാൻ എടുത്തതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ ഫോട്ടോയാണ്</label>
+      <div class="actions-bar"><button type="button" class="btn btn-primary" id="pfBtn" onclick="pubPhotoSubmit()">ഫോട്ടോ അയക്കുക</button></div>
+      <div id="pfMsg" class="hidden"></div>
+      </div>
+
       <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
     </section>
 
     <!-- ===================== ഫോട്ടോ ===================== -->
     <section id="photoSection" class="card hidden">
-      <h2>കാവ് / തെയ്യം ഫോട്ടോ അയക്കുക</h2>
+      <h2>തെയ്യം ഫോട്ടോ അയക്കുക (ടീം)</h2>
       <div style="color:var(--muted); font-size:.92rem;">ഫോട്ടോ പരിശോധിച്ച ശേഷം കാവ് / തെയ്യം പേജിൽ ചേർക്കും.</div>
-      <div class="actions-bar">
-        <button type="button" class="btn btn-primary" id="phKBtn" style="flex:1;" onclick="phKindSet('kavu')">🛕 കാവ്</button>
-        <button type="button" class="btn btn-secondary" id="phTBtn" style="flex:1;" onclick="phKindSet('theyyam')">👹 തെയ്യം</button>
-      </div>
-
-      <div id="phKavuBox">
-        <label for="phSearch">കാവ് തിരയുക (മലയാളം / English / Manglish — പേര്, സ്ഥലം, ID)</label>
-        <input type="text" id="phSearch" placeholder="ഉദാ: kunnathur padi / കുന്നത്തൂർ / kav_0012" oninput="searchBox('phSearch','phResults',phPick)" />
-        <div id="phResults" style="margin-top:8px;"></div>
-        <label class="chk"><input type="checkbox" id="phNew" onchange="phNewToggle()" /> ഈ കാവ് ലിസ്റ്റിൽ ഇല്ല / പുതിയ കാവ് ആണ്</label>
-        <div class="row">
-          <div><label for="ph_id">കാവ് ID</label><input type="text" id="ph_id" readonly placeholder="തിരഞ്ഞെടുത്താൽ വരും" /></div>
-          <div><label for="ph_name">കാവിന്റെ പേര്</label><input type="text" id="ph_name" /></div>
-          <div><label for="ph_place">സ്ഥലം</label><input type="text" id="ph_place" /></div>
-          <div><label for="ph_district">ജില്ല</label><input type="text" id="ph_district" /></div>
-          <div><label for="ph_map">Google Maps ലിങ്ക്</label><input type="text" id="ph_map" placeholder="https://maps.app.goo.gl/..." /></div>
-          <div><label for="ph_tel">കോൺടാക്ട് നമ്പർ</label><input type="text" id="ph_tel" /></div>
-        </div>
-      </div>
-
-      <div id="phTyBox" class="hidden">
+      <div id="phTyBox">
         <label for="phTySearch">തെയ്യം തിരയുക (മലയാളം / English / Manglish)</label>
         <input type="text" id="phTySearch" placeholder="ഉദാ: muthappan / മുത്തപ്പൻ" oninput="phTySearch()" />
         <div id="phTyResults" style="margin-top:8px;"></div>
@@ -471,14 +477,14 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     /* ====================== മോഡ് മാറ്റം ====================== */
     function showMode(m) {
       const staff = m === 'staff';
-      const ph = window._cat === 'photo', inf = window._cat === 'info';
+      const ph = !!adminPinVerified && window._cat === 'photo', inf = !!adminPinVerified && window._cat === 'info';
       document.getElementById('publicSection').classList.toggle('hidden', staff || ph || inf);
       document.getElementById('infoSection').classList.toggle('hidden', staff || !inf);
       document.getElementById('photoSection').classList.toggle('hidden', staff || !ph);
-      document.getElementById('catBar').classList.toggle('hidden', staff);
+      document.getElementById('catBar').classList.toggle('hidden', staff || !adminPinVerified);
       document.getElementById('staffSection').classList.toggle('hidden', !staff);
       document.getElementById('modeBtn').textContent = staff ? 'പബ്ലിക് പേജ്' : 'തെയ്യംകലണ്ടർ ടീം ലോഗിൻ';
-      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : (ph ? 'ഫോട്ടോ അയക്കുക' : inf ? 'തെയ്യം വിവരങ്ങൾ അയക്കുക' : 'നോട്ടീസ് അയക്കുക');
+      document.getElementById('subtitle').textContent = staff ? 'തെയ്യംകലണ്ടർ ടീം' : (ph ? 'തെയ്യം ഫോട്ടോ' : inf ? 'തെയ്യം വിവരങ്ങൾ അയക്കുക' : 'നോട്ടീസ് അയക്കുക');
     }
     function toggleMode() { showMode(document.getElementById('staffSection').classList.contains('hidden') ? 'staff' : 'public'); }
 
@@ -550,6 +556,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         });
         kavuCsvOk = kavuIndex.length > 0;
         setB('കാവ് ലിസ്റ്റ്: ' + kavuIndex.length + ' കാവുകൾ');
+        pubFillDistricts();
         applyKavuParam();
       } catch (e) {
         kavuCsvOk = false;
@@ -712,7 +719,8 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       el.className = 'alert alert-ok';
       el.textContent = 'തിരഞ്ഞെടുത്തത്: ' + k.kavu_name + ' — ' + (k.place || '-') + ' [' + k.kavu_id + ']';
       document.getElementById('pubNew').checked = false;
-      pubRefreshView();
+      document.getElementById('pubSearch').value = k.kavu_name;
+      pubRefreshView(); pubShowWork();
     }
 
     function onPubFile(input) { handlePubFile(input.files && input.files[0], input); }
@@ -775,8 +783,106 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         document.getElementById('pubNew').checked = false;
         document.getElementById('pubConfirm').checked = false;
         pubB64 = ''; pubHash = ''; pubDup = null; pubKavu = ''; pubKavuObj = null;
+        pubShowWork();
       } catch (e) { setMsg('pubMsg', 'warn', e.message); }
       btn.disabled = false; pubRefreshView();
+    }
+
+    /* ====================== ഏകീകൃത സമർപ്പണം: തിരയൽ + ജില്ല + പുതിയ കാവ് + ഫോട്ടോ ====================== */
+    function pubFillDistricts() {
+      const ds = Array.from(new Set(kavuIndex.map(k => k.district).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ml'));
+      ['pubDistrict', 'pn_district'].forEach(function(id) {
+        const s = document.getElementById(id); if (!s) return;
+        const keep = s.value; s.length = 1;
+        ds.forEach(function(d) { const o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); });
+        s.value = keep;
+      });
+    }
+    let _pubT = null;
+    function pubSearchRun() {
+      clearTimeout(_pubT);
+      _pubT = setTimeout(function() {
+        const box = document.getElementById('pubResults'), q = document.getElementById('pubSearch').value.trim();
+        const dist = document.getElementById('pubDistrict').value;
+        box.innerHTML = '';
+        if (q.length < 2) return;
+        if (!kavuCsvOk) { box.innerHTML = '<div class="alert alert-warn">കാവ് ലിസ്റ്റ് ലോഡ് ആയിട്ടില്ല. പേജ് റീഫ്രഷ് ചെയ്യുക.</div>'; return; }
+        let list = modSearch(q, 80);
+        if (dist) list = list.filter(k => k.district === dist);
+        list = list.slice(0, 8);
+        if (!list.length) { const d = document.createElement('div'); d.style.cssText = 'color:var(--muted);margin-bottom:6px;'; d.textContent = 'ഒന്നും കണ്ടെത്തിയില്ല.'; box.appendChild(d); }
+        list.forEach(function(k) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn btn-secondary resbtn';
+          b.textContent = k.kavu_name + ' — ' + (k.place || '-') + ', ' + (k.district || '-') + (k.kavu_name_e ? ' (' + k.kavu_name_e + ')' : '') + '  [' + k.kavu_id + ']';
+          b.onclick = function() { box.innerHTML = ''; pubPick(k); };
+          box.appendChild(b);
+        });
+        const nb = document.createElement('button');
+        nb.type = 'button'; nb.className = 'btn btn-primary resbtn';
+        nb.textContent = '➕ പുതിയ കാവായി ചേർക്കുക';
+        nb.onclick = function() { box.innerHTML = ''; pubChooseNew(q); };
+        box.appendChild(nb);
+      }, 200);
+    }
+    function pubChooseNew(q) {
+      pubKavu = ''; pubKavuObj = null;
+      document.getElementById('pubNew').checked = true;
+      const el = document.getElementById('pubPicked'); el.className = 'alert alert-ok'; el.textContent = 'പുതിയ കാവായി ചേർക്കുന്നു';
+      const nm = document.getElementById('pn_name');
+      if (!nm.value.trim() && !/^kav_\d+$/i.test(q)) nm.value = q;
+      const pd = document.getElementById('pubDistrict').value;
+      if (pd) document.getElementById('pn_district').value = pd;
+      pubRefreshView(); pubShowWork();
+    }
+    function pubShowWork() {
+      const k = pubKavuObj, isNew = document.getElementById('pubNew').checked;
+      document.getElementById('pubWork').classList.toggle('hidden', !(k || isNew));
+      document.getElementById('pubInfoBox').classList.toggle('hidden', !k || isNew);
+      document.getElementById('pubNewBox').classList.toggle('hidden', !isNew);
+      document.getElementById('pfMapWrap').classList.toggle('hidden', isNew || !!(k && k.googlemap_link));
+      if (!k || isNew) { if (!k && !isNew) document.getElementById('pubPicked').className = 'hidden'; return; }
+      const ib = document.getElementById('pubInfoBox'); ib.textContent = '';
+      const add = function(txt, bold) { if (!txt) return; const d = document.createElement('div'); if (bold) d.style.fontWeight = '700'; d.textContent = txt; ib.appendChild(d); };
+      add(k.kavu_name + ' — ' + (k.place || '-') + (k.district ? ', ' + k.district : ''), true);
+      add('കാവ് ID: ' + k.kavu_id);
+      add(k.contact_no && ('കോൺടാക്ട്: ' + k.contact_no));
+      if (/^https:\/\//.test(k.googlemap_link || '')) {
+        const d = document.createElement('div'), a = document.createElement('a');
+        a.href = k.googlemap_link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '📍 ലൊക്കേഷൻ';
+        d.appendChild(a); ib.appendChild(d);
+      }
+    }
+    async function pubPhotoSubmit() {
+      const msg = (t, ok) => setMsg('pfMsg', ok ? 'ok' : 'warn', t);
+      const isNew = document.getElementById('pubNew').checked;
+      if (!isNew && !pubKavuObj) return msg('ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക.');
+      const files = Array.from(document.getElementById('pfFile').files || []);
+      if (files.length > 3) return msg('പരമാവധി 3 ഫോട്ടോ മാത്രം.');
+      const val = id => document.getElementById(id).value.trim();
+      const o = { kind: 'kavu', credit: val('pf_credit'), mimeType: 'image/jpeg' };
+      if (isNew) {
+        if (!val('pn_name')) return msg('പുതിയ കാവിന്റെ പേര് നൽകുക.');
+        if (!val('pn_place')) return msg('സ്ഥലം നൽകുക.');
+        Object.assign(o, { newKavu: true, kavuName: val('pn_name'), place: val('pn_place'), district: val('pn_district'), contactNo: val('pn_tel'), mapLink: val('pn_map') });
+      } else { o.kavuId = pubKavuObj.kavu_id; o.mapLink = val('pf_map'); }
+      if (!files.length && !o.mapLink) return msg('ഫോട്ടോയോ ലൊക്കേഷൻ ലിങ്കോ ചേർക്കുക.');
+      if (!document.getElementById('pf_ok').checked) return msg('അനുമതി ടിക്ക് ചെയ്യുക.');
+      const btn = document.getElementById('pfBtn'); btn.disabled = true; let done = 0;
+      try {
+        const jobs = files.length ? files : [null];
+        for (let i = 0; i < jobs.length; i++) {
+          msg('അയക്കുന്നു ' + (i + 1) + '/' + jobs.length + '...', true);
+          const p = Object.assign({}, o);
+          const du = jobs[i] ? await resizeToDataUrl(jobs[i], 1600, 0.85) : '';
+          p.base64Data = du ? du.split(',')[1] : ''; p.mimeType = du ? mimeOf(du) : 'image/jpeg';
+          if (i > 0) p.mapLink = '';
+          await api('photoSubmit', p); done++;
+        }
+        msg('നന്ദി! ' + done + ' ഇനം സമർപ്പിച്ചു. പരിശോധിച്ച ശേഷം സൈറ്റിൽ ചേർക്കും.', true);
+        document.getElementById('pfFile').value = '';
+      } catch (e) { msg((done ? done + ' എണ്ണം അയച്ചു. ' : '') + e.message); }
+      btn.disabled = false;
     }
 
     /* ====================== സെഷൻ / ലോഗിൻ ====================== */
@@ -1826,7 +1932,7 @@ function mlLat(s) {
   }
   return e.replace(/thth/g,'th');
 }
-let phKind = 'kavu', phSel = null, phTyName = '', phTyAll = null;
+let phKind = 'theyyam', phSel = null, phTyName = '', phTyAll = null;
 function phKindSet(k) {
   phKind = k;
   document.getElementById('phKBtn').className = 'btn ' + (k === 'kavu' ? 'btn-primary' : 'btn-secondary');
@@ -1875,8 +1981,8 @@ function phTySearch() {
 async function phSubmit() {
   const msg = (t, ok) => setMsg('phMsg', ok ? 'ok' : 'warn', t);
   const files = Array.from(document.getElementById('phFile').files || []);
-  const isNew = document.getElementById('phNew').checked;
-  const map = document.getElementById('ph_map').value.trim();
+  const isNew = false;
+  const map = '';
   const o = { kind: phKind, credit: document.getElementById('ph_credit').value.trim(), mimeType: 'image/jpeg' };
   if (phKind === 'kavu') {
     if (!isNew && !phSel) return msg('ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ "പുതിയ കാവ്" ടിക്ക് ചെയ്യുക.');
