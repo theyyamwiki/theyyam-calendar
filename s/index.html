@@ -139,6 +139,7 @@
       <select id="pubDistrict" onchange="pubSearchRun()"><option value="">എല്ലാ ജില്ലകളും</option></select>
       <label for="pubSearch">കാവ് പേര് / സ്ഥലം / കാവ് ഐഡി</label>
       <input type="text" id="pubSearch" autocomplete="off" oninput="pubSearchRun()" />
+      <div id="pubMl" class="hidden" style="margin-top:8px;"></div>
       <div id="pubResults" style="margin-top:8px;"></div>
       <div id="pubPicked" class="alert alert-ok hidden"></div>
       <input type="checkbox" id="pubNew" class="hidden" />
@@ -189,14 +190,21 @@
       </div>
       <div id="pubMsg" class="hidden"></div>
 
+      <div id="pfBlock">
       <div style="font-weight:700; margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">📷 കാവ് ഫോട്ടോ (പരമാവധി 3)</div>
-      <input type="file" id="pfFile" accept="image/*" multiple />
+      <input type="file" id="pfFile" accept="image/*" multiple onchange="pfOnFile(this)" />
+      <div class="paste-zone">
+        📋 ഫോട്ടോ കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ ഭാഗത്ത് തൊട്ടശേഷം <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
+        <div class="actions-bar" style="margin-top:8px;"><button type="button" class="btn btn-secondary" onclick="pasteImageBtn('photo')">ക്ലിപ്ബോർഡിൽ നിന്ന് ഫോട്ടോ പേസ്റ്റ് ചെയ്യുക</button></div>
+      </div>
+      <div id="pfPreview"></div>
       <div id="pfMapWrap"><label for="pf_map">ലൊക്കേഷൻ ലിങ്ക് (ഓപ്ഷണൽ)</label><input type="text" id="pf_map" /></div>
       <label for="pf_credit">ഫോട്ടോ എടുത്തയാളുടെ പേര് (ഓപ്ഷണൽ)</label>
       <input type="text" id="pf_credit" maxlength="60" />
       <label class="chk"><input type="checkbox" id="pf_ok" /> ഇത് ഞാൻ എടുത്തതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ ഫോട്ടോയാണ്</label>
       <div class="actions-bar"><button type="button" class="btn btn-primary" id="pfBtn" onclick="pubPhotoSubmit()">ഫോട്ടോ അയക്കുക</button></div>
       <div id="pfMsg" class="hidden"></div>
+      </div>
       </div>
 
       <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
@@ -557,6 +565,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         kavuCsvOk = kavuIndex.length > 0;
         setB('കാവ് ലിസ്റ്റ്: ' + kavuIndex.length + ' കാവുകൾ');
         pubFillDistricts();
+        pubBuildMlDict();
         applyKavuParam();
       } catch (e) {
         kavuCsvOk = false;
@@ -800,6 +809,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     }
     let _pubT = null;
     function pubSearchRun() {
+      pubMlPreview();
       clearTimeout(_pubT);
       _pubT = setTimeout(function() {
         const box = document.getElementById('pubResults'), q = document.getElementById('pubSearch').value.trim();
@@ -857,7 +867,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       const msg = (t, ok) => setMsg('pfMsg', ok ? 'ok' : 'warn', t);
       const isNew = document.getElementById('pubNew').checked;
       if (!isNew && !pubKavuObj) return msg('ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക.');
-      const files = Array.from(document.getElementById('pfFile').files || []);
+      const files = pfList.slice();
       if (files.length > 3) return msg('പരമാവധി 3 ഫോട്ടോ മാത്രം.');
       const val = id => document.getElementById(id).value.trim();
       const o = { kind: 'kavu', credit: val('pf_credit'), mimeType: 'image/jpeg' };
@@ -880,10 +890,114 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           await api('photoSubmit', p); done++;
         }
         msg('നന്ദി! ' + done + ' ഇനം സമർപ്പിച്ചു. പരിശോധിച്ച ശേഷം സൈറ്റിൽ ചേർക്കും.', true);
-        document.getElementById('pfFile').value = '';
+        pfList = []; pfRender();
       } catch (e) { msg((done ? done + ' എണ്ണം അയച്ചു. ' : '') + e.message); }
       btn.disabled = false;
     }
+
+    /* ====================== മംഗ്ലീഷ് → മലയാളം (കാവ് തിരയൽ) ====================== */
+    let mlDict = {};
+    function pubBuildMlDict() {
+      const cnt = {};
+      const addPair = function(e, m) {
+        const et = String(e || '').trim().split(/\s+/).filter(Boolean), mt = String(m || '').trim().split(/\s+/).filter(Boolean);
+        if (!et.length || et.length !== mt.length) return;
+        et.forEach(function(w, i) {
+          const key = latinNorm(w), ml = mt[i].replace(/[.,()\-]/g, '');
+          if (!key || !/[\u0D00-\u0D7F]/.test(ml)) return;
+          const c = cnt[key] || (cnt[key] = {}); c[ml] = (c[ml] || 0) + 1;
+        });
+      };
+      kavuIndex.forEach(function(k) { addPair(k.kavu_name_e, k.kavu_name); addPair(k.place_e, k.place); });
+      mlDict = {};
+      Object.keys(cnt).forEach(function(key) {
+        let best = '', n = 0, tot = 0;
+        Object.keys(cnt[key]).forEach(function(w) { tot += cnt[key][w]; if (cnt[key][w] > n) { n = cnt[key][w]; best = w; } });
+        mlDict[key] = { ml: best, n: tot };
+      });
+    }
+    const _RC = [['ksh','ക്ഷ'],['nch','ഞ്ച'],['chh','ഛ'],['zh','ഴ'],['th','ത'],['dh','ധ'],['kh','ഖ'],['gh','ഘ'],['bh','ഭ'],['ph','ഫ'],['jh','ഝ'],['ch','ച'],['sh','ശ'],['nj','ഞ'],['ng','ങ'],
+      ['k','ക'],['g','ഗ'],['c','ക'],['j','ജ'],['t','ട'],['d','ഡ'],['n','ന'],['p','പ'],['b','ബ'],['m','മ'],['y','യ'],['r','ര'],['l','ല'],['v','വ'],['w','വ'],['s','സ'],['h','ഹ'],['f','ഫ'],['z','സ'],['x','ക്സ'],['q','ക']]
+      .sort(function(a, b) { return b[0].length - a[0].length; });
+    const _RV = [['aa','ാ','ആ'],['ee','ീ','ഈ'],['ii','ീ','ഈ'],['oo','ൂ','ഊ'],['uu','ൂ','ഊ'],['ai','ൈ','ഐ'],['au','ൗ','ഔ'],['a','','അ'],['e','െ','എ'],['i','ി','ഇ'],['o','ൊ','ഒ'],['u','ു','ഉ']];
+    const _CHILLU = { 'ന': 'ൻ', 'ര': 'ർ', 'ല': 'ൽ', 'ണ': 'ൺ', 'മ': 'ം' };
+    function mlRule(w) {
+      w = String(w || '').toLowerCase().replace(/[^a-z]/g, '');
+      let out = '', i = 0;
+      while (i < w.length) {
+        let cm = null; for (let x = 0; x < _RC.length; x++) { if (w.startsWith(_RC[x][0], i)) { cm = _RC[x]; break; } }
+        if (cm) {
+          i += cm[0].length; out += cm[1];
+          let vm = null; for (let x = 0; x < _RV.length; x++) { if (w.startsWith(_RV[x][0], i)) { vm = _RV[x]; break; } }
+          if (vm) { out += vm[1]; i += vm[0].length; }
+          else if (i >= w.length) { if (_CHILLU[cm[1]]) out = out.slice(0, -1) + _CHILLU[cm[1]]; else out += '്'; }
+          else out += '്';
+        } else {
+          let vm = null; for (let x = 0; x < _RV.length; x++) { if (w.startsWith(_RV[x][0], i)) { vm = _RV[x]; break; } }
+          if (vm) { out += vm[2]; i += vm[0].length; } else i++;
+        }
+      }
+      return out;
+    }
+    function mlWord(w) {
+      const key = latinNorm(w);
+      if (!key) return '';
+      if (mlDict[key]) return mlDict[key].ml;
+      if (key.length >= 2) {
+        let best = null;
+        Object.keys(mlDict).forEach(function(k) { if (k.indexOf(key) === 0 && (!best || mlDict[k].n > mlDict[best].n)) best = k; });
+        if (best) return mlDict[best].ml;
+      }
+      return mlRule(w);
+    }
+    function pubMlPreview() {
+      const box = document.getElementById('pubMl'), q = document.getElementById('pubSearch').value.trim();
+      box.textContent = '';
+      if (q.length < 2 || isMalayalam(q) || /\d/.test(q)) { box.className = 'hidden'; return; }
+      const ml = q.split(/\s+/).map(mlWord).filter(Boolean).join(' ');
+      if (!ml) { box.className = 'hidden'; return; }
+      box.className = 'alert alert-ok';
+      const s = document.createElement('span'); s.textContent = 'മലയാളം: '; box.appendChild(s);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary';
+      b.style.cssText = 'min-height:36px;padding:4px 12px;font-size:1rem;';
+      b.textContent = ml;
+      b.onclick = function() { document.getElementById('pubSearch').value = ml; box.className = 'hidden'; pubSearchRun(); };
+      box.appendChild(b);
+    }
+
+    /* ====================== കാവ് ഫോട്ടോ: തിരഞ്ഞെടുക്കൽ / പേസ്റ്റ് ====================== */
+    let pfList = [], pfUrls = [];
+    function pastedFile(blob) { return new File([blob], 'pasted_' + Date.now() + '.png', { type: blob.type }); }
+    function pfAdd(fs) {
+      const ok = fs.filter(function(f) { return f && /^image\//.test(f.type); });
+      if (!ok.length) { setMsg('pfMsg', 'warn', 'ചിത്രം മാത്രം ചേർക്കാം.'); return; }
+      pfList = pfList.concat(ok);
+      if (pfList.length > 3) { pfList = pfList.slice(0, 3); setMsg('pfMsg', 'warn', 'പരമാവധി 3 ഫോട്ടോ മാത്രം.'); }
+      else document.getElementById('pfMsg').className = 'hidden';
+      pfRender();
+    }
+    function pfOnFile(inp) { pfAdd(Array.from(inp.files || [])); inp.value = ''; }
+    function pfRender() {
+      const box = document.getElementById('pfPreview');
+      pfUrls.forEach(function(u) { URL.revokeObjectURL(u); }); pfUrls = [];
+      box.textContent = '';
+      pfList.forEach(function(f, i) {
+        const w = document.createElement('div'); w.style.cssText = 'position:relative;display:inline-block;margin:6px 8px 0 0;';
+        const im = document.createElement('img'); const u = URL.createObjectURL(f); pfUrls.push(u);
+        im.src = u; im.alt = 'ഫോട്ടോ ' + (i + 1); im.style.cssText = 'height:96px;width:auto;border-radius:8px;border:1px solid var(--border);';
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'നീക്കം ചെയ്യുക');
+        x.style.cssText = 'position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:none;background:#b91c1c;color:#fff;cursor:pointer;';
+        x.onclick = function() { pfList.splice(i, 1); pfRender(); };
+        w.appendChild(im); w.appendChild(x); box.appendChild(w);
+      });
+    }
+    window._pubZone = 'notice';
+    ['focusin', 'click'].forEach(function(ev) {
+      document.addEventListener(ev, function(e) {
+        const el = e.target;
+        window._pubZone = (el && el.closest && el.closest('#pfBlock')) ? 'photo' : 'notice';
+      });
+    });
 
     /* ====================== സെഷൻ / ലോഗിൻ ====================== */
     const SESSION_KEY = 'tc_staff_session';
@@ -1274,11 +1388,12 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         for (const it of items) {
           for (const ty of it.types) { if (ty.indexOf('image/') === 0 && !blob) blob = await it.getType(ty); }
         }
-        if (!blob) { setMsg(kind === 'public' ? 'pubMsg' : 'modMsg', 'warn', 'ക്ലിപ്ബോർഡിൽ ചിത്രം ഇല്ല. ആദ്യം ചിത്രം കോപ്പി ചെയ്യുക.'); return; }
+        if (!blob) { setMsg((kind === 'public' ? 'pubMsg' : kind === 'photo' ? 'pfMsg' : 'modMsg'), 'warn', 'ക്ലിപ്ബോർഡിൽ ചിത്രം ഇല്ല. ആദ്യം ചിത്രം കോപ്പി ചെയ്യുക.'); return; }
         if (kind === 'public') await handlePubFile(toImageFile(blob), null);
+        else if (kind === 'photo') pfAdd([pastedFile(blob)]);
         else await handleModFile(toImageFile(blob), null);
       } catch (e) {
-        setMsg(kind === 'public' ? 'pubMsg' : 'modMsg', 'warn', 'ക്ലിപ്ബോർഡ് വായിക്കാനായില്ല. ബ്രൗസർ അനുമതി നൽകുക, അല്ലെങ്കിൽ Ctrl+V ഉപയോഗിക്കുക.');
+        setMsg((kind === 'public' ? 'pubMsg' : kind === 'photo' ? 'pfMsg' : 'modMsg'), 'warn', 'ക്ലിപ്ബോർഡ് വായിക്കാനായില്ല. ബ്രൗസർ അനുമതി നൽകുക, അല്ലെങ്കിൽ Ctrl+V ഉപയോഗിക്കുക.');
       }
     }
 
@@ -1291,7 +1406,10 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       if (target === 'public' || target === 'mod') {
         if (!blob) return;
         e.preventDefault();
-        if (target === 'public') handlePubFile(toImageFile(blob), null);
+        if (target === 'public') {
+          if (window._pubZone === 'photo' && !document.getElementById('pubWork').classList.contains('hidden')) pfAdd([pastedFile(blob)]);
+          else handlePubFile(toImageFile(blob), null);
+        }
         else handleModFile(toImageFile(blob), null);
         return;
       }
