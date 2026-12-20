@@ -421,6 +421,15 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       if (!j || !j.ok) throw new Error((j && j.error) || 'അജ്ഞാത പിഴവ്');
       return ('data' in j) ? j.data : j;
     }
+    async function apiT(action, payload) {
+      if (typeof THEYYAM_API_URL === 'undefined' || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(THEYYAM_API_URL)) {
+        throw new Error('THEYYAM_API_URL സെറ്റ് ചെയ്തിട്ടില്ല. s/config.js പരിശോധിക്കുക.');
+      }
+      const res = await fetch(THEYYAM_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: action }, payload || {})) });
+      const j = JSON.parse(await res.text());
+      if (!j || !j.ok) throw new Error((j && j.error) || 'അജ്ഞാത പിഴവ്');
+      return ('data' in j) ? j.data : j;
+    }
 
     function escapeHtml(str) {
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -1642,36 +1651,41 @@ async function loadPendingPhotos() {
   if (!c) return;
   c.innerHTML = 'ഫോട്ടോകൾ ലോഡ് ചെയ്യുന്നു...';
   try {
-    const list = await api('getPendingPhotos', { pin: adminPinVerified });
+    const a = await api('getPendingPhotos', { pin: adminPinVerified });
+    let b = []; try { b = await apiT('getPendingPhotos', { pin: adminPinVerified }); } catch (e) {}
+    a.forEach(function(p) { p.src = 'k'; }); b.forEach(function(p) { p.src = 't'; });
+    const list = a.concat(b);
     if (!list || !list.length) { c.innerHTML = '<div class="alert alert-ok">അംഗീകരിക്കാൻ പുതിയ കാവ് / തെയ്യം ഫോട്ടോകൾ ഇല്ല.</div>'; return; }
     c.innerHTML = '<div class="gtitle">📷 പെൻഡിംഗ് ഫോട്ടോ / ലൊക്കേഷൻ (' + list.length + ')</div>' + list.map(photoCardHtml).join('');
   } catch (err) { c.innerHTML = '<div class="alert alert-warn">ഫോട്ടോ ലിസ്റ്റ് ലോഡ് ചെയ്യാനായില്ല: ' + escapeHtml(err.message) + '</div>'; }
 }
 function photoCardHtml(p) {
+  const key = p.src + p.rowIndex;
   const mime = OKMIME.indexOf(p.mime) > -1 ? p.mime : 'image/jpeg';
   const map = /^https:\/\//.test(p.mapLink || '') ? '<div style="margin-top:6px;"><a href="' + escapeHtml(p.mapLink) + '" target="_blank" rel="noopener">📍 ലൊക്കേഷൻ പരിശോധിക്കുക</a></div>' : '';
-  return '<div class="notice-item" id="ph_card_' + p.rowIndex + '">' +
+  return '<div class="notice-item" id="ph_card_' + key + '">' +
     '<div><span class="badge">' + (p.kind === 'theyyam' ? 'തെയ്യം' : 'കാവ്') + '</span> <strong>' + escapeHtml(p.title) + '</strong></div>' +
     (p.credit ? '<div style="font-size:.88rem;color:var(--muted);">ഫോട്ടോ: ' + escapeHtml(p.credit) + '</div>' : '') + map +
     (p.base64 ? '<div class="preview-box"><img alt="" src="data:' + mime + ';base64,' + escapeHtml(p.base64) + '" /></div>' : '') +
     '<div class="actions-bar">' +
-    '<button type="button" class="btn btn-success" id="ph_ok_' + p.rowIndex + '" onclick="decidePhoto(' + p.rowIndex + ', true)">Approve</button>' +
-    '<button type="button" class="btn btn-danger" id="ph_rej_' + p.rowIndex + '" onclick="decidePhoto(' + p.rowIndex + ', false)">❌ Reject</button></div>' +
-    '<div id="ph_msg_' + p.rowIndex + '" class="hidden"></div></div>';
+    '<button type="button" class="btn btn-success" id="ph_ok_' + key + '" onclick="decidePhoto(\'' + p.src + '\', ' + p.rowIndex + ', true)">Approve</button>' +
+    '<button type="button" class="btn btn-danger" id="ph_rej_' + key + '" onclick="decidePhoto(\'' + p.src + '\', ' + p.rowIndex + ', false)">❌ Reject</button></div>' +
+    '<div id="ph_msg_' + key + '" class="hidden"></div></div>';
 }
 const phArmed = {};
-async function decidePhoto(row, approve) {
-  const ok = document.getElementById('ph_ok_' + row), rej = document.getElementById('ph_rej_' + row);
-  if (!approve && !phArmed[row]) {
-    phArmed[row] = true; rej.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക';
-    setTimeout(function() { if (phArmed[row]) { phArmed[row] = false; rej.textContent = '❌ Reject'; } }, 5000);
+async function decidePhoto(src, row, approve) {
+  const key = src + row;
+  const ok = document.getElementById('ph_ok_' + key), rej = document.getElementById('ph_rej_' + key);
+  if (!approve && !phArmed[key]) {
+    phArmed[key] = true; rej.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക';
+    setTimeout(function() { if (phArmed[key]) { phArmed[key] = false; rej.textContent = '❌ Reject'; } }, 5000);
     return;
   }
   ok.disabled = rej.disabled = true; (approve ? ok : rej).textContent = 'ചെയ്യുന്നു...';
   try {
     const payload = { pin: adminPinVerified, rowIndex: row, approve: approve };
     if (approve) {
-      const im = document.querySelector('#ph_card_' + row + ' img');
+      const im = document.querySelector('#ph_card_' + key + ' img');
       if (im && /^data:image\/(jpeg|png)/.test(im.src)) {   // പഴയ JPG/PNG → WebP ആക്കി അയക്കും
         try {
           const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -1681,12 +1695,12 @@ async function decidePhoto(row, approve) {
         } catch (e) {}
       }
     }
-    await api('decidePhoto', payload);
-    const card = document.getElementById('ph_card_' + row);
+    await (src === 't' ? apiT : api)('decidePhoto', payload);
+    const card = document.getElementById('ph_card_' + key);
     if (card) card.innerHTML = '<div class="alert alert-ok">' + (approve ? 'ഫോട്ടോ അംഗീകരിച്ചു — കാവ് / തെയ്യം പേജിൽ വരും.' : 'ഫോട്ടോ നിരസിച്ചു.') + '</div>';
   } catch (err) {
     ok.disabled = rej.disabled = false; ok.textContent = 'Approve'; rej.textContent = '❌ Reject';
-    setMsg('ph_msg_' + row, 'warn', 'പിഴവ്: ' + err.message);
+    setMsg('ph_msg_' + key, 'warn', 'പിഴവ്: ' + err.message);
   }
 }
 
@@ -1698,7 +1712,7 @@ function tiKey(s) { return String(s || '').replace(/ന്\u200d/g,'ൻ').replac
 async function tiLoadInfo() {
   if (tiInfoRows) return tiInfoRows;
   try {
-    const r = await fetch('../theyyam_info.csv?_=' + Date.now());
+    const r = await fetch('https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/theyyam_info.csv?_=' + Date.now());
     if (!r.ok) throw 0;
     const rows = parseCsv(await r.text()), h = rows[0].map(x => x.trim());
     tiInfoRows = rows.slice(1).filter(x => x[0]).map(x => { const o = {}; h.forEach((k, i) => { o[k] = (x[i] || '').trim(); }); return o; });
@@ -1735,7 +1749,7 @@ async function tiSubmit() {
   if (!Object.keys(fields).length) return msg('പുതിയതോ മാറ്റിയതോ ആയ വിവരം ഒന്നും ഇല്ല.');
   const btn = document.getElementById('tiBtn'); btn.disabled = true;
   try {
-    const r = await api('theyyamInfoSubmit', { theyyamName: name, fields: fields, credit: document.getElementById('ti_credit').value.trim() });
+    const r = await apiT('theyyamInfoSubmit', { theyyamName: name, fields: fields, credit: document.getElementById('ti_credit').value.trim() });
     msg(r.message || 'സമർപ്പിച്ചു.', true);
   } catch (e) { msg(e.message); }
   btn.disabled = false;
@@ -1744,7 +1758,7 @@ async function loadTyiPending() {
   const c = document.getElementById('tyiPendingContainer'); if (!c) return;
   c.innerHTML = 'തെയ്യം വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...';
   try {
-    const list = await api('getPendingTheyyamInfo', { pin: adminPinVerified });
+    const list = await apiT('getPendingTheyyamInfo', { pin: adminPinVerified });
     if (!list || !list.length) { c.innerHTML = '<div class="alert alert-ok">അംഗീകരിക്കാൻ പുതിയ തെയ്യം വിവരങ്ങൾ ഇല്ല.</div>'; return; }
     c.innerHTML = '<div class="gtitle">🧾 പെൻഡിംഗ് തെയ്യം വിവരങ്ങൾ (' + list.length + ')</div>' + list.map(tyiCardHtml).join('');
   } catch (err) { c.innerHTML = '<div class="alert alert-warn">ലോഡ് ചെയ്യാനായില്ല: ' + escapeHtml(err.message) + '</div>'; }
@@ -1765,7 +1779,7 @@ async function tyiDecide(row, approve) {
   if (!approve && !tyArmed[row]) { tyArmed[row] = true; rej.textContent = 'ഉറപ്പാണോ? വീണ്ടും അമർത്തുക'; setTimeout(function() { tyArmed[row] = false; rej.textContent = '❌ Reject'; }, 5000); return; }
   ok.disabled = rej.disabled = true;
   try {
-    await api('decideTheyyamInfo', { pin: adminPinVerified, rowIndex: row, approve: approve });
+    await apiT('decideTheyyamInfo', { pin: adminPinVerified, rowIndex: row, approve: approve });
     document.getElementById('ty_card_' + row).innerHTML = '<div class="alert alert-ok">' + (approve ? 'അംഗീകരിച്ചു (Theyyam_Info ഷീറ്റിൽ ചേർന്നു). സൈറ്റിൽ വരാൻ "🧾 തെയ്യം വിവരം സൈറ്റിൽ ചേർക്കുക" അമർത്തുക.' : 'നിരസിച്ചു.') + '</div>';
   } catch (err) { ok.disabled = rej.disabled = false; setMsg('ty_msg_' + row, 'warn', 'പിഴവ്: ' + err.message); }
 }
@@ -1773,7 +1787,7 @@ async function tiExport() {
   const b = document.getElementById('tiExportBtn'), c = document.getElementById('tyiPendingContainer');
   const banner = document.createElement('div'); banner.className = 'alert alert-ok'; banner.textContent = 'തെയ്യം വിവരങ്ങൾ GitHub-ലേക്ക് അയക്കുന്നു...'; c.prepend(banner);
   b.disabled = true;
-  try { const r = await api('exportTheyyamInfo', { pin: adminPinVerified }); banner.textContent = 'പൂർത്തിയായി: ' + r.count + ' തെയ്യങ്ങൾ. 1-2 മിനിറ്റിനുള്ളിൽ തെയ്യം പേജിൽ കാണാം.'; }
+  try { const r = await apiT('exportTheyyamInfo', { pin: adminPinVerified }); banner.textContent = 'പൂർത്തിയായി: ' + r.count + ' തെയ്യങ്ങൾ. 1-2 മിനിറ്റിനുള്ളിൽ തെയ്യം പേജിൽ കാണാം.'; }
   catch (e) { banner.className = 'alert alert-warn'; banner.textContent = 'എക്സ്പോർട്ട് പിഴവ്: ' + e.message; }
   b.disabled = false;
 }
@@ -1886,7 +1900,7 @@ async function phSubmit() {
       const du = jobs[i] ? await resizeToDataUrl(jobs[i], 1600, 0.85) : '';
       p.base64Data = du ? du.split(',')[1] : ''; p.mimeType = du ? mimeOf(du) : 'image/jpeg';
       if (i > 0) p.mapLink = '';
-      await api('photoSubmit', p); done++;
+      await (phKind === 'theyyam' ? apiT : api)('photoSubmit', p); done++;
     }
     msg('നന്ദി! ' + done + ' ഇനം സമർപ്പിച്ചു. പരിശോധിച്ച ശേഷം സൈറ്റിൽ ചേർക്കും.', true);
     document.getElementById('phFile').value = '';
