@@ -133,8 +133,34 @@
     <!-- ===================== പബ്ലിക് ===================== -->
     <section id="publicSection" class="card">
       <h2>തെയ്യം കലണ്ടറിലേക്ക് നോട്ടീസ് - കാവ് ഫോട്ടോ സമർപ്പിക്കുക</h2>
-      <div style="color:var(--muted); font-size:.92rem;">ആദ്യം കാവ് തിരഞ്ഞെടുക്കുക. പരിശോധിച്ച ശേഷം കലണ്ടറിലും കാവ് പേജിലും ചേർക്കും.</div>
+      <div style="color:var(--muted); font-size:.92rem;">നോട്ടീസ് അയക്കാൻ കാവിന്റെ പേര് ടൈപ്പ് ചെയ്യുക. കാവ് ഫോട്ടോ അയക്കാൻ താഴെ കാവ് തിരഞ്ഞെടുക്കുക. പരിശോധിച്ച ശേഷം കലണ്ടറിലും കാവ് പേജിലും ചേർക്കും.</div>
 
+      <div style="font-weight:700; margin-top:14px;">📜 നോട്ടീസ് അയക്കുക</div>
+      <div class="row">
+        <div><label for="pubTypedName">കാവിന്റെ പേര്</label><input type="text" id="pubTypedName" maxlength="100" autocomplete="off" /></div>
+        <div><label for="pubTypedPlace">സ്ഥലം / ജില്ല</label><input type="text" id="pubTypedPlace" maxlength="80" autocomplete="off" /></div>
+      </div>
+      <label for="pubFile">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP)</label>
+      <input type="file" id="pubFile" accept="image/jpeg,image/png,image/webp" onchange="onPubFile(this)" />
+      <div class="paste-zone">
+        📋 ചിത്രം കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ ഭാഗത്ത് തൊട്ടശേഷം <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
+        <div class="actions-bar" style="margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="pasteImageBtn('public')">ക്ലിപ്ബോർഡിൽ നിന്ന് ചിത്രം പേസ്റ്റ് ചെയ്യുക</button>
+        </div>
+      </div>
+      <div id="pubPreview" class="preview-box hidden"><img id="pubPreviewImg" alt="പ്രിവ്യൂ" /></div>
+      <div id="pubDupBox" class="alert alert-warn hidden">
+        <div id="pubDupText"></div>
+        <label class="chk"><input type="checkbox" id="pubConfirm" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ് (തീയതി / വിവരങ്ങൾ മാറിയത്)</label>
+      </div>
+      <label for="pubCap">സുരക്ഷാ പരിശോധന (സ്പാം ഒഴിവാക്കാൻ): <b id="pubCapQ"></b></label>
+      <input type="text" id="pubCap" inputmode="numeric" autocomplete="off" style="max-width:140px;" />
+      <div class="actions-bar">
+        <button type="button" class="btn btn-primary" id="pubBtn" onclick="pubSubmit()">അയക്കുക</button>
+      </div>
+      <div id="pubMsg" class="hidden"></div>
+
+      <div style="font-weight:700; margin-top:22px; border-top:1px solid var(--border); padding-top:14px;">📷 കാവ് ഫോട്ടോ / ലൊക്കേഷൻ അയക്കുക</div>
       <label for="pubDistrict">ജില്ല (തിരയൽ എളുപ്പമാക്കാൻ)</label>
       <select id="pubDistrict" onchange="pubSearchRun()"><option value="">എല്ലാ ജില്ലകളും</option></select>
       <label for="pubSearch">കാവ് പേര് / സ്ഥലം / കാവ് ഐഡി</label>
@@ -156,42 +182,9 @@
           <div><label for="pn_tel">കോൺടാക്ട് നമ്പർ</label><input type="text" id="pn_tel" /></div>
         </div>
       </div>
-      <div id="pubStatus" class="hidden"></div>
-      <div style="font-weight:700; margin-top:14px;">📜 നോട്ടീസ്</div>
-
-      <label for="pubFile">നോട്ടീസ് ചിത്രം (JPG / PNG / WebP)</label>
-      <input type="file" id="pubFile" accept="image/jpeg,image/png,image/webp" onchange="onPubFile(this)" />
-      <div class="paste-zone">
-        📋 ചിത്രം കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ പേജിൽ <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
-        <div class="actions-bar" style="margin-top:8px;">
-          <button type="button" class="btn btn-secondary" onclick="pasteImageBtn('public')">ക്ലിപ്ബോർഡിൽ നിന്ന് ചിത്രം പേസ്റ്റ് ചെയ്യുക</button>
-        </div>
-      </div>
-      <div id="pubPreview" class="preview-box hidden"><img id="pubPreviewImg" alt="പ്രിവ്യൂ" /></div>
-      <div id="pubCompare" class="hidden" style="margin-top:12px;">
-        <div class="cmp-legend"><span style="color:#b91c1c;">🟥 ഇപ്പോൾ ഉള്ള നോട്ടീസ്</span><span style="color:#15803d;">🟩 നിങ്ങൾ അയക്കുന്ന പുതിയ നോട്ടീസ്</span></div>
-        <div class="cmp-grid"><div class="cmp-cell cmp-old" id="pubCmpOld" style="text-align:center;"></div><div class="cmp-cell cmp-new" id="pubCmpNew" style="text-align:center;"></div></div>
-      </div>
-
-      <div id="pubDupBox" class="alert alert-warn hidden">
-        <div id="pubDupText"></div>
-        <label class="chk"><input type="checkbox" id="pubConfirm" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ് (തീയതി / വിവരങ്ങൾ മാറിയത്)</label>
-      </div>
-
-      <div id="pubAskBox" class="alert alert-warn hidden">
-        <div>ഈ കാവിന്റെ ഇപ്പോഴത്തെ നോട്ടീസിന് പകരം ഈ പുതിയ നോട്ടീസ് അപ്‌ഡേറ്റ് ചെയ്യാൻ അയക്കട്ടെ? മുകളിൽ പഴയതും പുതിയതും താരതമ്യം ചെയ്ത് മാറ്റം ഉണ്ടെന്ന് ഉറപ്പാക്കുക.</div>
-        <div class="actions-bar" style="margin-top:8px;">
-          <button type="button" class="btn btn-success" onclick="pubSubmit(true)">അതെ, അപ്‌ഡേറ്റ് ചെയ്യൂ</button>
-          <button type="button" class="btn btn-secondary" onclick="document.getElementById('pubAskBox').classList.add('hidden')">ഇല്ല</button>
-        </div>
-      </div>
-      <div class="actions-bar">
-        <button type="button" class="btn btn-primary" id="pubBtn" onclick="pubSubmit()">അയക്കുക</button>
-      </div>
-      <div id="pubMsg" class="hidden"></div>
 
       <div id="pfBlock">
-      <div style="font-weight:700; margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">📷 കാവ് ഫോട്ടോ (പരമാവധി 3)</div>
+      <div style="font-weight:700; margin-top:14px;">ഫോട്ടോ (പരമാവധി 3)</div>
       <input type="file" id="pfFile" accept="image/*" multiple onchange="pfOnFile(this)" />
       <div class="paste-zone">
         📋 ഫോട്ടോ കോപ്പി ചെയ്തിട്ടുണ്ടെങ്കിൽ ഈ ഭാഗത്ത് തൊട്ടശേഷം <b>Ctrl+V</b> അമർത്തുക, അല്ലെങ്കിൽ:
@@ -691,35 +684,8 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     function pubBtnLabel() { return pubMode === 'update' ? 'നോട്ടീസ് അപ്‌ഡേറ്റ് ചെയ്യുക' : (pubMode === 'new' ? 'നോട്ടീസ് സമർപ്പിക്കുക' : 'അയക്കുക'); }
 
     function pubRefreshView() {
-      const k = pubKavuObj, isNew = document.getElementById('pubNew').checked;
-      pubMode = (k && !isNew) ? (kavuHasNotice(k) ? 'update' : 'new') : (isNew ? 'new' : '');
-      const st = document.getElementById('pubStatus'), hasNew = !!pubB64, upd = pubMode === 'update';
-      st.textContent = '';
-      if (k && !isNew) {
-        st.className = 'alert ' + (upd ? 'alert-warn' : 'alert-ok');
-        const t = document.createElement('div');
-        t.textContent = upd
-          ? 'ഈ കാവിന്റെ നോട്ടീസ് നേരത്തെ സമർപ്പിച്ചിട്ടുണ്ട്. തീയതി / വിവരങ്ങൾ മാറിയ പുതിയ നോട്ടീസ് ആണെങ്കിൽ അപ്‌ഡേറ്റ് ചെയ്യൂ.'
-          : 'ഈ കാവിന് ഇതുവരെ നോട്ടീസ് ഇല്ല. നോട്ടീസ് സമർപ്പിക്കൂ.';
-        st.appendChild(t);
-        if (upd) {
-          const info = [k.start_date && ('തീയതി: ' + k.start_date + (k.end_date && k.end_date !== k.start_date ? ' മുതൽ ' + k.end_date : '')), k.theyyam_list && ('തെയ്യങ്ങൾ: ' + k.theyyam_list)].filter(Boolean);
-          info.forEach(function(x) { const d = document.createElement('div'); d.style.fontWeight = '400'; d.textContent = x; st.appendChild(d); });
-          if (!hasNew) { const box = document.createElement('div'); box.style.textAlign = 'center'; fillOldImgs(box, k); st.appendChild(box); }
-        }
-      } else st.className = 'hidden';
-      document.getElementById('pubPreview').classList.toggle('hidden', !hasNew || upd);
-      const cmp = document.getElementById('pubCompare');
-      cmp.classList.toggle('hidden', !(upd && hasNew));
-      if (upd && hasNew) {
-        fillOldImgs(document.getElementById('pubCmpOld'), k);
-        const n = document.getElementById('pubCmpNew'); n.textContent = '';
-        const im = document.createElement('img'); im.src = document.getElementById('pubPreviewImg').src; im.alt = 'പുതിയ നോട്ടീസ്';
-        im.style.cssText = 'max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--border);';
-        n.appendChild(im);
-      }
-      document.getElementById('pubAskBox').classList.add('hidden');
-      const b = document.getElementById('pubBtn'); if (!b.disabled) b.textContent = pubBtnLabel();
+      pubMode = '';
+      document.getElementById('pubPreview').classList.toggle('hidden', !pubB64);
     }
 
     function pubPick(k) {
@@ -764,37 +730,40 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       } catch (e) { setMsg('pubMsg', 'warn', e.message); if (input) input.value = ''; }
     }
 
-    async function pubSubmit(asked) {
+    let pubCapAns = 0;
+    function pubCapNew() {
+      const x = 1 + Math.floor(Math.random() * 9), y = 1 + Math.floor(Math.random() * 9);
+      pubCapAns = x + y;
+      document.getElementById('pubCapQ').textContent = x + ' + ' + y + ' = ?';
+      document.getElementById('pubCap').value = '';
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pubCapNew); else pubCapNew();
+
+    async function pubSubmit() {
+      const name = document.getElementById('pubTypedName').value.trim(), place = document.getElementById('pubTypedPlace').value.trim();
+      if (!name) { setMsg('pubMsg', 'warn', 'കാവിന്റെ പേര് നൽകുക.'); return; }
       if (!pubB64) { setMsg('pubMsg', 'warn', 'ആദ്യം നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുക്കുക.'); return; }
       const confirmed = document.getElementById('pubConfirm').checked;
       if (pubDup && !confirmed) { setMsg('pubMsg', 'warn', 'ഇത് നേരത്തെ ലഭിച്ച നോട്ടീസ് ആണ്. വ്യത്യസ്തമാണെങ്കിൽ ടിക്ക് ചെയ്യുക.'); return; }
-      if (pubMode === 'update' && asked !== true) {
-        document.getElementById('pubAskBox').classList.remove('hidden');
-        document.getElementById('pubAskBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-      document.getElementById('pubAskBox').classList.add('hidden');
-      const submitType = pubMode === 'update' ? 'update' : 'new';
+      if (Number(document.getElementById('pubCap').value.trim()) !== pubCapAns) { setMsg('pubMsg', 'warn', 'സുരക്ഷാ പരിശോധനയിലെ ഉത്തരം ശരിയല്ല. വീണ്ടും ശ്രമിക്കുക.'); pubCapNew(); return; }
       const btn = document.getElementById('pubBtn');
       btn.disabled = true; btn.textContent = 'അയക്കുന്നു...';
       try {
         const r = await api('submit', {
           fileName: pubName, mimeType: pubMime, base64Data: pubB64, fileHash: pubHash,
-          matchedKavuId: pubKavu, submitType: submitType, isNewKavu: document.getElementById('pubNew').checked, confirmedDifferent: confirmed
+          matchedKavuId: '', submitType: 'new', isNewKavu: true, confirmedDifferent: confirmed,
+          typedKavuName: name, typedPlace: place
         });
         setMsg('pubMsg', 'ok', r.message || 'സമർപ്പിച്ചു.');
         document.getElementById('pubFile').value = '';
         document.getElementById('pubPreview').classList.add('hidden');
         document.getElementById('pubDupBox').classList.add('hidden');
-        document.getElementById('pubPicked').className = 'hidden';
-        document.getElementById('pubSearch').value = '';
-        document.getElementById('pubResults').innerHTML = '';
-        document.getElementById('pubNew').checked = false;
         document.getElementById('pubConfirm').checked = false;
-        pubB64 = ''; pubHash = ''; pubDup = null; pubKavu = ''; pubKavuObj = null;
-        pubShowWork();
+        document.getElementById('pubTypedName').value = ''; document.getElementById('pubTypedPlace').value = '';
+        pubB64 = ''; pubHash = ''; pubDup = null;
+        pubCapNew();
       } catch (e) { setMsg('pubMsg', 'warn', e.message); }
-      btn.disabled = false; pubRefreshView();
+      btn.disabled = false; btn.textContent = 'അയക്കുക';
     }
 
     /* ====================== ഏകീകൃത സമർപ്പണം: തിരയൽ + ജില്ല + പുതിയ കാവ് + ഫോട്ടോ ====================== */
