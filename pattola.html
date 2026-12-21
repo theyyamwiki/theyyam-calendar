@@ -172,8 +172,8 @@ function ls(op,k,v){try{return op==="g"?localStorage.getItem(k):localStorage.set
 var lang=ls("g","theyyam_lang")||(function(){try{return new URLSearchParams(location.search).get("lang")}catch(e){return null}})()||(function(){try{var n=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();return n.indexOf("ml")===0?"ml":n.indexOf("hi")===0?"hi":null}catch(e){return null}})()||"en";
 if(["en","ml","hi"].indexOf(lang)<0)lang="en";
 
-/* ===== ക്രമീകരണം: ചിത്രങ്ങൾ എല്ലാം പുതിയ webp റിപ്പോയിലെ pattola/ ഫോൾഡറിൽ നിന്ന് (IMG_REPO_BASE മുകളിലെ head-ൽ) ===== */
-function img(f){return /^https?:\/\//i.test(f)?f:IMG_REPO_BASE+"pattola/"+f}
+/* ===== ക്രമീകരണം: ചിത്രങ്ങൾ എല്ലാം ഈ റിപ്പോയിലെ pattola/ ഫോൾഡറിൽ നിന്ന് ===== */
+function img(f){return /^https?:\/\//i.test(f)?f:"pattola/"+f}
 var IMGS={ty:"theyyam.webp",kv:"kavu.webp"};
 
 var UI={
