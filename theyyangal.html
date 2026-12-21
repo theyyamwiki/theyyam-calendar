@@ -4,15 +4,21 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:10px;background:#f5efe0;font-family:"Manjari","Noto Sans Malayalam","Noto Sans Devanagari",sans-serif;line-height:1.6;color:#fff}
-.frame{max-width:900px;margin:auto;background:linear-gradient(180deg,#7a0000,#4a0000);border:8px double #ffd700;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.6)}
+.frame{max-width:1100px;margin:auto;background:linear-gradient(180deg,#7a0000,#4a0000);border:8px double #ffd700;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.6)}
 @media(max-width:520px){.frame{border-width:5px;padding:12px}}
 a{color:#ffd700}h1{margin:8px 0;text-align:center;font-size:2em;font-weight:900;text-shadow:2px 2px 8px #000}
 .lsw{display:flex;gap:6px;justify-content:center;margin:10px 0}.lsw button{flex:1;max-width:130px;background:#c9c9c9;color:#222;border:2px solid transparent;border-radius:8px;padding:5px;font:inherit;font-weight:700;cursor:pointer}.lsw button.on{background:#2e7d32;color:#fff;border-color:#a5d6a7}
 input{display:block;width:100%;padding:11px;border:2px solid #ffd700;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#000;margin:12px 0}
 .cnt{text-align:center;color:#ffd700;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.grid a{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(0,0,0,.35);border:1px solid #ffd700;border-radius:10px;padding:9px 12px;color:#fff;text-decoration:none;overflow-wrap:anywhere}
-.grid a:hover{background:rgba(255,215,0,.2)}.grid small{color:#ffd700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.grid a.card{display:flex;flex-direction:column;background:rgba(0,0,0,.35);border:1px solid #ffd700;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.card .tx{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1;gap:8px}
+.card h2{margin:0;font-size:1.4em;line-height:1.35;color:#fff}
+.card p{margin:0;font-size:1.05em;line-height:1.7;color:#f3e6c8;flex:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .btn{align-self:center;margin-top:6px;border:2px solid #ffd700;border-radius:20px;padding:7px 22px;color:#ffd700;font-weight:700}
+.card:hover .btn{background:#ffd700;color:#000}
+.grid a.card:hover{background:rgba(255,215,0,.15)}.grid small{color:#ffd700}
 .more{display:block;margin:14px auto;background:#ffd700;color:#000;border:0;border-radius:18px;padding:9px 22px;font:inherit;font-weight:700;cursor:pointer}
 </style></head><body><main class="frame">
 <a href="index.html" id="back"></a>
@@ -25,9 +31,9 @@ input{display:block;width:100%;padding:11px;border:2px solid #ffd700;border-radi
 </main>
 <script src="pages.js"></script>
 <script>
-var T={ml:{back:"← തെയ്യം കലണ്ടർ",h:"👹 തെയ്യങ്ങൾ",ph:"തെയ്യം തിരയുക (മലയാളം / English / Manglish)",n:"തെയ്യങ്ങൾ",ld:"ലോഡ് ചെയ്യുന്നു...",no:"ഒന്നും കണ്ടെത്തിയില്ല.",more:"കൂടുതൽ കാണിക്കുക",kv:"കാവ്"},
-en:{back:"← Theyyam Calendar",h:"👹 Theyyams",ph:"Search Theyyam (Malayalam / English / Manglish)",n:"Theyyams",ld:"Loading...",no:"Nothing found.",more:"Show more",kv:"kavus"},
-hi:{back:"← तेय्यम कैलेंडर",h:"👹 तेय्यम",ph:"तेय्यम खोजें (मलयालम / English / Manglish)",n:"तेय्यम",ld:"लोड हो रहा है...",no:"कुछ नहीं मिला।",more:"और दिखाएँ",kv:"काव"}};
+var T={ml:{back:"← തെയ്യം കലണ്ടർ",h:"👹 തെയ്യങ്ങൾ",ph:"തെയ്യം തിരയുക (മലയാളം / English / Manglish)",n:"തെയ്യങ്ങൾ",ld:"ലോഡ് ചെയ്യുന്നു...",no:"ഒന്നും കണ്ടെത്തിയില്ല.",more:"കൂടുതൽ കാണിക്കുക",kv:"കാവ്",vd:"വിവരങ്ങൾ കാണുക"},
+en:{back:"← Theyyam Calendar",h:"👹 Theyyams",ph:"Search Theyyam (Malayalam / English / Manglish)",n:"Theyyams",ld:"Loading...",no:"Nothing found.",more:"Show more",kv:"kavus",vd:"View Details"},
+hi:{back:"← तेय्यम कैलेंडर",h:"👹 तेय्यम",ph:"तेय्यम खोजें (मलयालम / English / Manglish)",n:"तेय्यम",ld:"लोड हो रहा है...",no:"कुछ नहीं मिला।",more:"और दिखाएँ",kv:"काव",vd:"विवरण देखें"}};
 var lang=(function(){try{return localStorage.getItem("theyyam_lang")}catch(e){return null}})()||"ml";if(!T[lang])lang="ml";
 function t(k){return T[lang][k]}
 /* മലയാളം → ലാറ്റിൻ (Manglish തിരയലിന്) */
@@ -39,21 +45,28 @@ function lat(s){s=String(s).replace(/ന്\u200d/g,"ൻ").replace(/ര്\u200d
  return e}
 function lnorm(s){return String(s||"").toLowerCase().replace(/zh/g,"l").replace(/sh/g,"s").replace(/th/g,"t").replace(/dh/g,"d").replace(/([bkgcjp])h/g,"$1").replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u").replace(/w/g,"v").replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1")}
 function isMl(s){return /[\u0D00-\u0D7F]/.test(s)}
-var L=[],shown=60,qv=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,60);
+var RAW="https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/";
+function v(o,k){return String(o&&o[k]||"").trim()}
+function pic(u){u=String(u||"").trim();if(!u)return"";var m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w600":safeUrl(u)}
+function pk(o,b){if(!o)return"";var ks=lang==="hi"?["_h","_e"]:lang==="en"?["_e"]:[];for(var i=0;i<ks.length;i++){var a=v(o,b+ks[i]);if(a)return a}return v(o,b)}
+function snip(x){var s=(pk(x.I,"story_puravriththam1")||x.st||"").replace(/\s+/g," ").trim();return s.length>170?s.slice(0,170).replace(/\s+\S*$/,"")+"…":s}
+function idx(rows){var m={};rows.forEach(function(r){[r.theyyam_name,r.theyyam_name_e,r.theyyam].forEach(function(n){if(n){var k=norm(n);if(!m[k])m[k]=r}})});return m}
+function ldU(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(x.replace(/^\uFEFF/,""),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
+var L=[],shown=24,qv=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,60);
 function nm(x){return lang==="hi"?(x.h||x.e||x.ml):lang==="en"?(x.e||x.ml):x.ml}
 function render(){document.documentElement.lang=lang;$("back").textContent=t("back");$("h").textContent=t("h");$("q").placeholder=t("ph");$("more").textContent=t("more");
  var lw=$("lsw");lw.innerHTML="";[["en","English"],["hi","हिन्दी"],["ml","മലയാളം"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];b.className=x[0]===lang?"on":"";b.onclick=function(){lang=x[0];try{localStorage.setItem("theyyam_lang",lang)}catch(e){}render()};lw.appendChild(b)});
  var q=$("q").value.trim(),f=L;
  if(q){var m=isMl(q),qn=m?norm(q):lnorm(q);f=L.filter(function(x){return m?x.nk.indexOf(qn)>-1:(x.lk.indexOf(qn)>-1||lnorm(x.e).indexOf(qn)>-1)})}
  $("cnt").textContent=L.length?f.length+" "+t("n"):t("ld");
- $("g").innerHTML=f.slice(0,shown).map(function(x){return'<a href="'+esc(tyLink(x.ml))+'"><span>'+esc(nm(x))+"</span><small>"+x.c+" "+esc(t("kv"))+"</small></a>"}).join("")||(L.length?"<p>"+esc(t("no"))+"</p>":"");
+ $("g").innerHTML=f.slice(0,shown).map(function(x){return'<a class="card" href="'+esc(tyLink(x.ml))+'"><img src="'+esc(x.img||"theyyam-header.jpg")+'" alt="'+esc(nm(x))+'" loading="lazy" onerror="this.onerror=null;this.src=\'theyyam-header.jpg\'"><div class="tx"><h2>'+esc(nm(x))+"</h2><p>"+esc(snip(x))+"</p><small>"+x.c+" "+esc(t("kv"))+'</small><span class="btn">'+esc(t("vd"))+"</span></div></a>"}).join("")||(L.length?"<p>"+esc(t("no"))+"</p>":"");
  $("more").hidden=f.length<=shown}
-$("q").oninput=function(){shown=60;render()};$("more").onclick=function(){shown+=120;render()};
+$("q").oninput=function(){shown=24;render()};$("more").onclick=function(){shown+=24;render()};
 $("q").value=qv;render();
 function isYes(r){return /^(yes|y|confirmed|true)$/i.test(String(r&&r.status||"").trim())}
-csv("data.csv").then(function(rows){var m=new Map();
+Promise.all([csv("data.csv"),ldU(RAW+"theyyam_info.csv"),ldU(RAW+"theyyam_photos.csv"),csv("theyyam_stories.csv").catch(function(){return[]})]).then(function(a){var rows=a[0],ii=idx(a[1]),pp=idx(a[2].filter(function(r){return v(r,"image_url")})),ss=idx(a[3].filter(function(r){return v(r,"story")}));var m=new Map();
  /* തെയ്യം ലിസ്റ്റ്: status = yes ആയ കാവുകളിലെ theyyam_list-ൽ നിന്ന് മാത്രം */
  rows.forEach(function(r){if(!isYes(r))return;var ml=tyList(r.theyyam_list),e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h),id=String(r.kavu_id||"").trim();
   ml.forEach(function(n,i){var k=norm(n);if(!k)return;var x=m.get(k);if(!x){x={ml:n,e:e.length===ml.length?e[i]:"",h:h.length===ml.length?h[i]:"",nk:k,lk:lnorm(lat(n)),ids:{}};m.set(k,x)}if(id)x.ids[id]=1})});
- L=Array.from(m.values()).map(function(x){x.c=Object.keys(x.ids).length;return x}).sort(function(a,b){return a.ml.localeCompare(b.ml,"ml")});render()}).catch(function(){$("cnt").textContent="!"});
+ L=Array.from(m.values()).map(function(x){x.c=Object.keys(x.ids).length;var k=x.nk,k2=norm(x.e||"");x.I=ii[k]||ii[k2]||{};var ph=pp[k]||pp[k2];x.img=pic(v(x.I,"image1"))||(ph?pic(v(ph,"image_url")):"");var sr=ss[k]||ss[k2];x.st=sr?v(sr,"story"):"";return x}).sort(function(a,b){return a.ml.localeCompare(b.ml,"ml")});render()}).catch(function(){$("cnt").textContent="!"});
 </script></body></html>
