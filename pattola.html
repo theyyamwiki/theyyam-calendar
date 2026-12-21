@@ -173,7 +173,7 @@ var lang=ls("g","theyyam_lang")||(function(){try{return new URLSearchParams(loca
 if(["en","ml","hi"].indexOf(lang)<0)lang="en";
 
 /* ===== ക്രമീകരണം: ചിത്രങ്ങൾ എല്ലാം പുതിയ webp റിപ്പോയിലെ pattola/ ഫോൾഡറിൽ നിന്ന് (IMG_REPO_BASE മുകളിലെ head-ൽ) ===== */
-function img(f){return IMG_REPO_BASE+"pattola/"+f}
+function img(f){return /^https?:\/\//i.test(f)?f:IMG_REPO_BASE+"pattola/"+f}
 var IMGS={ty:"theyyam.webp",kv:"kavu.webp"};
 
 var UI={
@@ -231,6 +231,25 @@ function setLang(l){lang=l;ls("s","theyyam_lang",l);render()}
 $("langBtnEn").onclick=function(){setLang("en")};
 $("langBtnMl").onclick=function(){setLang("ml")};
 $("langBtnHi").onclick=function(){setLang("hi")};
+/* ===== ഷീറ്റിൽ നിന്ന് (home_menu.csv, featured_theyyam.csv, featured_kavu.csv) ===== ശൂന്യം / പിഴവ് ആണെങ്കിൽ മുകളിലെ ഡിഫോൾട്ട് ലിസ്റ്റ് തുടരും */
+var RAWT="https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/";
+function pCsv(f){return fetch(RAWT+f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){
+ x=String(x||"").replace(/^\uFEFF/,"");var rows=[],row=[],c="",q=false,i;
+ for(i=0;i<x.length;i++){var ch=x[i];
+  if(q){if(ch==='"'){if(x[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===","){row.push(c);c=""}
+  else if(ch==="\n"){row.push(c.replace(/\r$/,""));rows.push(row);row=[];c=""}else c+=ch}
+ if(c||row.length){row.push(c.replace(/\r$/,""));rows.push(row)}
+ if(rows.length<2)return[];var h=rows[0].map(function(s){return s.trim()});
+ return rows.slice(1).filter(function(r){return r.some(function(s){return s.trim()})}).map(function(r){var o={};h.forEach(function(k,j){o[k]=(r[j]||"").trim()});return o})
+ }).then(function(L){return L.filter(function(r){return r.label_ml&&String(r.show||"yes").toLowerCase()!=="no"}).sort(function(a,b){return (parseFloat(a.order)||999)-(parseFloat(b.order)||999)})}).catch(function(){return[]})}
+function pLink(l){l=String(l||"").trim();if(!l)return null;if(/^kav_\d+$/i.test(l))return "kavukal.html?k="+l;if(/^ty:/i.test(l))return ty(l.slice(3).trim());return l}
+function pNames(r){return [r.label_ml,r.label_en||r.label_ml,r.label_hi||r.label_en||r.label_ml]}
+Promise.all([pCsv("home_menu.csv"),pCsv("featured_theyyam.csv"),pCsv("featured_kavu.csv")]).then(function(a){
+ if(a[0].length)CATS=a[0].map(function(r){return pNames(r).concat([r.color||"#b71c1c",pLink(r.link)])});
+ if(a[1].length)SPTY=a[1].map(function(r){return pNames(r).concat([r.image||"",pLink(r.link)])});
+ if(a[2].length)SPKV=a[2].map(function(r){return pNames(r).concat([r.image||"",pLink(r.link)])});
+ render()});
 render();
 })();
 </script>
