@@ -65,7 +65,8 @@ function filled(e){return Object.keys(e).filter(function(k){return v(e,k)}).leng
 function firstLetter(n){return(Array.from(n)[0]||"#").toUpperCase()}
 
 var D=null;
-Promise.all([load("data.csv"),load("kavu_info.csv"),load("theyyam_photos.csv"),load("theyyam_stories.csv")]).then(function(r){
+var RAWT="https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/";
+Promise.all([load("data.csv"),load("kavu_info.csv"),load(RAWT+"theyyam_photos.csv"),load("theyyam_stories.csv")]).then(function(r){
 var g=new Map();
 r[0].forEach(function(e){var n=v(e,"kavu_name");if(!n)return;
  var id=v(e,"kavu_id"),key=id?"id:"+id:"n:"+norm(n)+"|"+norm(v(e,"place")),
@@ -96,9 +97,10 @@ function render(){
  if(!D){P.textContent=t("loading");return}
  var COL=new Intl.Collator(lang);
  D.kept.forEach(function(o){o.name=sd(L(o.e,"kavu_name")||o.raw);o.ch=firstLetter(o.name)});
- var all=D.kept.slice().sort(function(a,b){return COL.compare(a.name,b.name)});all.forEach(function(o,i){o.no=i+1});
+ var all=D.kept.slice().sort(function(a,b){return COL.compare(a.name,b.name)});/* ലിസ്റ്റിൽ status = yes ആയ കാവുകൾ മാത്രം; ഓരോ കാവിന്റെ പേജ് (?k=) പഴയതുപോലെ തുറക്കും (ഗൂഗിൾ ഇൻഡക്സ് പോകാതിരിക്കാൻ) */
+ var pub=all.filter(function(o){return o.conf}),rest=all.filter(function(o){return!o.conf});pub.concat(rest).forEach(function(o,i){o.no=i+1});
  var q=new URLSearchParams(location.search),k=q.get("k"),one=k&&(D.byKey.get(k)||D.byKey.get("id:"+k));
- if(one)detail(one,P,F,t("total")+" : "+all.length+(D.stories?"  |  "+t("stories")+" : "+D.stories:""),q);else list(all,P,q,COL)}
+ if(one)detail(one,P,F,t("total")+" : "+pub.length+(D.stories?"  |  "+t("stories")+" : "+D.stories:""),q);else list(pub,P,q,COL)}
 
 function list(all,P,params,COL){
  var letters=[];all.forEach(function(o){if(letters.indexOf(o.ch)<0)letters.push(o.ch)});letters.sort(function(a,b){return COL.compare(a,b)});

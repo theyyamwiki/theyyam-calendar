@@ -50,8 +50,10 @@ function render(){document.documentElement.lang=lang;$("back").textContent=t("ba
  $("more").hidden=f.length<=shown}
 $("q").oninput=function(){shown=60;render()};$("more").onclick=function(){shown+=120;render()};
 $("q").value=qv;render();
+function isYes(r){return /^(yes|y|confirmed|true)$/i.test(String(r&&r.status||"").trim())}
 csv("data.csv").then(function(rows){var m=new Map();
- rows.forEach(function(r){var ml=tyList(r.theyyam_list),e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h),id=String(r.kavu_id||"").trim();
+ /* തെയ്യം ലിസ്റ്റ്: status = yes ആയ കാവുകളിലെ theyyam_list-ൽ നിന്ന് മാത്രം */
+ rows.forEach(function(r){if(!isYes(r))return;var ml=tyList(r.theyyam_list),e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h),id=String(r.kavu_id||"").trim();
   ml.forEach(function(n,i){var k=norm(n);if(!k)return;var x=m.get(k);if(!x){x={ml:n,e:e.length===ml.length?e[i]:"",h:h.length===ml.length?h[i]:"",nk:k,lk:lnorm(lat(n)),ids:{}};m.set(k,x)}if(id)x.ids[id]=1})});
  L=Array.from(m.values()).map(function(x){x.c=Object.keys(x.ids).length;return x}).sort(function(a,b){return a.ml.localeCompare(b.ml,"ml")});render()}).catch(function(){$("cnt").textContent="!"});
 </script></body></html>

@@ -88,9 +88,12 @@ function render(){document.documentElement.lang=lang;
 render();
 if(name){uploadForm($("up"),"theyyam",{theyyamName:name});
  var ld=function(f){return csv(f).catch(function(){return[]})};
- Promise.all([ld("data.csv"),ld("theyyam_info.csv"),ld("theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name)]).then(function(a){
+ function isYes(r){return /^(yes|y|confirmed|true)$/i.test(String(r&&r.status||"").trim())}
+ var RAW="https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/";
+function ldU(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(x.replace(/^\uFEFF/,""),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
+ Promise.all([ld("data.csv"),ldU(RAW+"theyyam_info.csv"),ldU(RAW+"theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name)]).then(function(a){
   var seenK={},kv=[],ne="",nh="";
-  a[0].forEach(function(r){var ml=tyList(r.theyyam_list),i=ml.findIndex(function(n){return norm(n)===nk});if(i<0)return;
+  a[0].forEach(function(r){if(!isYes(r))return;var ml=tyList(r.theyyam_list),i=ml.findIndex(function(n){return norm(n)===nk});if(i<0)return;
    var e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h);if(!ne&&e.length===ml.length)ne=e[i];if(!nh&&h.length===ml.length)nh=h[i];
    var id=v(r,"kavu_id");if(id&&!seenK[id]){seenK[id]=1;kv.push(r)}});
   var st=a[3].filter(function(r){return v(r,"story")&&same(r)})[0];
