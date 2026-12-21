@@ -151,8 +151,8 @@ body{font-family:'Noto Sans Malayalam','Noto Sans Devanagari','Nirmala UI','Kart
 </style>
 <body>
 <div class="container">
-<div class="header-red-section"><div class="lang-card"><div class="lang-title"><span>🌐</span><span>ഭാഷ തിരഞ്ഞെടുക്കുക</span><span class="lang-dot">•</span><span>भाषा चुनें</span><span class="lang-dot">•</span><span>Select Language</span></div><div class="lang-pill-group" role="group" aria-label="Language switcher"><button id="langBtnEn" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>English</span></button><button id="langBtnHi" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>हिन्दी</span></button><button id="langBtnMl" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>മലയാളം</span></button></div></div><div class="main-banner"><img id="mainBannerImage" src="https://raw.githubusercontent.com/theyyamwiki/setting/main/hed-mal.webp" alt="Theyyam Calendar" class="banner-image"></div><div class="top-nav-bar" id="topNavBar"><a class="top-nav-block nav-wiki" href="https://theyyamwiki.miraheze.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i><span id="navWikiText"></span></a><a class="top-nav-block nav-about" href="about.html"><i class="fas fa-info-circle"></i><span id="navAboutText"></span></a><a class="top-nav-block nav-contact" href="contact.html"><i class="fas fa-envelope"></i><span id="navContactText"></span></a><a class="top-nav-block nav-contribute" href="contribute.html"><i class="fas fa-hands-helping"></i><span id="navContributeText"></span></a></div></div>
-<a class="pt-back" href="index-new.html">← <span id="ptBack"></span></a>
+<div class="header-red-section"><div class="lang-card"><div class="lang-title"><span>🌐</span><span>ഭാഷ തിരഞ്ഞെടുക്കുക</span><span class="lang-dot">•</span><span>भाषा चुनें</span><span class="lang-dot">•</span><span>Select Language</span></div><div class="lang-pill-group" role="group" aria-label="Language switcher"><button id="langBtnEn" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>English</span></button><button id="langBtnHi" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>हिन्दी</span></button><button id="langBtnMl" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>മലയാളം</span></button></div></div><div class="main-banner"><img id="mainBannerImage" src="https://raw.githubusercontent.com/theyyamwiki/setting/main/hed-mal.webp" alt="Theyyam Calendar" class="banner-image"></div><div class="top-nav-bar" id="topNavBar"><a class="top-nav-block nav-about" href="about.html"><i class="fas fa-info-circle"></i><span id="navAboutText"></span></a><a class="top-nav-block nav-contact" href="contact.html"><i class="fas fa-envelope"></i><span id="navContactText"></span></a><a class="top-nav-block nav-contribute" href="contribute.html"><i class="fas fa-hands-helping"></i><span id="navContributeText"></span></a></div></div>
+<a class="pt-back" href="index.html">← <span id="ptBack"></span></a>
 <h1 class="pt-pagetitle" id="ptPageTitle"></h1>
 <div class="pt-row">
   <a class="pt-card" href="theyyangal.html"><div class="pt-circle" id="ptCircleTy"></div><div class="pt-label r" id="ptLblTy"></div></a>
@@ -161,7 +161,7 @@ body{font-family:'Noto Sans Malayalam','Noto Sans Devanagari','Nirmala UI','Kart
 <div class="pt-cats" id="ptCats"></div>
 <section class="pt-sec red"><h2 id="ptSpTyH"></h2><div class="pt-grid" id="ptSpTy"></div></section>
 <section class="pt-sec green"><h2 id="ptSpKvH"></h2><div class="pt-grid" id="ptSpKv"></div></section>
-<div style="text-align:center;margin:14px 0 4px"><a class="pt-back" href="index-new.html">← <span id="ptBack2"></span></a></div>
+<div style="text-align:center;margin:14px 0 4px"><a class="pt-back" href="index.html">← <span id="ptBack2"></span></a></div>
 </div>
 <script>
 (function(){
@@ -169,11 +169,9 @@ function ls(op,k,v){try{return op==="g"?localStorage.getItem(k):localStorage.set
 var lang=ls("g","theyyam_lang")||(function(){try{return new URLSearchParams(location.search).get("lang")}catch(e){return null}})()||(function(){try{var n=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();return n.indexOf("ml")===0?"ml":n.indexOf("hi")===0?"hi":null}catch(e){return null}})()||"en";
 if(["en","ml","hi"].indexOf(lang)<0)lang="en";
 
-var WIKI="https://theyyamwiki.miraheze.org/wiki/";
-/* ചിത്രങ്ങൾ: വിക്കിയിൽ അപ്‌ലോഡ് ചെയ്ത ഫയൽ പേരുകൾ. webp ആക്കിയാൽ ഇവിടെ പേര് മാറ്റിയാൽ മതി */
+/* ചിത്രങ്ങൾ: റിപ്പോയിലെ pattola/ ഫോൾഡർ */
 var IMGS={ty:"Theyyanganewl.png",kv:"Kavukalnew.png"};
-function img(n,w){return "https://theyyamwiki.miraheze.org/wiki/Special:FilePath/"+encodeURIComponent(n)+"?width="+w}
-function wl(t){return WIKI+encodeURIComponent(t.replace(/ /g,"_"))}
+function img(n){return "pattola/"+encodeURIComponent(n)}
 
 var UI={
  ml:{title:"ചായില്യം പട്ടോല",back:"തെയ്യം കലണ്ടറിലേക്ക്",ty:"തെയ്യങ്ങൾ",kv:"കാവുകൾ",spTy:"പ്രത്യേക തെയ്യങ്ങൾ",spKv:"പ്രത്യേക കാവുകൾ",nav:["തെയ്യം വിക്കി","ഞങ്ങളെക്കുറിച്ച്","ബന്ധപ്പെടുക","സഹകരിക്കൂ"]},
@@ -202,7 +200,7 @@ var SPKV=[
 var li={ml:0,en:1,hi:2};
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
-function items(list){return list.map(function(r){var nm=lang==="ml"?r[0]:lang==="en"?r[1]:r[2];return '<a class="pt-item" href="'+wl(r[0])+'" target="_blank" rel="noopener noreferrer"><span class="pt-ph"><img loading="lazy" src="'+img(r[3],180)+'" alt="'+esc(nm)+'"></span><span class="pt-nm">'+esc(nm)+'</span></a>'}).join("")}
+function items(list){return list.map(function(r){var nm=lang==="ml"?r[0]:lang==="en"?r[1]:r[2];return '<div class="pt-item"><span class="pt-ph"><img loading="lazy" src="'+img(r[3])+'" alt="'+esc(nm)+'"></span><span class="pt-nm">'+esc(nm)+'</span></div>'}).join("")}
 function render(){
  var u=UI[lang];
  document.documentElement.lang=lang;
@@ -210,12 +208,12 @@ function render(){
  var B={en:"hed-eng",ml:"hed-mal",hi:"hed-hi"};
  $("mainBannerImage").src="https://raw.githubusercontent.com/theyyamwiki/setting/main/"+B[lang]+".webp";
  [["langBtnEn","en"],["langBtnMl","ml"],["langBtnHi","hi"]].forEach(function(p){var b=$(p[0]);b.setAttribute("aria-pressed",String(p[1]===lang));b.classList.toggle("active",p[1]===lang)});
- $("navWikiText").textContent=u.nav[0];$("navAboutText").textContent=u.nav[1];$("navContactText").textContent=u.nav[2];$("navContributeText").textContent=u.nav[3];
+ $("navAboutText").textContent=u.nav[1];$("navContactText").textContent=u.nav[2];$("navContributeText").textContent=u.nav[3];
  $("ptBack").textContent=u.back;$("ptBack2").textContent=u.back;$("ptPageTitle").textContent=u.title;
  $("ptLblTy").textContent=u.ty;$("ptLblKv").textContent=u.kv;
- $("ptCircleTy").innerHTML='<img src="'+img(IMGS.ty,520)+'" alt="'+esc(u.ty)+'">';
- $("ptCircleKv").innerHTML='<img src="'+img(IMGS.kv,520)+'" alt="'+esc(u.kv)+'">';
- $("ptCats").innerHTML=CATS.map(function(c){return '<a class="pt-chip" style="background:'+c[3]+'" href="'+wl("Category:"+c[0])+'" target="_blank" rel="noopener noreferrer">'+esc(c[li[lang]])+'</a>'}).join("");
+ $("ptCircleTy").innerHTML='<img src="'+img(IMGS.ty)+'" alt="'+esc(u.ty)+'">';
+ $("ptCircleKv").innerHTML='<img src="'+img(IMGS.kv)+'" alt="'+esc(u.kv)+'">';
+ $("ptCats").innerHTML=CATS.map(function(c){return '<span class="pt-chip" style="background:'+c[3]+'">'+esc(c[li[lang]])+'</span>'}).join("");
  $("ptSpTyH").textContent=u.spTy;$("ptSpKvH").textContent=u.spKv;
  $("ptSpTy").innerHTML=items(SPTY);$("ptSpKv").innerHTML=items(SPKV);
 }
