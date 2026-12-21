@@ -184,10 +184,11 @@ var UI={
 /* ലിങ്ക് null ആണെങ്കിൽ "ഉടൻ വരുന്നു" സന്ദേശം കാണിക്കും. പേജ് തയ്യാറാകുമ്പോൾ ലിങ്ക് ഇവിടെ ചേർത്താൽ മതി */
 /* [ml പേര്, en, hi, നിറം, ലിങ്ക്] */
 var CATS=[
- ["ആമുഖം","Introduction","परिचय","#ad1457",null],["കോലക്കാർ","Kolakkar","कोलक्कार","#b71c1c",null],["വാദ്യങ്ങൾ","Instruments","वाद्य","#2e7d32",null],["തോറ്റങ്ങൾ","Thottangal","तोट्टंगल","#6a1b9a",null],
- ["മുഖത്തെഴുത്ത്","Mukhathezhuthu","मुखत्तेऴुत्तु","#b71c1c",null],["അണിയലങ്ങൾ","Aniyalangal","अणियलंगल","#b71c1c",null],["കോമരങ്ങൾ","Komarangal","कोमरंगल","#b71c1c",null],["തിരുവായുധങ്ങൾ","Thiruvayudhangal","तिरुवायुधंगल","#b71c1c",null],
- ["തെയ്യം സാഹിത്യം","Theyyam Literature","तेय्यम साहित्य","#6a1b9a",null],["സ്വരൂപങ്ങൾ","Swaroopangal","स्वरूपंगल","#ad1457",null],["അവാർഡുകൾ","Awards","पुरस्कार","#ad1457",null],["ചടങ്ങുകൾ","Chadangukal","चडङ्ङुकल","#b71c1c",null]
+ ["ആമുഖം","Introduction","परिचय","#ad1457","generic/aamukham.html"],["കോലക്കാർ","Kolakkar","कोलक्कार","#b71c1c","generic/kolakkar.html"],["വാദ്യങ്ങൾ","Instruments","वाद्य","#2e7d32","generic/vadyam.html"],["തോറ്റങ്ങൾ","Thottangal","तोट्टंगल","#6a1b9a","generic/thottam.html"],
+ ["മുഖത്തെഴുത്ത്","Mukhathezhuthu","मुखत्तेऴुत्तु","#b71c1c","generic/mukhathezhuth.html"],["അണിയലങ്ങൾ","Aniyalangal","अणियलंगल","#b71c1c","generic/aniyalam.html"],["കോമരങ്ങൾ","Komarangal","कोमरंगल","#b71c1c","generic/komaram.html"],["തിരുവായുധങ്ങൾ","Thiruvayudhangal","तिरुवायुधंगल","#b71c1c","generic/thiruvayudham.html"],
+ ["തെയ്യം സാഹിത്യം","Theyyam Literature","तेय्यम साहित्य","#6a1b9a","generic/sahithyam.html"],["സ്വരൂപങ്ങൾ","Swaroopangal","स्वरूपंगल","#ad1457","generic/swaroopam.html"],["അവാർഡുകൾ","Awards","पुरस्कार","#ad1457","generic/awards.html"],["ചടങ്ങുകൾ","Chadangukal","चडङ्ङुकल","#b71c1c","generic/chadangukal.html"]
 ];
+var DEFSL=["aamukham", "kolakkar", "vadyam", "thottam", "mukhathezhuth", "aniyalam", "komaram", "thiruvayudham", "sahithyam", "swaroopam", "awards", "chadangukal"];
 function ty(n){return "theyyam.html?name="+encodeURIComponent(n)}
 /* [ml, en, hi, ചിത്രം (pattola/ ഫോൾഡർ), ലിങ്ക്] */
 var SPTY=[
@@ -246,7 +247,7 @@ function pCsv(f){return fetch(RAWT+f+"?_="+Date.now()).then(function(r){return r
 function pLink(l){l=String(l||"").trim();if(!l)return null;if(/^kav_\d+$/i.test(l))return "kavukal.html?k="+l;if(/^ty:/i.test(l))return ty(l.slice(3).trim());return l}
 function pNames(r){return [r.label_ml,r.label_en||r.label_ml,r.label_hi||r.label_en||r.label_ml]}
 Promise.all([pCsv("home_menu.csv"),pCsv("featured_theyyam.csv"),pCsv("featured_kavu.csv")]).then(function(a){
- if(a[0].length)CATS=a[0].map(function(r){return pNames(r).concat([r.color||"#b71c1c",pLink(r.link)])});
+ if(a[0].length)CATS=a[0].map(function(r){var d=DEFSL[(parseInt(r.order,10)||0)-1];return pNames(r).concat([r.color||"#b71c1c",pLink(r.link)||(d?"generic/"+d+".html":null)])});
  if(a[1].length)SPTY=a[1].map(function(r){return pNames(r).concat([r.image||"",pLink(r.link)])});
  if(a[2].length)SPKV=a[2].map(function(r){return pNames(r).concat([r.image||"",pLink(r.link)])});
  render()});
