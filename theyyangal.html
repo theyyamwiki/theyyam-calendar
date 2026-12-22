@@ -59,7 +59,7 @@ var L=[],page=1,qv=(new URLSearchParams(location.search).get("q")||"").trim().sl
 try{var sv=JSON.parse(sessionStorage.getItem("tyl")||"null");if(sv&&!qv){qv=sv.q||"";page=sv.p||1}else if(sv&&sv.q===qv){page=sv.p||1}}catch(e){}
 function pgHtml(p,n){return'<button type="button" data-d="-1"'+(p<=1?" disabled":"")+">"+esc(t("prev"))+"</button><span>"+p+" / "+n+'</span><button type="button" data-d="1"'+(p>=n?" disabled":"")+">"+esc(t("next"))+"</button>"}
 function card(x){var lk=esc(tyLink(x.ml)),d=ex(pk(x.I,"story_puravriththam1"))||ex(pk(x.I,"beliefs"));
- return'<div class="cd"><a class="im" href="'+lk+'">'+(x.img?'<img loading="lazy" alt="" src="'+esc(x.img)+'">':"👹")+'</a><div class="tx"><h3><a href="'+lk+'">'+esc(nm(x))+"</a></h3><small>"+x.c+" "+esc(t("kv"))+"</small>"+
+ return'<div class="cd"><a class="im'+(x.img?'':' lz')+'" data-n="'+esc(x.ml)+'" href="'+lk+'">'+(x.img?'<img loading="lazy" alt="" src="'+esc(x.img)+'">':"👹")+'</a><div class="tx"><h3><a href="'+lk+'">'+esc(nm(x))+"</a></h3><small>"+x.c+" "+esc(t("kv"))+"</small>"+
   (x.al.length?'<p class="al">'+esc(t("al")+x.al.slice(0,4).join(", "))+"</p>":"")+'<p class="ds'+(d?"":" no")+'">'+esc(d||t("nod"))+'</p><a class="bt" href="'+lk+'">'+esc(t("more"))+"</a></div></div>"}
 function render(){document.documentElement.lang=lang;$("back").textContent=t("back");$("h").textContent=t("h");$("q").placeholder=t("ph");
  var lw=$("lsw");lw.innerHTML="";[["en","English"],["hi","हिन्दी"],["ml","മലയാളം"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];b.className=x[0]===lang?"on":"";b.onclick=function(){lang=x[0];try{localStorage.setItem("theyyam_lang",lang)}catch(e){}render()};lw.appendChild(b)});
@@ -69,7 +69,15 @@ function render(){document.documentElement.lang=lang;$("back").textContent=t("ba
  $("cnt").textContent=L.length?f.length+" "+t("n"):t("ld");
  $("g").innerHTML=f.slice((page-1)*ps,page*ps).map(card).join("")||(L.length?"<p>"+esc(t("no"))+"</p>":"");
  var ph=f.length>ps?pgHtml(page,n):"";$("pgT").innerHTML=ph;$("pgB").innerHTML=ph;
- try{sessionStorage.setItem("tyl",JSON.stringify({q:q,p:page}))}catch(e){}}
+ try{sessionStorage.setItem("tyl",JSON.stringify({q:q,p:page}))}catch(e){}
+ fillPics()}
+/* അപ്‌ലോഡ് ചെയ്ത (അംഗീകരിച്ച) ഫോട്ടോ: കാണുന്ന കാർഡുകൾക്ക് മാത്രം എടുക്കും */
+var UP={};try{UP=JSON.parse(sessionStorage.getItem("tyup")||"{}")}catch(e){}
+function setPic(a,u){if(u&&a.classList.contains("lz")){a.classList.remove("lz");a.innerHTML='<img alt="" src="'+esc(u)+'">'}}
+function fillPics(){var as=document.querySelectorAll("#g .im.lz");Array.prototype.forEach.call(as,function(a){var n=a.getAttribute("data-n");
+ if(UP[n]!==undefined){setPic(a,UP[n]);return}
+ loadPhotos("theyyam",n).then(function(d){var f=(d&&d.photos||[])[0],u=f&&safeUrl(f.url)||"";UP[n]=u;try{sessionStorage.setItem("tyup",JSON.stringify(UP))}catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll("#g .im.lz"),function(b){if(b.getAttribute("data-n")===n)setPic(b,u)})})})}
 $("q").oninput=function(){page=1;render()};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-d]");if(!b||b.disabled)return;page+=parseInt(b.getAttribute("data-d"),10);render();window.scrollTo({top:0,behavior:"smooth"})});
 $("q").value=qv;render();
