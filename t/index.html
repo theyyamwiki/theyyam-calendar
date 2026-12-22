@@ -40,6 +40,12 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px
 <p><button id="go">വിവരങ്ങൾ അയക്കുക</button></p><div class="msg" id="msg" role="status"></div></div>
 <div class="box"><h3>3. ഫോട്ടോ ചേർക്കുക</h3><p><button type="button" id="pi">ക്ലിപ്ബോർഡിലെ ചിത്രം പേസ്റ്റ് ചെയ്യുക</button></p><div class="msg" id="pm" role="status"></div><div id="up"></div></div>
 </div>
+<p><button type="button" id="am_open">അഡ്മിൻ അംഗീകാരം</button></p>
+<div class="box hid" id="admin"><h3>അഡ്മിൻ അംഗീകാരം</h3>
+<label>അഡ്മിൻ പിൻ<input type="password" id="pin" autocomplete="off"></label>
+<p><button type="button" id="load">പെൻഡിംഗ് കാണുക</button> <button type="button" id="exp">വിവരം സൈറ്റിലേക്ക് വീണ്ടും അയക്കുക</button></p>
+<input type="search" id="pf" placeholder="തെയ്യത്തിന്റെ പേര് തിരയുക" aria-label="പെൻഡിംഗ് തിരയൽ">
+<div class="msg" id="adm" role="status"></div><div id="list"></div></div>
 </main>
 <script src="../pages.js"></script>
 <script>
@@ -108,4 +114,33 @@ Promise.all([csv("../data.csv").catch(function(){return[]}),csv("https://raw.git
  L=Array.from(m.values()).sort(function(x,y){return x.ml.localeCompare(y.ml,"ml")});INFO=a[1];
  var p=(new URLSearchParams(location.search).get("name")||"").trim().slice(0,80);if(p)pick(p)});
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+<script>
+(function(){
+var el=function(i){return document.getElementById(i)};
+function msg(t,ok){el("adm").textContent=t;el("adm").className="msg "+(ok?"ok":"err")}
+function cfg(){if(typeof THEYYAM_API_URL!=="undefined")return Promise.resolve();
+ return new Promise(function(res,rej){var c=document.createElement("script");c.src="../s/config.js";c.onload=res;c.onerror=function(){rej(new Error("config.js കിട്ടിയില്ല"))};document.head.appendChild(c)})}
+function api(action,extra){return cfg().then(function(){return fetch(THEYYAM_API_URL,{method:"POST",body:JSON.stringify(Object.assign({action:action,pin:el("pin").value.trim()},extra||{}))})})
+ .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"പിഴവ്");return j.data})}
+function add(p,tag,text){var x=document.createElement(tag);if(text!==undefined)x.textContent=text;p.appendChild(x);return x}
+function card(title,row,action){var c=add(el("list"),"div");c.className="box";c.dataset.name=title;add(c,"h3",title);
+ c.foot=function(){[["അംഗീകരിക്കുക",true],["നിരസിക്കുക",false]].forEach(function(o){var b=add(c,"button",o[0]);b.type="button";b.style.marginRight="8px";
+  b.onclick=function(){if(!o[1]&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="ഉറപ്പാണോ? വീണ്ടും അമർത്തുക";return}
+   var all=c.querySelectorAll("button");all.forEach(function(x){x.disabled=true});msg("ചെയ്യുന്നു...",true);
+   api(action,{rowIndex:row,approve:o[1]}).then(function(){c.remove();msg(o[1]?"അംഗീകരിച്ചു.":"നിരസിച്ചു.",true)})
+   .catch(function(e){msg(e.message);all.forEach(function(x){x.disabled=false})})}})};
+ return c}
+function load(){el("list").textContent="";msg("ലോഡ് ചെയ്യുന്നു...",true);
+ Promise.all([api("getPendingTheyyamInfo"),api("getPendingPhotos")]).then(function(a){
+  a[0].forEach(function(r){var c=card(r.theyyam_name,r.rowIndex,"decideTheyyamInfo");if(r.credit)add(c,"div","അയച്ചത്: "+r.credit);
+   Object.keys(r.fields).forEach(function(k){add(c,"label",k);if(r.current[k])add(c,"div","പഴയത്: "+r.current[k]).style.opacity=".65";add(c,"div","പുതിയത്: "+r.fields[k]).style.whiteSpace="pre-wrap"});c.foot()});
+  a[1].forEach(function(r){var c=card(r.title,r.rowIndex,"decidePhoto");var i=add(c,"img");i.src="data:"+r.mime+";base64,"+r.base64;i.alt=r.title;i.style.cssText="max-width:100%;display:block;margin-bottom:8px";if(r.credit)add(c,"div","കടപ്പാട്: "+r.credit);c.foot()});
+  var n=a[0].length+a[1].length;msg(n?n+" എണ്ണം. (ഒരു തവണ ഓരോ വിഭാഗത്തിലും 5 വരെ; തീർന്നാൽ വീണ്ടും അമർത്തുക)":"പെൻഡിംഗ് ഒന്നും ഇല്ല.",true)
+ }).catch(function(e){msg(e.message)})}
+el("am_open").onclick=function(){el("admin").classList.toggle("hid")};
+el("load").onclick=load;
+el("exp").onclick=function(){msg("അയക്കുന്നു...",true);api("exportTheyyamInfo").then(function(d){msg(d.count+" വരി സൈറ്റിലേക്ക് അയച്ചു.",true)}).catch(function(e){msg(e.message)})};
+el("pf").oninput=function(){var q=this.value.trim();Array.from(el("list").children).forEach(function(c){c.style.display=c.dataset.name.indexOf(q)>-1?"":"none"})};
+})();
+</script>
 </body></html>
