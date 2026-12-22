@@ -50,6 +50,28 @@ th{background:var(--ac,#8b0000);color:#fff}th,td{border-color:#eadfce}td a,.tags
 .cd .bt{display:inline-block;border:2px solid var(--ac,#8b0000);border-radius:20px;padding:4px 16px;text-decoration:none;font-weight:700;margin:4px 6px 0 0}
 .cd .part img{width:100%;display:block}
 .more-btn{display:none}.cards:not(.all) .cd.x{display:none}
+/* ===== പുതിയ ലേഔട്ട് ===== */
+.hero.has{min-height:0;display:block;padding:0;overflow:hidden;background:#000}
+.hero.has:before{background:var(--bg) center/cover;filter:blur(22px) brightness(.55);transform:scale(1.15);inset:0}
+.hero .hi{position:relative;display:flex;justify-content:center;padding:10px 10px 0}.hero .hi img{max-width:100%;max-height:480px;width:auto;height:auto;object-fit:contain;display:block;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.hero .hi .cr{position:absolute;left:18px;bottom:8px;background:rgba(0,0,0,.6);border-radius:8px;padding:1px 8px;font-size:.78em}
+.hero.has small,.hero.has h1,.hero.has em{padding:0 12px}.hero.has small{padding-top:12px}.hero.has em{display:block;padding-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}.chips a{background:#fffaf3;border:1px solid #eadfce;border-radius:20px;padding:4px 14px;text-decoration:none;font-weight:700;font-size:.92em}
+.sec{margin:26px 0 8px;scroll-margin-top:10px}
+.cards.cat2{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.cat2 .ph{font-size:1.5em}.cat2 .ph span{font-size:.5em}.cat2 .cd h4{font-size:1em}.cat2 .cd p{font-size:.85em}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:4/3;width:100%;border:2px dashed var(--ac,#8b0000);border-radius:10px;background:#fbf3e6;color:var(--ac,#8b0000);font:inherit;font-weight:700;font-size:2em;cursor:pointer;padding:6px}.ph span{font-size:.45em;text-align:center;line-height:1.4}
+.cat .part img,.cd .part img{aspect-ratio:4/3;object-fit:cover}.cd .tx small{color:#777;display:block}.cd details summary{cursor:pointer;color:var(--ac,#8b0000);font-weight:700}
+.cd .vid{position:relative;display:block}.cd .vid i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:3em;color:#fff;text-shadow:0 2px 10px #000}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.mini .pic{margin:0;padding:0;overflow:hidden}.mini .pic img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.calw{background:#fffaf3;border:1px solid #eadfce;border-radius:14px;padding:12px;box-shadow:0 4px 14px rgba(60,20,0,.08);max-width:420px;margin:0 auto 18px}
+.calh{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin-bottom:6px}.calh button{border:0;background:#f3e0dc;border-radius:50%;width:34px;height:34px;font-size:1.2em;cursor:pointer;color:var(--ac,#8b0000)}.calh button:disabled{opacity:.3;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calg b{font-size:.78em;color:#777}
+.calg span{padding:7px 0;border-radius:8px;font-size:.95em;color:#241612;background:#f6efe4}.calg .e{background:none}
+.calg .d1{background:#ef9a9a;font-weight:700;cursor:pointer}.calg .d2{background:#e53935;color:#fff;font-weight:700;cursor:pointer}.calg .d3{background:#8e0000;color:#fff;font-weight:700;cursor:pointer}
+.calg .td{outline:2px solid #1565c0}.calg .sel{box-shadow:0 0 0 3px #ffd700 inset}
+.calk{font-size:.82em;color:#666;text-align:center;margin-top:8px}.dl{margin-top:10px;font-size:.95em}.dl div{border-top:1px solid #eadfce;padding:6px 0}
+.up.mdl{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:88vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)}.up .xx{float:right;border:0;background:none;font-size:1.8em;cursor:pointer;color:var(--ac,#8b0000);line-height:1}
+.lbx{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.lbx img{max-width:96vw;max-height:94vh;object-fit:contain}
 </style></head><body><main class="frame">
 <div class="nav"><a href="index.html" id="nCal"></a><a href="theyyangal.html" id="nAll"></a></div>
 <div class="lsw" id="lsw"></div>
@@ -64,7 +86,13 @@ th{background:var(--ac,#8b0000);color:#fff}th,td{border-color:#eadfce}td a,.tags
 </main>
 <script src="pages.js"></script>
 <script>
-var X={ml:{view:"വിശദാംശങ്ങൾ",allc:"എല്ലാം കാണുക",nxt:"അടുത്ത കളിയാട്ടം",next:"🔥 അടുത്ത കളിയാട്ടങ്ങൾ",map:"📍 വഴി",share:"WhatsApp-ൽ പങ്കിടുക",addP:"📷 ഫോട്ടോ ചേർക്കുക",first:"📷 ആദ്യ ഫോട്ടോ നിങ്ങൾ ചേർക്കൂ",other:"മറ്റുള്ളവ"},en:{view:"View details",allc:"Show all",nxt:"Next kaliyattam",next:"🔥 Upcoming Kaliyattams",map:"📍 Map",share:"Share on WhatsApp",addP:"📷 Add a photo",first:"📷 Be the first to add a photo",other:"Other"},hi:{view:"विवरण देखें",allc:"सभी देखें",nxt:"अगला कलियाट्टम",next:"🔥 आगामी कलियाट्टम",map:"📍 रास्ता",share:"WhatsApp पर भेजें",addP:"📷 फोटो जोड़ें",first:"📷 पहली फोटो आप जोड़ें",other:"अन्य"}};
+var X={
+ml:{view:"വിശദാംശങ്ങൾ",allc:"എല്ലാം കാണുക",nxt:"അടുത്ത കളിയാട്ടം",next:"🔥 അടുത്ത കളിയാട്ടങ്ങൾ",map:"📍 വഴി",share:"WhatsApp-ൽ പങ്കിടുക",addP:"📷 ഫോട്ടോ ചേർക്കുക",first:"📷 ആദ്യ ഫോട്ടോ നിങ്ങൾ ചേർക്കൂ",other:"മറ്റുള്ളവ",
+ s_cr:"തിരുമുടി",s_mu:"മുഖത്തെഴുത്ത്",s_me:"മെയ്യെഴുത്ത്",s_an:"അണിയലം",s_ay:"തിരുവായുധം",s_th:"തോട്ടം",chad:"ചടങ്ങുകൾ",c1:"ചടങ്ങ്",chadAdd:"ചടങ്ങുകളുടെ വിവരണം ചേർക്കാം",gal:"ചിത്ര ഗാലറി",cal:"കളിയാട്ട കലണ്ടർ",kv:"ഈ തെയ്യം ഉള്ള കാവുകൾ",upl:"ചിത്രം അപ്‌ലോഡ് ചെയ്യൂ",vid:"വീഡിയോ",more:"കൂടുതൽ",hint:"ചുവന്ന ദിവസം അമർത്തി കാവുകൾ കാണുക",dayT:"ഈ ദിവസത്തെ കാവുകൾ",nod:"ഈ തെയ്യത്തിന്റെ തീയതികൾ ലഭ്യമല്ല",toI:"ചിത്രങ്ങൾ",toC:"കലണ്ടർ",toK:"കാവുകൾ",lg:"കുറവ് ← → കൂടുതൽ കാവുകൾ",dn:["ഞാ","തി","ചൊ","ബു","വ്യാ","വെ","ശ"],loc:"ml-IN"},
+en:{view:"View details",allc:"Show all",nxt:"Next kaliyattam",next:"🔥 Upcoming Kaliyattams",map:"📍 Map",share:"Share on WhatsApp",addP:"📷 Add a photo",first:"📷 Be the first to add a photo",other:"Other",
+ s_cr:"Thirumudi (Crown)",s_mu:"Mukhathezhuthu (Face painting)",s_me:"Meyyezhuthu (Body painting)",s_an:"Aniyalam (Costume)",s_ay:"Thiruvayudham (Weapon)",s_th:"Thottam (Ritual song)",chad:"Rituals",c1:"Ritual",chadAdd:"Add details of the rituals",gal:"Photo gallery",cal:"Kaliyattam calendar",kv:"Kavus with this Theyyam",upl:"upload a photo",vid:"Video",more:"More",hint:"Tap a red day to see the kavus",dayT:"Kavus on this day",nod:"No dates available for this Theyyam",toI:"Photos",toC:"Calendar",toK:"Kavus",lg:"Fewer ← → more kavus",dn:["S","M","T","W","T","F","S"],loc:"en-IN"},
+hi:{view:"विवरण देखें",allc:"सभी देखें",nxt:"अगला कलियाट्टम",next:"🔥 आगामी कलियाट्टम",map:"📍 रास्ता",share:"WhatsApp पर भेजें",addP:"📷 फोटो जोड़ें",first:"📷 पहली फोटो आप जोड़ें",other:"अन्य",
+ s_cr:"तिरुमुडि (मुकुट)",s_mu:"मुखथेजुथु (मुख श्रृंगार)",s_me:"मेय्येजुथु (देह श्रृंगार)",s_an:"अणियलम (वेशभूषा)",s_ay:"तिरुवायुधम (शस्त्र)",s_th:"तोट्टम (अनुष्ठान गीत)",chad:"अनुष्ठान",c1:"अनुष्ठान",chadAdd:"अनुष्ठानों का विवरण जोड़ें",gal:"फोटो गैलरी",cal:"कलियाट्टम कैलेंडर",kv:"इस तेय्यम वाले कावु",upl:"फोटो अपलोड करें",vid:"वीडियो",more:"और",hint:"लाल दिन दबाकर कावु देखें",dayT:"इस दिन के कावु",nod:"इस तेय्यम की तिथियाँ उपलब्ध नहीं",toI:"फोटो",toC:"कैलेंडर",toK:"कावु",lg:"कम ← → अधिक कावु",dn:["र","सो","मं","बु","गु","शु","श"],loc:"hi-IN"}};
 var T={ml:{hs:"👹 തെയ്യങ്ങൾ",addInfo:"✏️ ഈ തെയ്യത്തിന്റെ വിവരങ്ങൾ ചേർക്കുക / തിരുത്തുക",cal:"← തെയ്യം കലണ്ടർ",all:"എല്ലാ തെയ്യങ്ങളും",nf:"തെയ്യം കണ്ടെത്താനായില്ല",story:"📜 പുരാവൃത്തം / ഐതിഹ്യം",na:"വിവരങ്ങൾ ലഭ്യമല്ല.",nop:"ഫോട്ടോ ഇതുവരെ ചേർത്തിട്ടില്ല.",calH:"📅 തെയ്യം കലണ്ടർ",calP:"ഈ തെയ്യം കെട്ടിയാടുന്ന തീയതികൾ അറിയാൻ കലണ്ടർ സന്ദർശിക്കുക:",calB:"തീയതികൾ ഇവിടെ നോക്കുക",dev:"🏠 പ്രധാന ദേവസ്ഥാനങ്ങൾ",c1:"കാവ്/ക്ഷേത്രം",c2:"സ്ഥലം",c3:"തീയതി",past:"കഴിഞ്ഞു",bel:"🙏 വിശ്വാസങ്ങൾ",ani:"🎨 അണിയലങ്ങൾ",mu:"🎨 മുഖത്തെഴുത്ത്",me:"🛡️ മേക്കെഴുത്ത്",cr:"👑 തിരുമുടി",ay:"🗡️ തിരുവായുധം",tho:"🥁 തോറ്റം / വെള്ളാട്ടം",aud:"🎵 തോറ്റം ഓഡിയോ",oth:"🏷️ മറ്റു പേരുകൾ",gal:"📸 ചിത്രശാല",vid:"🎥 വീഡിയോ",ld:"ലോഡ് ചെയ്യുന്നു..."},
 en:{hs:"👹 THEYYAM",addInfo:"✏️ Add / correct details of this Theyyam",cal:"← Theyyam Calendar",all:"All Theyyams",nf:"Theyyam not found",story:"📜 Legend / Puravrutham",na:"Details not available.",nop:"No photo added yet.",calH:"📅 Theyyam Calendar",calP:"Visit the calendar to see when this Theyyam is performed:",calB:"Check dates here",dev:"🏠 Main Kavus / Shrines",c1:"Kavu",c2:"Place",c3:"Date",past:"Over",bel:"🙏 Beliefs",ani:"🎨 Aniyalam (ornaments)",mu:"🎨 Mukhathezhuthu (face painting)",me:"🛡️ Mekkezhuthu",cr:"👑 Thirumudi (crown)",ay:"🗡️ Thiruvayudham (weapon)",tho:"🥁 Thottam / Vellattam",aud:"🎵 Thottam audio",oth:"🏷️ Other names",gal:"📸 Gallery",vid:"🎥 Video",ld:"Loading..."},
 hi:{hs:"👹 तेय्यम",addInfo:"✏️ इस तेय्यम की जानकारी जोड़ें / सुधारें",cal:"← तेय्यम कैलेंडर",all:"सभी तेय्यम",nf:"तेय्यम नहीं मिला",story:"📜 पुरावृत्तम / कथा",na:"जानकारी उपलब्ध नहीं।",nop:"अभी तक कोई फोटो नहीं जोड़ी गई।",calH:"📅 तेय्यम कैलेंडर",calP:"यह तेय्यम कब होता है, जानने के लिए कैलेंडर देखें:",calB:"तारीखें यहाँ देखें",dev:"🏠 प्रमुख काव / मंदिर",c1:"काव",c2:"स्थान",c3:"तारीख",past:"समाप्त",bel:"🙏 मान्यताएँ",ani:"🎨 अणियलम",mu:"🎨 मुखत्तेऴुत्तु",me:"🛡️ मेक्केऴुत्तु",cr:"👑 तिरुमुडी",ay:"🗡️ तिरुवायुधम",tho:"🥁 तोट्टम / वेळ्ळाट्टम",aud:"🎵 तोट्टम ऑडियो",oth:"🏷️ अन्य नाम",gal:"📸 गैलरी",vid:"🎥 वीडियो",ld:"लोड हो रहा है..."}};
@@ -95,6 +123,29 @@ function md(x){var cards=[""],list=false,para=[];
  flush();return cards.filter(Boolean).map(function(c){return'<div class="sc">'+c+"</div>"}).join("")}
 function noticeWebp(u){var m=String(u).match(/^https:\/\/(?:raw\.githubusercontent\.com|github\.com)\/theyyamwiki\/(?:Notice|theyyam-calendar)\/(?:(?:blob|raw)\/)?(?:refs\/heads\/)?[^\/]+\/(?:notices\/)?([^?]+)/i);return m?"https://raw.githubusercontent.com/theyyamwiki/Notice-webp/main/"+m[1].replace(/\.(png|jpe?g)$/i,".webp"):""}
 function box(cls,h,inner){return'<div class="'+cls+'">'+(h?"<h3>"+esc(h)+"</h3>":"")+inner+"</div>"}
+function mp(x){return"<p>"+esc(x).replace(/\n/g,"<br>")+"</p>"}
+function ytId(u){var m=/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:""}
+function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+/* ഈ തെയ്യമുള്ള ദിവസങ്ങൾ → കാവുകൾ (വർഷം മുഴുവൻ ഉള്ളവ, 60 ദിവസത്തിൽ കൂടുതൽ, ഒഴിവാക്കുന്നു) */
+function calData(){var by={},keys=[];S.rows.forEach(function(r){var a=iso(r.start_date),e=iso(r.end_date)||a;if(!a||!e||e-a>60*864e5)return;for(var d=new Date(a);d<=e;d.setDate(d.getDate()+1)){var k=dkey(d);if(!by[k]){by[k]=[];keys.push(k)}by[k].push(r)}});keys.sort();return{by:by,keys:keys}}
+var calSt=null;
+function calHtml(){var D=calData(),x=X[lang];if(!D.keys.length)return"";
+ var first=D.keys[0],last=D.keys[D.keys.length-1],todayK=dkey(new Date());
+ if(!calSt){var up=D.keys.filter(function(k){return k>=todayK})[0]||last;calSt={y:+up.slice(0,4),m:+up.slice(5,7)-1,sel:""}}
+ var y=calSt.y,m=calSt.m,fm=+first.slice(0,4)*12+ +first.slice(5,7)-1,lm=+last.slice(0,4)*12+ +last.slice(5,7)-1,cm=y*12+m;
+ var title=new Date(y,m,1).toLocaleString(x.loc,{month:"long",year:"numeric"}),pad=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ var g=x.dn.map(function(d){return"<b>"+esc(d)+"</b>"}).join("");for(var i=0;i<pad;i++)g+='<span class="e"></span>';
+ for(var d=1;d<=days;d++){var k=y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2),n=(D.by[k]||[]).length;g+='<span class="'+(n?"d"+Math.min(n,3)+(calSt.sel===k?" sel":""):"")+(k===todayK?" td":"")+'"'+(n?' data-day="'+k+'" title="'+n+'"':"")+">"+d+"</span>"}
+ var list="";if(calSt.sel&&D.by[calSt.sel]){list='<div class="dl"><b>'+esc(x.dayT)+" — "+esc(fmtDate(calSt.sel))+"</b>"+D.by[calSt.sel].map(function(r){var m2=safeUrl(v(r,"googlemap_link"));return"<div>"+'<a href="'+esc(kavuLink(v(r,"kavu_id")))+'">'+esc(pick(r,"kavu_name"))+"</a><br><small>📍 "+esc([pick(r,"place"),pick(r,"district")].filter(Boolean).join(", "))+"</small>"+(m2?' · <a target="_blank" rel="noopener" href="'+esc(m2)+'">'+esc(x.map)+"</a>":"")+"</div>"}).join("")+"</div>"}
+ return'<div class="calw"><div class="calh"><button type="button" data-cal="-1" aria-label="prev"'+(cm<=fm?" disabled":"")+'>‹</button><span>'+esc(title)+'</span><button type="button" data-cal="1" aria-label="next"'+(cm>=lm?" disabled":"")+'>›</button></div><div class="calg">'+g+'</div><div class="calk">'+esc(list?"":x.hint)+"</div>"+list+"</div>"}
+function calNav(n){calHtml();var t0=calSt.y*12+calSt.m+ +n;calSt.y=Math.floor(t0/12);calSt.m=t0%12;calSt.sel="";$("calBox").innerHTML=calHtml()}
+function calDay(k){calSt.sel=calSt.sel===k?"":k;$("calBox").innerHTML=calHtml()}
+function openUp(key,label){var u=$("up");uploadForm(u,"theyyam",{theyyamName:name,section:key||"gallery"});var h=u.querySelector("h3");if(h&&label)h.textContent=label+" — "+X[lang].upl;u.insertAdjacentHTML("afterbegin",'<button type="button" class="xx" aria-label="close">×</button>');u.querySelector(".xx").onclick=closeUp;u.style.display="";u.classList.add("mdl")}
+function closeUp(){var u=$("up");u.classList.remove("mdl");u.style.display="none"}
+function lbox(src){var o=document.createElement("div");o.className="lbx";o.innerHTML='<img alt="" src="'+esc(src)+'">';o.onclick=function(){o.remove()};document.body.appendChild(o)}
+if(!window.__tyd){window.__tyd=1;document.addEventListener("click",function(e){var el=e.target,c=function(q){return el.closest&&el.closest(q)},a=c("a.lb");
+ if(a){e.preventDefault();lbox(a.href);return}var b=c("[data-up]");if(b){openUp(b.getAttribute("data-up"),b.getAttribute("data-l"));return}
+ var n=c("[data-cal]");if(n){calNav(n.getAttribute("data-cal"));return}var d=c("[data-day]");if(d)calDay(d.getAttribute("data-day"))})}
 function render(){document.documentElement.lang=lang;
  var L=$("lsw");L.innerHTML="";[["en","English"],["hi","हिन्दी"],["ml","മലയാളം"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];b.className=x[0]===lang?"on":"";b.onclick=function(){lang=x[0];try{localStorage.setItem("theyyam_lang",lang)}catch(e){}render()};L.appendChild(b)});
  $("nCal").textContent=t("cal");$("addInfo").textContent=t("addInfo");$("addInfo").href="t/"+(name?"?name="+encodeURIComponent(name):"");$("nAll").textContent=t("all");$("hs").textContent=t("hs");
@@ -106,42 +157,65 @@ function render(){document.documentElement.lang=lang;
  var hero=$("hero");hero.style.backgroundImage="url(theyyam-header.jpg)";
  /* ചിത്രങ്ങൾ */
  var seen={},P=[];function add(u,c,cr){if(u&&!seen[u]){seen[u]=1;P.push({u:u,c:c,cr:cr})}}
- S.up.forEach(function(p){add(safeUrl(p.url),"",p.credit)});
+ S.up.forEach(function(p){if(!p.section||p.section==="gallery")add(safeUrl(p.url),"",p.credit)});
  S.ph.forEach(function(r){add(pic(r.image_url),v(r,"community"),"")});
  [1,2,3].forEach(function(i){add(pic(v(I,"image"+i)),v(I,"community"+i),"")});
- var x=X[lang],F1=P[0],old=hero.querySelectorAll(".cr,.full");for(var q=0;q<old.length;q++)old[q].remove();
+ var x=X[lang],F1=P[0],old=hero.querySelectorAll(".hi");for(var q=0;q<old.length;q++)old[q].remove();
  hero.classList.toggle("has",!!F1);
- if(F1){hero.style.backgroundImage='url("'+F1.u.replace(/"/g,"%22")+'")';var cap=[F1.c,F1.cr?"📷 "+F1.cr:""].filter(Boolean).join(" · ");hero.insertAdjacentHTML("beforeend",(cap?'<span class="cr">'+esc(cap)+"</span>":"")+'<a class="full" href="'+esc(F1.u)+'" target="_blank" rel="noopener" aria-label="'+esc(nm)+'"></a>')}
- $("gal").innerHTML=P.slice(1).map(function(p){return'<div class="pic">'+(p.c?"<b>"+esc(p.c)+"</b>":"")+'<a href="'+esc(p.u)+'" target="_blank" rel="noopener"><img src="'+esc(p.u)+'" alt="'+esc(nm)+'" loading="lazy"></a>'+(p.cr?"<span>📷 "+esc(p.cr)+"</span>":"")+"</div>"}).join("");
+ if(F1){var cap=[F1.c,F1.cr?"📷 "+F1.cr:""].filter(Boolean).join(" · ");hero.style.backgroundImage="";hero.style.setProperty("--bg",'url("'+F1.u.replace(/"/g,"%22")+'")');
+  hero.insertAdjacentHTML("afterbegin",'<a class="hi lb" href="'+esc(F1.u)+'"><img alt="'+esc(nm)+'" src="'+esc(F1.u)+'">'+(cap?'<span class="cr">'+esc(cap)+"</span>":"")+"</a>")}
+ $("gal").innerHTML="";
  var share="https://wa.me/?text="+encodeURIComponent(nm+" | Theyyam Calendar\n"+location.href);
- $("acts").innerHTML='<a class="cta wa" target="_blank" rel="noopener" href="'+esc(share)+'">'+esc(x.share)+'</a><button type="button" class="cta" id="upBtn">'+esc(F1?x.addP:x.first)+"</button>";
- $("upBtn").onclick=function(){var u=$("up"),open=u.style.display==="none";u.style.display=open?"":"none";if(open)u.scrollIntoView({behavior:"smooth",block:"start"})};
- /* പുരാവൃത്തം */
- var st=[1,2,3].map(function(i){return pick(I,"story_puravriththam"+i)}).filter(Boolean);if(!st.length&&S.story)st=[S.story];
- var h="";if(st.length)h='<div class="story"><h2 class="band">'+esc(t("story"))+"</h2>"+st.map(md).join("")+"</div>";
+ $("acts").innerHTML='<a class="cta wa" target="_blank" rel="noopener" href="'+esc(share)+'">'+esc(x.share)+'</a><button type="button" class="cta" data-up="gallery" data-l="📷">'+esc(F1?x.addP:x.first)+"</button>";
  var today=new Date();today.setHours(0,0,0,0);
  function info(r){var a=iso(r.start_date),e=iso(r.end_date)||a;return{r:r,s:a?a.getTime():0,e:e?e.getTime():0,past:!!e&&e<today}}
  function place(r){return[pick(r,"place"),pick(r,"district")].filter(Boolean).join(", ")}
  function link(r){return'<a href="'+esc(kavuLink(v(r,"kavu_id")))+'">'+esc(pick(r,"kavu_name"))+"</a>"}
- /* അടുത്ത 5: വർഷം മുഴുവൻ ഉള്ളവ (30 ദിവസത്തിൽ കൂടുതൽ) ഒഴിവാക്കുന്നു */
  var done={},nx=S.rows.map(info).filter(function(k){return k.s&&!k.past&&k.e-k.s<=30*864e5}).sort(function(a,b){return a.s-b.s}).filter(function(k){var id=v(k.r,"kavu_id");if(done[id])return false;return done[id]=1});
  function card(k,i){var r=k.r,m=safeUrl(v(r,"googlemap_link")),o=pic(v(r,"image_url")),w=o&&noticeWebp(o),d=fmtDate(v(r,"start_date")),e=v(r,"end_date");if(e&&e!==v(r,"start_date"))d+=" – "+fmtDate(e);
   return'<div class="cd'+(i>5?" x":"")+'"><a class="im" href="'+esc(o||kavuLink(v(r,"kavu_id")))+'"'+(o?' target="_blank" rel="noopener"':"")+">"+(o?'<img loading="lazy" alt="" src="'+esc(w||o)+'" data-o="'+esc(o)+'" onerror="if(this.src!==this.dataset.o)this.src=this.dataset.o">':"<span>🔥</span>")+'</a><div class="tx"><h4>'+link(r)+"</h4><p>📅 "+esc(d)+"<br>📍 "+esc(place(r))+'</p><a class="bt" href="'+esc(kavuLink(v(r,"kavu_id")))+'">'+esc(x.view)+"</a>"+(m?'<a class="bt" target="_blank" rel="noopener" href="'+esc(m)+'">'+esc(x.map)+"</a>":"")+"</div></div>"}
- if(nx.length){h='<a class="nextbar" href="#kl">📅 '+esc(x.nxt)+": "+esc(fmtDate(v(nx[0].r,"start_date")))+"<small>"+esc(pick(nx[0].r,"kavu_name"))+"</small></a>"+h+'<h2 class="band" id="kl">'+esc(x.next)+'</h2><div class="cards" id="cards">'+nx.map(card).join("")+"</div>"+(nx.length>6?'<p style="text-align:center"><button type="button" class="cta" onclick="document.getElementById(\'cards\').classList.add(\'all\');this.remove()">'+esc(x.allc)+" ("+nx.length+")</button></p>":"")}
- else h+=box("box c",t("calH"),"<p>"+esc(t("calP"))+'</p><a class="cta" href="index.html">'+esc(t("calB"))+"</a>");
- /* ദേവസ്ഥാനങ്ങൾ — ജില്ല തിരിച്ച് */
+ function secPhoto(key){var p=S.up.filter(function(p){return p.section===key})[0];return p?{u:safeUrl(p.url),cr:p.credit}:null}
+ var h="";
+ /* മുകളിലെ ബാർ + ലിങ്കുകൾ */
+ if(nx.length)h+='<a class="nextbar" href="#sec-cal">📅 '+esc(x.nxt)+": "+esc(fmtDate(v(nx[0].r,"start_date")))+"<small>"+esc(pick(nx[0].r,"kavu_name"))+"</small></a>";
+ h+='<div class="chips"><a href="#sec-img">'+esc(x.toI)+'</a><a href="#sec-cal">'+esc(x.toC)+'</a><a href="#sec-kavu">'+esc(x.toK)+"</a></div>";
+ /* പുരാവൃത്തം / വിശ്വാസം */
+ var st=[1,2,3].map(function(i){return pick(I,"story_puravriththam"+i)}).filter(Boolean);if(!st.length&&S.story)st=[S.story];
+ if(st.length)h+='<div class="story"><h2 class="band">'+esc(t("story"))+"</h2>"+st.map(md).join("")+"</div>";
+ var be=pick(I,"beliefs");if(be)h+='<div class="bel"><h3>'+esc(t("bel"))+"</h3>"+esc(be)+"</div>";
+ /* ചിത്ര വിഭാഗങ്ങൾ (ചിത്രം ഇല്ലെങ്കിൽ അപ്‌ലോഡ് ചെയ്യാനുള്ള ഒഴിഞ്ഞ ഇടം) */
+ var au=safeUrl(v(I,"thottam_audio_mp3"));
+ var CATS=[["crown","crown",x.s_cr],["mukhathezhuth","mukhathezhuth",x.s_mu],["mekkezhuth","mekkezhuth",x.s_me],["aniyal","aniyal",x.s_an],["thiruvayudham","thiruvayudham",x.s_ay],["thottam","thottam",x.s_th]];
+ h+='<h2 class="band sec" id="sec-img"></h2><div class="cards all cat2">'+CATS.map(function(c){var key=c[0],isT=key==="thottam",txt=isT?pick(I,"thottam_text"):pick(I,c[1]+"_name"),im=pic(v(I,c[1]+"_img")),cr="",sp=secPhoto(key);
+  if(!im&&sp){im=sp.u;cr=sp.cr}
+  var media=im?'<a class="part lb" href="'+esc(im)+'"><img loading="lazy" alt="'+esc(c[2])+'" src="'+esc(im)+'"></a>':'<button type="button" class="ph" data-up="'+key+'" data-l="'+esc(c[2])+'">📷<span>'+esc(c[2])+" — "+esc(x.upl)+"</span></button>";
+  var body=txt?(txt.length>170?mp(txt.slice(0,170)+"…")+"<details><summary>"+esc(x.more)+"</summary>"+mp(txt)+"</details>":mp(txt)):"";
+  return'<div class="cd cat">'+media+'<div class="tx"><h4>'+esc(c[2])+"</h4>"+body+(isT&&au?'<audio controls preload="none" src="'+esc(au)+'" style="width:100%"></audio>':"")+(cr?"<small>📷 "+esc(cr)+"</small>":"")+"</div></div>"}).join("")+"</div>";
+ h=h.replace('<h2 class="band sec" id="sec-img"></h2>','<h2 class="band sec" id="sec-img">'+esc(x.toI)+"</h2>");
+ /* ചടങ്ങുകളും മറ്റ് അധിക വിഭാഗങ്ങളും (theyyam_extra.csv: ഒരു വരി = ഒരു ഇനം) */
+ var G={},go=[];S.ex.slice().sort(function(a,b){return(parseFloat(v(a,"order"))||999)-(parseFloat(v(b,"order"))||999)}).forEach(function(r){var sc=(v(r,"section")||"ചടങ്ങുകൾ").trim(),k=/^(chadangu|ചടങ്ങ)/i.test(sc)?"chad":sc;if(!G[k]){G[k]=[];go.push(k)}G[k].push(r)});
+ if(!G.chad){G.chad=[];go.unshift("chad")}else{go.splice(go.indexOf("chad"),1);go.unshift("chad")}
+ function exCard(r,i){var ti=pick(r,"title"),tx=pick(r,"text"),im=pic(v(r,"image")),vd=safeUrl(v(r,"video")),yid=ytId(vd);if(!ti&&!tx&&!im&&!vd)return"";
+  var media=im?'<a class="part lb" href="'+esc(im)+'"><img loading="lazy" alt="'+esc(ti)+'" src="'+esc(im)+'"></a>':(yid?'<a class="part vid" target="_blank" rel="noopener" href="'+esc(vd)+'"><img loading="lazy" alt="" src="https://img.youtube.com/vi/'+yid+'/hqdefault.jpg"><i>▶</i></a>':"");
+  return'<div class="cd">'+media+'<div class="tx"><h4>'+esc(ti||x.c1+" "+(i+1))+"</h4>"+(tx?mp(tx):"")+(vd&&(im||!yid)?'<a class="bt" target="_blank" rel="noopener" href="'+esc(vd)+'">▶ '+esc(x.vid)+"</a>":"")+"</div></div>"}
+ go.forEach(function(k){var rows=G[k],ttl=k==="chad"?x.chad:pick(rows[0],"section"),cs=rows.map(exCard).join("");
+  if(cs)h+='<h2 class="band sec">'+esc(ttl)+'</h2><div class="cards all">'+cs+"</div>";
+  else if(k==="chad")h+='<h2 class="band sec">'+esc(x.chad)+'</h2><p class="c"><a class="cta" href="'+esc($("addInfo").href)+'">✏️ '+esc(x.chadAdd)+"</a></p>"});
+ /* ചിത്ര ഗാലറി (10 വരെ) */
+ var gp=P.slice(1,11);
+ h+='<h2 class="band sec">'+esc(x.gal)+'</h2>'+(gp.length?'<div class="mini">'+gp.map(function(p){return'<div class="pic"><a class="lb" href="'+esc(p.u)+'"><img loading="lazy" alt="'+esc(nm)+'" src="'+esc(p.u)+'"></a></div>'}).join("")+"</div>":"")+'<p class="c"><button type="button" class="cta" data-up="gallery" data-l="📷">'+esc(x.addP)+"</button></p>";
+ /* കലണ്ടർ + കാവ് നോട്ടീസ് കാർഡുകൾ + ദേവസ്ഥാന പട്ടിക (ഏറ്റവും അവസാനം) */
+ var ch=calHtml();
+ h+='<h2 class="band sec" id="sec-cal">'+esc(x.cal)+'</h2><div id="calBox">'+(ch||"<p class=c>"+esc(x.nod)+"</p>")+"</div>";
+ h+='<h2 class="band sec" id="sec-kavu">'+esc(x.kv)+"</h2>";
+ if(nx.length)h+='<div class="cards" id="cards">'+nx.map(card).join("")+"</div>"+(nx.length>6?'<p style="text-align:center"><button type="button" class="cta" onclick="document.getElementById(\'cards\').classList.add(\'all\');this.remove()">'+esc(x.allc)+" ("+nx.length+")</button></p>":"");
+ else h+="<p class=c>"+esc(x.nod)+"</p>";
  var ks=S.kv.map(info),D={};ks.forEach(function(k){var d=pick(k.r,"district")||x.other;(D[d]=D[d]||[]).push(k)});
  if(ks.length)h+=box("box",t("dev")+" ("+ks.length+")",Object.keys(D).sort(function(a,b){return D[b].length-D[a].length}).map(function(d){return'<details class="dist"><summary>'+esc(d)+" ("+D[d].length+')</summary><div class="tw"><table><tr><th>'+esc(t("c1"))+"</th><th>"+esc(t("c2"))+"</th></tr>"+D[d].sort(function(a,b){return pick(a.r,"kavu_name").localeCompare(pick(b.r,"kavu_name"))}).map(function(k){return"<tr><td>"+link(k.r)+"</td><td>"+esc(pick(k.r,"place"))+"</td></tr>"}).join("")+"</table></div></details>"}).join(""));
- var be=pick(I,"beliefs");if(be)h+='<div class="bel"><h3>'+esc(t("bel"))+"</h3>"+esc(be)+"</div>";
- /* അണിയലങ്ങൾ — ഉണ്ടെങ്കിൽ മാത്രം */
- var og=[["aniyal","ani"],["mukhathezhuth","mu"],["mekkezhuth","me"],["crown","cr"],["thiruvayudham","ay"]].map(function(x){var tx=pick(I,x[0]+"_name"),im=pic(v(I,x[0]+"_img"));return tx||im?'<div class="cd">'+(im?'<a class="part" href="'+esc(im)+'" target="_blank" rel="noopener"><img loading="lazy" alt="" src="'+esc(im)+'"></a>':"")+'<div class="tx"><h4>'+esc(t(x[1]))+"</h4>"+(tx?"<p>"+esc(tx)+"</p>":"")+"</div></div>":""}).join("");
- if(og)h+='<div class="cards all">'+og+"</div>";
- var th=pick(I,"thottam_text"),au=safeUrl(v(I,"thottam_audio_mp3"));
- if(th||au)h+=box("th",t("tho"),esc(th)+(au?"<div>"+esc(t("aud"))+'</div><audio controls preload="none" src="'+esc(au)+'"></audio>':""));
  $("sections").innerHTML=h;
  var on=[1,2,3,4,5].map(function(i){return v(I,"other_name"+i)}).filter(Boolean);
  $("tags").innerHTML=on.length?box("box",t("oth"),'<div class="tags">'+on.map(function(n){return"<div>🔸 "+esc(n)+"</div>"}).join("")+"</div>"):"";
- var F=$("foot");F.innerHTML="";[["gallery_link","gal"],["youtube_link","vid"]].forEach(function(x){var u=safeUrl(v(I,x[0]));if(u)F.insertAdjacentHTML("beforeend",'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t(x[1]))+"</a>")});
+ var F=$("foot");F.innerHTML="";[["gallery_link","gal"],["youtube_link","vid"]].forEach(function(z){var u=safeUrl(v(I,z[0]));if(u)F.insertAdjacentHTML("beforeend",'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t(z[1]))+"</a>")});
  F.insertAdjacentHTML("beforeend",'<a href="index.html">'+esc(t("calH"))+"</a>")}
 render();
 if(name){
@@ -154,7 +228,7 @@ if(name){
   var m=null;inf.forEach(function(r){var c=v(r,"theyyam_name");if(!c||norm(c)===nk)return;for(var i=1;i<=5;i++){var o=v(r,"other_name"+i);if(o&&norm(o)===nk&&!m)m=r}});
   if(m){name=v(m,"theyyam_name");nk=norm(name);try{history.replaceState(null,"",tyLink(name))}catch(e){}}
   uploadForm($("up"),"theyyam",{theyyamName:name});
-  return Promise.all([ld("data.csv"),inf,ldU(RAW+"theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name)])
+  return Promise.all([ld("data.csv"),inf,ldU(RAW+"theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name),ldU(RAW+"theyyam_extra.csv")])
  }).then(function(a){
   var I0=a[1].filter(same)[0]||{},G={};G[nk]=1;for(var g=1;g<=5;g++){var go=v(I0,"other_name"+g);if(go)G[norm(go)]=1}
   function inG(o){return[o.theyyam_name,o.theyyam_name_e,o.theyyam].some(function(n){return n&&G[norm(n)]})}
@@ -164,5 +238,5 @@ if(name){
    var e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h);if(ex&&!ne&&e.length===ml.length)ne=e[i];if(ex&&!nh&&h.length===ml.length)nh=h[i];
    rows.push(r);var id=v(r,"kavu_id");if(id&&!seenK[id]){seenK[id]=1;kv.push(r)}});
   var st=a[3].filter(function(r){return v(r,"story")&&inG(r)})[0];
-  S={kv:kv,rows:rows,ne:ne,nh:nh,info:I0,ph:a[2].filter(inG),story:st?v(st,"story"):"",up:a[4].photos||[]};render()})}
+  S={kv:kv,rows:rows,ne:ne,nh:nh,info:I0,ph:a[2].filter(inG),story:st?v(st,"story"):"",up:a[4].photos||[],ex:a[5].filter(inG)};render()})}
 </script></body></html>
