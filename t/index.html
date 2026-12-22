@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="തെയ്യം വിവരങ്ങളും ഫോട്ടോകളും ചേർക്കാം — പുരാവൃത്തം, വിശ്വാസം, അണിയലം, തോറ്റം. തെയ്യം കലണ്ടർ (theyyamcalendar.in)"><link rel="canonical" href="https://theyyamcalendar.in/t/"><title>തെയ്യം വിവരങ്ങൾ ചേർക്കാം | Theyyam Calendar</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7a0000"><link rel="apple-touch-icon" href="../s/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7a0000"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
@@ -45,7 +45,11 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px
 <label>അഡ്മിൻ പിൻ<input type="password" id="pin" autocomplete="off"></label>
 <p><button type="button" id="load">പെൻഡിംഗ് കാണുക</button> <button type="button" id="exp">വിവരം സൈറ്റിലേക്ക് വീണ്ടും അയക്കുക</button></p>
 <input type="search" id="pf" placeholder="തെയ്യത്തിന്റെ പേര് തിരയുക" aria-label="പെൻഡിംഗ് തിരയൽ">
-<div class="msg" id="adm" role="status"></div><div id="list"></div></div>
+<div class="msg" id="adm" role="status"></div><div id="list"></div>
+<h3>ഷീറ്റ് നേരിട്ട് തിരുത്തുക</h3>
+<input type="search" id="en" list="names" placeholder="തെയ്യം തിരഞ്ഞെടുക്കുക" aria-label="തെയ്യം"><datalist id="names"></datalist>
+<p><button type="button" id="open">എല്ലാ കോളങ്ങളും തുറക്കുക</button></p><div id="all"></div>
+<button type="button" id="save" class="hid">ഷീറ്റിൽ സേവ് ചെയ്യുക</button><div class="msg" id="em" role="status"></div></div>
 </main>
 <script src="../pages.js"></script>
 <script>
@@ -107,7 +111,7 @@ $("go").onclick=function(){if(!cur)return say("ആദ്യം തെയ്യ�
  F.forEach(function(f){var v=$("f_"+f[0]).value.trim();if(v&&v!==(row[f[0]]||""))fields[f[0]]=v});
  if(!Object.keys(fields).length)return say("പുതിയതോ മാറ്റിയതോ ആയ വിവരം ഒന്നും ഇല്ല.");
  var b=this;b.disabled=true;say("അയക്കുന്നു...",true);
- post({action:"theyyamInfoSubmit",theyyamName:cur,fields:fields,credit:$("credit").value.trim()}).then(function(j){say(j.message||"സമർപ്പിച്ചു.",true)}).catch(function(e){say(e.message)}).then(function(){b.disabled=false})};
+ direct({action:"theyyamInfoSubmit",theyyamName:cur,fields:fields,credit:$("credit").value.trim()}).then(function(j){say(j.message||"സമർപ്പിച്ചു.",true)}).catch(function(e){say(e.message)}).then(function(){b.disabled=false})};
 Promise.all([csv("../data.csv").catch(function(){return[]}),csv("https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/theyyam_info.csv").catch(function(){return csv("../theyyam_info.csv")}).catch(function(){return[]})]).then(function(a){var m=new Map();
  a[0].forEach(function(r){tyList(r.theyyam_list).forEach(function(n){var k=norm(n);if(k&&!m.has(k))m.set(k,{ml:n,nk:k,lk:lnorm(lat(n))})})});
  a[1].forEach(function(r){var n=r.theyyam_name,k=norm(n);if(k&&!m.has(k))m.set(k,{ml:n,nk:k,lk:lnorm(lat(n))})});
@@ -119,7 +123,7 @@ Promise.all([csv("../data.csv").catch(function(){return[]}),csv("https://raw.git
 var el=function(i){return document.getElementById(i)};
 function msg(t,ok){el("adm").textContent=t;el("adm").className="msg "+(ok?"ok":"err")}
 function cfg(){if(typeof THEYYAM_API_URL!=="undefined")return Promise.resolve();
- return new Promise(function(res,rej){var c=document.createElement("script");c.src="../s/config.js";c.onload=res;c.onerror=function(){rej(new Error("config.js കിട്ടിയില്ല"))};document.head.appendChild(c)})}
+ return new Promise(function(res,rej){var c=document.createElement("script");c.src="config.js";c.onload=res;c.onerror=function(){rej(new Error("config.js കിട്ടിയില്ല"))};document.head.appendChild(c)})}
 function api(action,extra){return cfg().then(function(){return fetch(THEYYAM_API_URL,{method:"POST",body:JSON.stringify(Object.assign({action:action,pin:el("pin").value.trim()},extra||{}))})})
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"പിഴവ്");return j.data})}
 function add(p,tag,text){var x=document.createElement(tag);if(text!==undefined)x.textContent=text;p.appendChild(x);return x}
@@ -141,6 +145,34 @@ el("am_open").onclick=function(){el("admin").classList.toggle("hid")};
 el("load").onclick=load;
 el("exp").onclick=function(){msg("അയക്കുന്നു...",true);api("exportTheyyamInfo").then(function(d){msg(d.count+" വരി സൈറ്റിലേക്ക് അയച്ചു.",true)}).catch(function(e){msg(e.message)})};
 el("pf").oninput=function(){var q=this.value.trim();Array.from(el("list").children).forEach(function(c){c.style.display=c.dataset.name.indexOf(q)>-1?"":"none"})};
+})();
+</script>
+<script>
+function direct(body){
+ var ready=typeof THEYYAM_API_URL!=="undefined"?Promise.resolve():new Promise(function(res,rej){var c=document.createElement("script");c.src="config.js";c.onload=res;c.onerror=function(){rej(new Error("config.js കിട്ടിയില്ല"))};document.head.appendChild(c)});
+ return ready.then(function(){return fetch(THEYYAM_API_URL,{method:"POST",body:JSON.stringify(body)})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"പിഴവ്");return j.data})}
+(function(){
+var el=function(i){return document.getElementById(i)},old={},name="",heads=[];
+function msg(t,ok){el("em").textContent=t;el("em").className="msg "+(ok?"ok":"err")}
+function api(a,x){return direct(Object.assign({action:a,pin:el("pin").value.trim()},x||{}))}
+function fail(e){msg(e.message)}
+function list(){return api("adminList").then(function(d){heads=d.headers;el("names").textContent="";d.names.forEach(function(n){var o=document.createElement("option");o.value=n;el("names").appendChild(o)})})}
+el("load").addEventListener("click",function(){list().catch(fail)});
+function upload(file,input,show){if(!file)return;msg("ചിത്രം അയക്കുന്നു...",true);
+ var r=new FileReader();r.onload=function(){api("adminImage",{mimeType:file.type,base64Data:r.result.split(",")[1]}).then(function(d){input.value=d.url;show();msg("ചിത്രം കയറി. സേവ് അമർത്തുക.",true)}).catch(fail)};r.readAsDataURL(file)}
+function field(k){var box=document.createElement("div"),l=document.createElement("label"),long=/story|beliefs|thottam_text|_name/.test(k)&&!/other_name|theyyam_name|english_name/.test(k);
+ var i=document.createElement(long?"textarea":"input");if(!long)i.type="text";i.value=old[k]||"";i.dataset.k=k;l.textContent=k;l.appendChild(i);box.appendChild(l);
+ if(/^image\d$|_img$/.test(k)){var img=document.createElement("img"),f=document.createElement("input");img.style.maxWidth="160px";img.alt=k;f.type="file";f.accept="image/jpeg,image/png,image/webp";
+  var show=function(){img.src=/^https:/.test(i.value)?i.value:"";img.style.display=img.getAttribute("src")?"block":"none"};show();i.oninput=show;
+  f.onchange=function(){upload(f.files[0],i,show)};
+  i.addEventListener("paste",function(e){var p=e.clipboardData.files[0];if(p){e.preventDefault();e.stopPropagation();upload(p,i,show)}});
+  box.appendChild(f);box.appendChild(img)}
+ return box}
+el("open").onclick=function(){name=el("en").value.trim();if(!name)return msg("തെയ്യം തിരഞ്ഞെടുക്കുക.");msg("ലോഡ് ചെയ്യുന്നു...",true);
+ list().then(function(){return api("adminGet",{name:name})}).then(function(d){old=d;el("all").textContent="";heads.slice(1).forEach(function(k){if(k)el("all").appendChild(field(k))});el("save").className="";msg(d.theyyam_name?"":"പുതിയ തെയ്യം.",true)}).catch(fail)};
+el("save").onclick=function(){var f={},b=this;el("all").querySelectorAll("[data-k]").forEach(function(i){if(i.value!==(old[i.dataset.k]||""))f[i.dataset.k]=i.value});
+ if(!Object.keys(f).length)return msg("മാറ്റം ഒന്നും ഇല്ല.");b.disabled=true;msg("സേവ് ചെയ്യുന്നു...",true);
+ api("adminSave",{name:name,fields:f}).then(function(d){Object.assign(old,f);msg(d.message,true)}).catch(fail).then(function(){b.disabled=false})};
 })();
 </script>
 </body></html>
