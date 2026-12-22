@@ -22,7 +22,7 @@ a{color:#ffd700}.nav{display:flex;justify-content:space-between;flex-wrap:wrap;g
 .orn{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:24px}.orn div{background:#1a1a1a;border:1px solid #ffd700;border-radius:12px;padding:12px;text-align:center}.orn h3{color:#ffd700;font-size:1.05em;margin:0 0 6px}.orn img{max-width:100%;border-radius:8px}
 .th{background:linear-gradient(to right,#2b0000,#4a0000);border:1px solid #ffd700;border-radius:15px;padding:18px;margin-bottom:24px;white-space:pre-line}.th h3{color:#ffd700;margin-top:0}audio{width:100%;margin-top:10px}
 .up{background:rgba(0,0,0,.3);border:1px solid #ffd700;border-radius:12px;padding:16px;margin-bottom:24px}.up h3{color:#ffd700;margin-top:0}.up label{display:block;margin:10px 0}.up input[type=file],.up input[type=text],.up input[type=url]{display:block;width:100%;background:#fff;color:#000;padding:8px;border-radius:6px;border:0;font:inherit}.up button{background:#ffd700;color:#000;border:0;border-radius:15px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}.up button:disabled{opacity:.5}
-.tags a{display:block;margin:4px 0;color:#fff;text-decoration:none}
+.tags div{margin:4px 0}.tags a{display:block;margin:4px 0;color:#fff;text-decoration:none}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;border:2px solid #f00;border-radius:15px;padding:14px;background:linear-gradient(#004d26,#002613);margin-top:10px}.foot a{background:#8b0000;border:1px solid #fff;border-radius:15px;padding:8px 14px;color:#fff;text-decoration:none;font-weight:700}
 .hero.has{min-height:380px;background-position:center 20%;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 15px 14px;overflow:hidden}.hero.has:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.9))}.hero.has>*{position:relative}.hero .cr{font-size:.8em;color:#ddd}.hero .full{position:absolute;inset:0;z-index:1}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 22px}.acts .cta{border:0;font:inherit;font-weight:700;cursor:pointer}.acts .wa{background:#25d366}
@@ -140,20 +140,29 @@ function render(){document.documentElement.lang=lang;
  if(th||au)h+=box("th",t("tho"),esc(th)+(au?"<div>"+esc(t("aud"))+'</div><audio controls preload="none" src="'+esc(au)+'"></audio>':""));
  $("sections").innerHTML=h;
  var on=[1,2,3,4,5].map(function(i){return v(I,"other_name"+i)}).filter(Boolean);
- $("tags").innerHTML=on.length?box("box",t("oth"),'<div class="tags">'+on.map(function(n){return'<a href="theyyam.html?name='+encodeURIComponent(n)+'">🔸 '+esc(n)+"</a>"}).join("")+"</div>"):"";
+ $("tags").innerHTML=on.length?box("box",t("oth"),'<div class="tags">'+on.map(function(n){return"<div>🔸 "+esc(n)+"</div>"}).join("")+"</div>"):"";
  var F=$("foot");F.innerHTML="";[["gallery_link","gal"],["youtube_link","vid"]].forEach(function(x){var u=safeUrl(v(I,x[0]));if(u)F.insertAdjacentHTML("beforeend",'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t(x[1]))+"</a>")});
  F.insertAdjacentHTML("beforeend",'<a href="index.html">'+esc(t("calH"))+"</a>")}
 render();
-if(name){uploadForm($("up"),"theyyam",{theyyamName:name});
+if(name){
  var ld=function(f){return csv(f).catch(function(){return[]})};
  function isYes(r){return /^(yes|y|confirmed|true)$/i.test(String(r&&r.status||"").trim())}
  var RAW="https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/";
-function ldU(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(x.replace(/^\uFEFF/,""),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
- Promise.all([ld("data.csv"),ldU(RAW+"theyyam_info.csv"),ldU(RAW+"theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name)]).then(function(a){
+ function ldU(f){return fetch(f+"?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){return Papa.parse(x.replace(/^\uFEFF/,""),{header:true,skipEmptyLines:true,transformHeader:function(h){return h.trim()}}).data}).catch(function(){return[]})}
+ /* ഇതര പേര് (other_name1-5) → പ്രധാന തെയ്യം പേജിലേക്ക് റീഡയറക്ട് */
+ ldU(RAW+"theyyam_info.csv").then(function(inf){
+  var m=null;inf.forEach(function(r){var c=v(r,"theyyam_name");if(!c||norm(c)===nk)return;for(var i=1;i<=5;i++){var o=v(r,"other_name"+i);if(o&&norm(o)===nk&&!m)m=r}});
+  if(m){name=v(m,"theyyam_name");nk=norm(name);try{history.replaceState(null,"",tyLink(name))}catch(e){}}
+  uploadForm($("up"),"theyyam",{theyyamName:name});
+  return Promise.all([ld("data.csv"),inf,ldU(RAW+"theyyam_photos.csv"),ld("theyyam_stories.csv"),loadPhotos("theyyam",name)])
+ }).then(function(a){
+  var I0=a[1].filter(same)[0]||{},G={};G[nk]=1;for(var g=1;g<=5;g++){var go=v(I0,"other_name"+g);if(go)G[norm(go)]=1}
+  function inG(o){return[o.theyyam_name,o.theyyam_name_e,o.theyyam].some(function(n){return n&&G[norm(n)]})}
   var seenK={},kv=[],rows=[],ne="",nh="";
-  a[0].forEach(function(r){if(!isYes(r))return;var ml=tyList(r.theyyam_list),i=ml.findIndex(function(n){return norm(n)===nk});if(i<0)return;
-   var e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h);if(!ne&&e.length===ml.length)ne=e[i];if(!nh&&h.length===ml.length)nh=h[i];
+  a[0].forEach(function(r){if(!isYes(r))return;var ml=tyList(r.theyyam_list),i=ml.findIndex(function(n){return norm(n)===nk}),ex=i>=0;
+   if(!ex)i=ml.findIndex(function(n){return G[norm(n)]});if(i<0)return;
+   var e=tyList(r.theyyam_list_e),h=tyList(r.theyyam_list_h);if(ex&&!ne&&e.length===ml.length)ne=e[i];if(ex&&!nh&&h.length===ml.length)nh=h[i];
    rows.push(r);var id=v(r,"kavu_id");if(id&&!seenK[id]){seenK[id]=1;kv.push(r)}});
-  var st=a[3].filter(function(r){return v(r,"story")&&same(r)})[0];
-  S={kv:kv,rows:rows,ne:ne,nh:nh,info:a[1].filter(same)[0]||{},ph:a[2].filter(same),story:st?v(st,"story"):"",up:a[4].photos||[]};render()})}
+  var st=a[3].filter(function(r){return v(r,"story")&&inG(r)})[0];
+  S={kv:kv,rows:rows,ne:ne,nh:nh,info:I0,ph:a[2].filter(inG),story:st?v(st,"story"):"",up:a[4].photos||[]};render()})}
 </script></body></html>
