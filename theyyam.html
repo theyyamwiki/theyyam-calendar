@@ -171,8 +171,8 @@ function render(){document.documentElement.lang=lang;
  /* ചിത്രങ്ങൾ */
  var seen={},P=[];function add(u,c,cr,up,cv){if(u&&!seen[u]){seen[u]=1;P.push({u:u,c:c,cr:cr,up:up,cv:cv})}}
  S.up.forEach(function(p){if(!p.section||p.section==="gallery")add(safeUrl(p.url),"",p.credit,1,p.cover)});
- S.ph.forEach(function(r){add(pic(r.image_url),v(r,"community"),"")});
- [1,2,3].forEach(function(i){add(pic(v(I,"image"+i)),v(I,"community"+i),"")});
+ S.ph.slice().reverse().forEach(function(r){if(!r.section||r.section==="gallery")add(pic(r.image_url),v(r,"community"),r.credit||"",1,String(r.cover||"").trim().toLowerCase()==="yes")});
+  [1,2,3].forEach(function(i){add(pic(v(I,"image"+i)),v(I,"community"+i),"")});
  var x=X[lang],F1=P.filter(function(p){return p.cv&&!vid(p.u)})[0]||P.filter(function(p){return!p.up&&!vid(p.u)})[0],old=hero.querySelectorAll(".hi");for(var q=0;q<old.length;q++)old[q].remove();
  hero.classList.toggle("has",!!F1);
  if(F1){var cap=[F1.c,F1.cr?"📷 "+F1.cr:""].filter(Boolean).join(" · ");hero.style.backgroundImage="";hero.style.setProperty("--bg",'url("'+F1.u.replace(/"/g,"%22")+'")');
@@ -187,7 +187,7 @@ function render(){document.documentElement.lang=lang;
  var done={},nx=S.rows.map(info).filter(function(k){return k.s&&!k.past&&k.e-k.s<=30*864e5}).sort(function(a,b){return a.s-b.s}).filter(function(k){var id=v(k.r,"kavu_id");if(done[id])return false;return done[id]=1});
  function card(k,i){var r=k.r,m=safeUrl(v(r,"googlemap_link")),o=pic(v(r,"image_url")),w=o&&noticeWebp(o),d=fmtDate(v(r,"start_date")),e=v(r,"end_date");if(e&&e!==v(r,"start_date"))d+=" – "+fmtDate(e);
   return'<div class="cd'+(i>5?" x":"")+'"><a class="im" href="'+esc(o||kavuLink(v(r,"kavu_id")))+'"'+(o?' target="_blank" rel="noopener"':"")+">"+(o?'<img loading="lazy" alt="" src="'+esc(w||o)+'" data-o="'+esc(o)+'" onerror="if(this.src!==this.dataset.o)this.src=this.dataset.o">':"<span>🔥</span>")+'</a><div class="tx"><h4>'+link(r)+"</h4><p>📅 "+esc(d)+"<br>📍 "+esc(place(r))+'</p><a class="bt" href="'+esc(kavuLink(v(r,"kavu_id")))+'">'+esc(x.view)+"</a>"+(m?'<a class="bt" target="_blank" rel="noopener" href="'+esc(m)+'">'+esc(x.map)+"</a>":"")+"</div></div>"}
- function secPhoto(key){var p=S.up.filter(function(p){return p.section===key})[0];return p?{u:safeUrl(p.url),cr:p.credit}:null}
+ function secPhoto(key){var p=S.up.filter(function(p){return p.section===key})[0]||S.ph.filter(function(r){return r.section===key}).map(function(r){return{url:r.image_url,credit:r.credit}}).pop();return p?{u:safeUrl(p.url),cr:p.credit}:null}
  var h="";
  /* മുകളിലെ ബാർ + ലിങ്കുകൾ */
  if(nx.length)h+='<a class="nextbar" href="#sec-cal">📅 '+esc(x.nxt)+": "+esc(fmtDate(v(nx[0].r,"start_date")))+"<small>"+esc(pick(nx[0].r,"kavu_name"))+"</small></a>";
