@@ -24,7 +24,7 @@ input{display:block;width:100%;padding:11px;border:2px solid #ffd700;border-radi
 .pg{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0}
 .pg button{flex:1;max-width:150px;background:#ffd700;color:#000;border:0;border-radius:18px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer}
 .pg button:disabled{opacity:.35;cursor:default}.pg span{color:#ffd700;font-weight:700;white-space:nowrap}
-</style></head><body><main class="frame">
+</style><style>.hic{width:52px;height:52px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}</style></head><body><main class="frame">
 <a href="index.html" id="back"></a>
 <h1 id="h"></h1>
 <div class="lsw" id="lsw"></div>
@@ -36,9 +36,9 @@ input{display:block;width:100%;padding:11px;border:2px solid #ffd700;border-radi
 </main>
 <script src="pages.js"></script>
 <script>
-var T={ml:{back:"← തെയ്യം കലണ്ടർ",h:"👹 തെയ്യങ്ങൾ",ph:"തെയ്യം തിരയുക (മലയാളം / English / Manglish)",n:"തെയ്യങ്ങൾ",ld:"ലോഡ് ചെയ്യുന്നു...",no:"ഒന്നും കണ്ടെത്തിയില്ല.",kv:"കാവ്",prev:"← മുമ്പത്തേത്",next:"അടുത്തത് →",more:"കൂടുതൽ കാണുക",al:"മറ്റു പേരുകൾ: ",nod:"വിവരണം ഉടൻ ചേർക്കും"},
-en:{back:"← Theyyam Calendar",h:"👹 Theyyams",ph:"Search Theyyam (Malayalam / English / Manglish)",n:"Theyyams",ld:"Loading...",no:"Nothing found.",kv:"kavus",prev:"← Previous",next:"Next →",more:"Read more",al:"Also known as: ",nod:"Description coming soon"},
-hi:{back:"← तेय्यम कैलेंडर",h:"👹 तेय्यम",ph:"तेय्यम खोजें (मलयालम / English / Manglish)",n:"तेय्यम",ld:"लोड हो रहा है...",no:"कुछ नहीं मिला।",kv:"काव",prev:"← पिछला",next:"अगला →",more:"और देखें",al:"अन्य नाम: ",nod:"विवरण जल्द जोड़ा जाएगा"}};
+var T={ml:{back:"← തെയ്യം കലണ്ടർ",h:"തെയ്യങ്ങൾ",ph:"തെയ്യം തിരയുക (മലയാളം / English / Manglish)",n:"തെയ്യങ്ങൾ",ld:"ലോഡ് ചെയ്യുന്നു...",no:"ഒന്നും കണ്ടെത്തിയില്ല.",kv:"കാവ്",prev:"← മുമ്പത്തേത്",next:"അടുത്തത് →",more:"കൂടുതൽ കാണുക",al:"മറ്റു പേരുകൾ: ",nod:"വിവരണം ഉടൻ ചേർക്കും"},
+en:{back:"← Theyyam Calendar",h:"Theyyams",ph:"Search Theyyam (Malayalam / English / Manglish)",n:"Theyyams",ld:"Loading...",no:"Nothing found.",kv:"kavus",prev:"← Previous",next:"Next →",more:"Read more",al:"Also known as: ",nod:"Description coming soon"},
+hi:{back:"← तेय्यम कैलेंडर",h:"तेय्यम",ph:"तेय्यम खोजें (मलयालम / English / Manglish)",n:"तेय्यम",ld:"लोड हो रहा है...",no:"कुछ नहीं मिला।",kv:"काव",prev:"← पिछला",next:"अगला →",more:"और देखें",al:"अन्य नाम: ",nod:"विवरण जल्द जोड़ा जाएगा"}};
 var lang=(function(){try{return localStorage.getItem("theyyam_lang")}catch(e){return null}})()||"ml";if(!T[lang])lang="ml";
 function t(k){return T[lang][k]}
 var V={"അ":"a","ആ":"aa","ഇ":"i","ഈ":"ee","ഉ":"u","ഊ":"oo","ഋ":"ru","എ":"e","ഏ":"e","ഐ":"ai","ഒ":"o","ഓ":"o","ഔ":"au"},M={"ാ":"aa","ി":"i","ീ":"ee","ു":"u","ൂ":"oo","ൃ":"ru","െ":"e","േ":"e","ൈ":"ai","ൊ":"o","ോ":"o","ൗ":"au"},
@@ -59,9 +59,9 @@ var L=[],page=1,qv=(new URLSearchParams(location.search).get("q")||"").trim().sl
 try{var sv=JSON.parse(sessionStorage.getItem("tyl")||"null");if(sv&&!qv){qv=sv.q||"";page=sv.p||1}else if(sv&&sv.q===qv){page=sv.p||1}}catch(e){}
 function pgHtml(p,n){return'<button type="button" data-d="-1"'+(p<=1?" disabled":"")+">"+esc(t("prev"))+"</button><span>"+p+" / "+n+'</span><button type="button" data-d="1"'+(p>=n?" disabled":"")+">"+esc(t("next"))+"</button>"}
 function card(x){var lk=esc(tyLink(x.ml)),d=ex(pk(x.I,"story_puravriththam1"))||ex(pk(x.I,"beliefs"));
- return'<div class="cd"><a class="im'+(x.img?'':' lz')+'" data-n="'+esc(x.ml)+'" href="'+lk+'">'+(x.img?'<img loading="lazy" alt="" src="'+esc(x.img)+'">':"👹")+'</a><div class="tx"><h3><a href="'+lk+'">'+esc(nm(x))+"</a></h3><small>"+x.c+" "+esc(t("kv"))+"</small>"+
+ return'<div class="cd"><a class="im'+(x.img?'':' lz')+'" data-n="'+esc(x.ml)+'" href="'+lk+'">'+(x.img?'<img loading="lazy" alt="" src="'+esc(x.img)+'">':'<img alt="" src="theyyam-icon.webp">')+'</a><div class="tx"><h3><a href="'+lk+'">'+esc(nm(x))+"</a></h3><small>"+x.c+" "+esc(t("kv"))+"</small>"+
   (x.al.length?'<p class="al">'+esc(t("al")+x.al.slice(0,4).join(", "))+"</p>":"")+'<p class="ds'+(d?"":" no")+'">'+esc(d||t("nod"))+'</p><a class="bt" href="'+lk+'">'+esc(t("more"))+"</a></div></div>"}
-function render(){document.documentElement.lang=lang;$("back").textContent=t("back");$("h").textContent=t("h");$("q").placeholder=t("ph");
+function render(){document.documentElement.lang=lang;$("back").textContent=t("back");$("h").textContent=t("h");$("h").insertAdjacentHTML("afterbegin",'<img class="hic" src="theyyam-icon.webp" alt="">');$("q").placeholder=t("ph");
  var lw=$("lsw");lw.innerHTML="";[["en","English"],["hi","हिन्दी"],["ml","മലയാളം"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];b.className=x[0]===lang?"on":"";b.onclick=function(){lang=x[0];try{localStorage.setItem("theyyam_lang",lang)}catch(e){}render()};lw.appendChild(b)});
  var q=$("q").value.trim(),f=L;
  if(q){var m=isMl(q),qn=m?norm(q):lnorm(q);f=L.filter(function(x){return m?x.nks.some(function(k){return k.indexOf(qn)>-1}):(x.lks.some(function(k){return k.indexOf(qn)>-1})||x.en.some(function(k){return k.indexOf(qn)>-1}))})}
@@ -102,4 +102,4 @@ Promise.all([csv("data.csv"),ldU(RAW+"theyyam_info.csv"),ldU(RAW+"theyyam_photos
   x.al=x.nks.filter(function(k){return k!==norm(x.ml)}).map(function(k){return x.names[k]});
   x.img=PH[x.ck]||(I?pic(v(I,"image1")):"");x.sc=(x.img?2:0)+(I&&(v(I,"story_puravriththam1")||v(I,"story_puravriththam1_e")||v(I,"story_puravriththam1_h")||v(I,"beliefs"))?1:0);return x}).sort(function(a,b){return b.sc-a.sc||a.ml.localeCompare(b.ml,"ml")});
  render()}).catch(function(){$("cnt").textContent="!"});
-</script></body></html>
+</script><script src="icons.js"></script></body></html>

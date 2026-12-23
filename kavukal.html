@@ -23,7 +23,7 @@ input{width:100%;padding:12px;border:2px solid #ffd700;border-radius:8px;font-si
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .up{text-align:left}.up h3{margin-top:0}.up label{display:block;margin:10px 0}.up input[type=url],.up input[type=text],.up input[type=file]{display:block;background:#fff;color:#000;font-size:.95em}.up input[type=checkbox]{width:auto}.up button{background:#8b0000;color:#fff;border:1px solid #fff;border-radius:15px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.up button:disabled{opacity:.5}.pub figure{margin:8px 0}.pub img{max-width:100%;border-radius:8px}.pub figcaption{font-size:.8em;color:#ccc}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
-</head>
+<style>.eic{width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}</style></head>
 <body><main class="frame"><div class="hed" id="hed"><img src="kavu-header.jpg" alt="" onerror="var p=this.parentNode;p.setAttribute('data-f','1');this.remove()"></div><div class="lsw" id="lsw"></div><div id="page"></div>
 <div class="foot" id="foot"></div></main>
 <script src="pages.js"></script>
@@ -115,7 +115,7 @@ function list(all,P,params,COL){
   if(s)src=all.filter(function(o){return o.hay.indexOf(s)>-1||o.name.toLowerCase().indexOf(s)>-1});
   else if(sel)src=all.filter(function(o){return o.ch===sel});
   var pages=Math.max(1,Math.ceil(src.length/PER));if(page>pages)page=pages;if(page<1)page=1;
-  bar.textContent="🏛️ "+t("total")+" : "+all.length+(s||sel?"  |  "+t("found")+" : "+src.length:"");
+  bar.textContent=t("total")+" : "+all.length+(s||sel?"  |  "+t("found")+" : "+src.length:"");bar.insertAdjacentHTML("afterbegin",'<img class="eic" src="kavu-icon.webp" alt="">');
   LB.textContent="";
   [""].concat(letters).forEach(function(l){var b=el("button","lt"+((s?false:l===sel)?" on":""),l||t("all"),LB);b.type="button";b.onclick=function(){qi.value="";go(l,1)}});
   L2.textContent="";
@@ -149,7 +149,7 @@ function detail(o,P,F,counts,q){
  var nu=v(e,"image_url");if(lang==="hi"&&v(e,"image_url_hi"))nu=v(e,"image_url_hi");else if(lang!=="ml"&&v(e,"image_url_en"))nu=v(e,"image_url_en");
  var nt=img(nu),d=el("div","photo","",P);el("h3","",t("notice"),d);
  if(nt){var za=link("","",nt,d),z=el("img","","",za);za.target="_blank";z.src=nt;z.alt=o.name;z.onerror=function(){za.textContent=t("noticeOpen");if(/^https:/.test(nu))za.href=nu};el("small","",t("noticeChk"),d)}
- else{el("div","ph",t("noNotice"),d);link("btn",t("sendNotice"),"upload.html",d)}
+ else{el("div","ph",t("noNotice"),d);link("btn",t("sendNotice"),"s/"+(o.id?"?kavu="+encodeURIComponent(o.id):""),d)}
  el("div","st"+(o.past?" past":o.conf?"":" pend"),o.past?t("past"):o.conf?t("conf"):t("pend"),P);
  [["thirumuttam","thir"],["scroll_box","scroll"]].forEach(function(x){var tx=L(e,x[0]);if(tx){var bx=el("div","box text","",P);el("h3","",t(x[1]),bx);el("div","",tx,bx)}});
  var base=split(v(e,"theyyam_list")),shown=split(L(e,"theyyam_list")),ts=shown.length?shown:base;
@@ -160,4 +160,4 @@ function detail(o,P,F,counts,q){
    if(u)setImg(u);else loadPhotos("theyyam",bn).then(function(d){var f=(d.photos||[])[0];if(f&&/^https:/.test(f.url||""))setImg(f.url)});el("span","",name,a)})}
  var tg=Object.keys(t("tags")).filter(function(c){return v(e,c).toLowerCase()==="yes"});if(tg.length){var tc=el("div","chips","",P);tg.forEach(function(c){el("span","chip",t("tags")[c],tc)})}
  [["gallery_link","gal"],["youtube_link","vid"]].forEach(function(x){var u=v(i,x[0]);if(/^https?:/.test(u))link("btn",t(x[1]),u,F)})}
-</script></body></html>
+</script><script src="icons.js"></script></body></html>
