@@ -1,0 +1,40 @@
+<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TEST · എന്റെ തെയ്യം</title>
+<style>body{margin:0;font-family:sans-serif;background:#fff6ea;color:#2a0d05}header{background:#bb0403;color:#ffe7b8;padding:14px;text-align:center;border-bottom:4px solid #f2ba6f;font-size:1.3rem;font-weight:700}
+main{max-width:520px;margin:auto;padding:10px}button,select,input{font:inherit;min-height:44px;border-radius:99px;border:1.5px solid #bb0403;background:#fff;padding:0 14px}
+h3{color:#bb0403;margin:16px 0 4px}.bar{display:flex;gap:8px;margin-bottom:8px}.bar>*{flex:1}button.on{background:#bb0403;color:#fff}
+.c{background:#fff;border:1px solid #f2ba6f;border-radius:14px;padding:12px;margin:8px 0}.h{display:flex;justify-content:space-between;gap:8px;cursor:pointer}.km{color:#f64213;font-weight:700;white-space:nowrap}small{color:#765}
+ol{list-style:none;margin:12px 0 4px 8px;padding:0;border-left:3px solid #f2ba6f}li{position:relative;padding:0 0 14px 16px}li::before{content:"";position:absolute;left:-8px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #bb0403}
+li.done{opacity:.45}li.done::before{background:#bb0403}li.next::before{background:#f64213;box-shadow:0 0 0 5px #f6421340}li b{display:inline-block;min-width:52px}a{color:#bb0403;font-weight:700;margin-right:16px}</style></head><body>
+<header>🔥 എന്റെ തെയ്യം <small style="background:#ffe7b8;color:#bb0403;border-radius:8px;padding:2px 8px">TEST</small></header><main>
+<div class="bar"><button id="t0" class="on">ഇന്ന്, നാളെ</button><input type="date" id="date" aria-label="തീയതി തിരഞ്ഞെടുക്കുക"></div>
+<div class="bar"><button id="loc">📍 എന്റെ അടുത്ത്</button><select id="dist"><option value="">എല്ലാ ജില്ലയും</option></select></div>
+<small id="msg">ലോഡ് ചെയ്യുന്നു…</small><div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id),RAW="https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/data.csv";
+let rows=[],me=null,pick="";
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function csv(t){const R=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){r.push(c);c=""}else if(x=='\n'){r.push(c);R.push(r);r=[];c=""}else if(x!='\r')c+=x}if(c||r.length){r.push(c);R.push(r)}const h=R.shift().map(s=>s.trim());return R.map(a=>Object.fromEntries(h.map((k,i)=>[k,(a[i]||"").trim()])))}
+const day=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plus=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return day(d)};
+function on(r,k){const s=r.start_date;if(/[,;]/.test(s)){let ym="";return s.split(/[,;\s]+/).some(p=>{const m=p.match(/^(\d{4}-\d\d-)(\d\d)$/);if(m){ym=m[1];return p==k}return ym+p.padStart(2,"0")==k})}return k>=s&&k<=(r.end_date||s)}
+function km(r){const a=parseFloat(r.lat),b=parseFloat(r.lng);if(!me||!a||!b)return null;const f=Math.PI/180,x=Math.sin((a-me[0])*f/2)**2+Math.cos(a*f)*Math.cos(me[0]*f)*Math.sin((b-me[1])*f/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function line(r,date){const out=[];let n=null;String(r.description).split(/(D\d*\s*:)/).forEach(p=>{const m=p.match(/^D(\d*)\s*:$/);if(m){n=m[1];return}p.split(/[;,\n]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const t=s.match(/^(\d{1,2})(?:[:.](\d\d))?(?!\d)\s*(.*)$/);if(!t){out.push({x:s});return}
+const d=n?plus(r.start_date.slice(0,10),n-1):date;out.push({d,h:t[1].padStart(2,"0")+":"+(t[2]||"00"),x:t[3]})})});
+if(!out.length)return"<p><small>സമയവിവരം ലഭ്യമല്ല.</small></p>";const now=new Date(),cur=day(now)+now.toTimeString().slice(0,5);let found=false,last="";
+return"<ol>"+out.map(e=>{let c="";if(e.d){if(e.d+e.h<cur)c="done";else if(!found){c="next";found=true}}const head=e.d&&e.d!=last?`<small>${e.d.split("-").reverse().join("-")}</small><br>`:"";last=e.d||last;return`<li class="${c}">${head}<b>${e.h||""}</b> ${esc(e.x)}</li>`}).join("")+"</ol>"}
+function card(r,k,km){const q=r.googlemap_link.startsWith("https://")?r.googlemap_link:"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(r.kavu_name+", "+r.place+", "+r.district),tel=r.contact_no.split(/[\/,]/)[0].replace(/[^\d+]/g,"");
+return`<div class="c"><div class="h" onclick="this.nextElementSibling.hidden^=1"><div><b>${esc(r.kavu_name)}</b><br><small>${esc(r.place)} · ${esc(r.district)}</small></div><span class="km">${km==null?"›":(r.geo_type=="approx"?"≈ ":"")+km.toFixed(km<10?1:0)+" km"}</span></div><div hidden><p>${esc(r.theyyam_list)}</p>${line(r,k)}<a href="${esc(q)}" target="_blank" rel="noopener">🧭 വഴി</a>${tel?`<a href="tel:${tel}">📞 വിളിക്കാം</a>`:""}</div></div>`}
+function draw(){const today=day(new Date()),days=pick?[pick]:[today,plus(today,1)];let total=0;
+$("list").innerHTML=days.map(k=>{const L=rows.filter(r=>on(r,k)&&(!$("dist").value||r.district==$("dist").value)).map(r=>({r,km:km(r)}));total+=L.length;
+if(me)L.sort((a,b)=>(a.km??1e9)-(b.km??1e9));
+const title=(k==today?"ഇന്ന് · ":k==plus(today,1)?"നാളെ · ":"")+k.split("-").reverse().join("-");
+return`<h3>${title}</h3>`+(L.map(x=>card(x.r,k,x.km)).join("")||"<p><small>ഈ ദിവസം വിവരം ചേർത്തിട്ടില്ല.</small></p>")}).join("");
+$("msg").textContent=total+" കാവുകൾ"+(me?" · ദൂരം നേർരേഖയിൽ, ≈ ഏകദേശം":"")}
+$("t0").onclick=()=>{pick="";$("date").value="";$("t0").className="on";draw()};
+$("date").onchange=()=>{pick=$("date").value;$("t0").className=pick?"":"on";draw()};
+$("dist").onchange=draw;
+$("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent="ലൊക്കേഷൻ ലഭ്യമല്ല.";return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];$("loc").className="on";draw()},()=>$("msg").textContent="ലൊക്കേഷൻ അനുമതി കിട്ടിയില്ല. ജില്ല തിരഞ്ഞെടുക്കുക.")};
+const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
+get("data.csv").catch(()=>get(RAW)).then(t=>{if(!t.slice(0,300).includes(","))t=new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set(rows.map(r=>r.district).filter(Boolean))].forEach(d=>$("dist").add(new Option(d,d)));draw()}).catch(()=>$("msg").textContent="ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല.");
+</script></body></html>
