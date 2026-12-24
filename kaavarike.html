@@ -68,7 +68,7 @@ function setLang(l){lang=l;try{localStorage.setItem("theyyam_lang",l)}catch(e){}
 document.documentElement.lang=l;document.querySelector("header").firstChild.textContent="📍 "+w("title")+" ";
 [["t0","today"],["t1","tom"],["t2","date"],["loc","near"]].forEach(a=>$(a[0]).textContent=w(a[1]));
 document.querySelectorAll("#langs button").forEach(b=>b.className=b.dataset.l==l?"on":"");
-const o=$("dist").options;if(o&&o.length){o[0].text=w("all");for(let i=1;i<o.length;i++){const r=rows.find(x=>x.district==o[i].value);if(r)o[i].text=F(r,"district")}}
+const o=$("dist").options;if(o&&o.length){o[0].text=w("all");for(let i=1;i<o.length;i++){const r=rows.find(x=>x.district==o[i].value)||(o[i].value=="വയനാട്"?{district:"വയനാട്",district_e:"Wayanad",district_h:"वायनाड"}:null);if(r)o[i].text=F(r,"district")}}
 if(rows.length)draw()}
 $("langs").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.l)};
 setInterval(show,60000);
@@ -76,5 +76,5 @@ $("dist").onchange=draw;
 $("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";draw()},()=>$("msg").textContent=w("denied"))};
 const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
 get("data.csv").catch(()=>get(RAW)).then(t=>{if(!t.slice(0,300).includes(","))t=new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set(rows.map(r=>r.district).filter(Boolean))].forEach(d=>$("dist").add(new Option(d,d)));setLang(lang);if(history.state&&history.state.i>=0){open=history.state;show()}$("loc").click()}).catch(()=>$("msg").textContent=w("load"));
+rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set([...rows.map(r=>r.district).filter(Boolean),"വയനാട്"])].filter(d=>d!="തൃശ്ശൂർ").forEach(d=>$("dist").add(new Option(d,d)));setLang(lang);if(history.state&&history.state.i>=0){open=history.state;show()}$("loc").click()}).catch(()=>$("msg").textContent=w("load"));
 </script></body></html>
