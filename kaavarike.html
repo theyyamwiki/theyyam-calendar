@@ -14,6 +14,7 @@ body{background:#f1f8e9}button,select,input{border-color:#1b5e20}button.on{backg
 <header>📍 കാവരികെ <a id="close" href="./" aria-label="Close">✕</a></header><main><div id="home"><div class="bar" id="langs"><button data-l="ml">മലയാളം</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div>
 <div class="bar tabs"><button id="t0" class="on">ഇന്ന്</button><button id="t1">നാളെ</button><button id="t2">📅 തീയതി</button></div><div class="bar" id="dbar" hidden><input type="date" id="date" aria-label="തീയതി"></div>
 <div class="bar"><button id="loc">📍 അടുത്തുള്ള തെയ്യം</button><select id="dist"><option value="">എല്ലാ ജില്ലയും</option></select></div>
+<div class="bar"><select id="km" aria-label="ദൂരം"><option value="">എല്ലാ ദൂരവും</option><option value="5">5 കി.മീ. വരെ</option><option value="10">10 കി.മീ. വരെ</option><option value="15">15 കി.മീ. വരെ</option><option value="20">20 കി.മീ. വരെ</option><option value="25">25 കി.മീ. വരെ</option><option value="30">30 കി.മീ. വരെ</option><option value="40">40 കി.മീ. വരെ</option><option value="50">50 കി.മീ. വരെ</option></select></div>
 <small id="msg">ലോഡ് ചെയ്യുന്നു…</small><div id="list"></div></div><div id="one" hidden></div></main>
 <script>
 const $=id=>document.getElementById(id),RAW="https://raw.githubusercontent.com/theyyamwiki/theyyam-calendar/main/data.csv";
@@ -28,6 +29,7 @@ notime:["സമയവിവരം ലഭ്യമല്ല.","Timings not availa
 past:["കഴിഞ്ഞു","Over","समाप्त"],now:["നടക്കുന്നു","Now","जारी"],soon:["അര മണിക്കൂറിനകം","Within 30 min","30 मिनट में"],later:["വരാനുള്ളത്","Later","आगे"],
 map:["🚗 റോഡ് ദൂരം, വഴി","🚗 Road distance & route","🚗 सड़क दूरी और रास्ता"],call:["📞 വിളിക്കാം","📞 Call","📞 कॉल"],
 nogeo:["ലൊക്കേഷൻ ലഭ്യമല്ല.","Location not available.","लोकेशन उपलब्ध नहीं।"],denied:["ലൊക്കേഷൻ അനുമതി കിട്ടിയില്ല.","Location permission not given.","लोकेशन की अनुमति नहीं मिली।"],
+anyd:["എല്ലാ ദൂരവും","Any distance","कोई भी दूरी"],upto:["{n} കി.മീ. വരെ","Within {n} km","{n} किमी तक"],
 load:["ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല.","Could not load data.","डेटा लोड नहीं हुआ।"]};
 const w=k=>W[k][{ml:0,en:1,hi:2}[lang]||0],F=(r,k)=>(lang=="en"?r[k+"_e"]:lang=="hi"?r[k+"_h"]:"")||r[k]||"";
 let rows=[],me=null,pick="",tab=0;
@@ -56,8 +58,10 @@ let open=null,y=0;
 function show(){$("home").hidden=!!open;$("one").hidden=!open;if(open){$("one").innerHTML=detail(rows[open.i],open.k);$("back").onclick=()=>history.back()}}
 function draw(){const today=day(new Date()),k=tab==0?today:tab==1?plus(today,1):pick;
 if(!k){$("list").innerHTML="";$("msg").textContent=w("pick");return}
-const L=rows.filter(r=>on(r,k)&&(!$("dist").value||r.district==$("dist").value)).map(r=>({r,v:km(r)}));
-if(me)L.sort((a,b)=>(road[rk(a.r)]??a.v??1e9)-(road[rk(b.r)]??b.v??1e9));roads(L.map(x=>x.r));
+let L=rows.filter(r=>on(r,k)&&(!$("dist").value||r.district==$("dist").value)).map(r=>({r,v:km(r)}));
+if(me)L.sort((a,b)=>(road[rk(a.r)]??a.v??1e9)-(road[rk(b.r)]??b.v??1e9));const max=+$("km").value;
+if(max&&me)L=L.filter(x=>x.v!=null&&x.v<=max);roads(L.map(x=>x.r));
+if(max&&me)L=L.filter(x=>(road[rk(x.r)]??x.v)<=max);
 $("list").innerHTML=`<h3>${k==today?w("tdh")+" · ":k==plus(today,1)?w("tmh")+" · ":""}${k.split("-").reverse().join("-")}</h3>`+(L.map(x=>card(x.r,k,x.v)).join("")||"<p><small>"+w("none")+"</small></p>");
 $("msg").textContent=L.length+" "+w("kavu")+(me?" · © OpenStreetMap, OSRM":"");show()}
 $("list").onclick=e=>{const h=e.target.closest(".h");if(!h)return;y=scrollY;open={i:+h.dataset.i,k:h.dataset.k};history.pushState(open,"","#kavu");show();scrollTo(0,0)};
@@ -69,10 +73,12 @@ document.documentElement.lang=l;document.querySelector("header").firstChild.text
 [["t0","today"],["t1","tom"],["t2","date"],["loc","near"]].forEach(a=>$(a[0]).textContent=w(a[1]));
 document.querySelectorAll("#langs button").forEach(b=>b.className=b.dataset.l==l?"on":"");
 const o=$("dist").options;if(o&&o.length){o[0].text=w("all");for(let i=1;i<o.length;i++){const r=rows.find(x=>x.district==o[i].value)||(o[i].value=="വയനാട്"?{district:"വയനാട്",district_e:"Wayanad",district_h:"वायनाड"}:null);if(r)o[i].text=F(r,"district")}}
+[...$("km").options].forEach(o=>o.text=o.value?w("upto").replace("{n}",o.value):w("anyd"));
 if(rows.length)draw()}
 $("langs").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.l)};
 setInterval(show,60000);
 $("dist").onchange=draw;
+$("km").onchange=()=>{draw();if($("km").value&&!me)$("loc").click()};
 $("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";draw()},()=>$("msg").textContent=w("denied"))};
 const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
 get("data.csv").catch(()=>get(RAW)).then(t=>{if(!t.slice(0,300).includes(","))t=new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
