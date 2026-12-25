@@ -2142,6 +2142,9 @@ showMode('public');
   call("fillList",{q:q.value,onlyRed:only.checked,page:page}).then(function(d){page=d.page;
    info.textContent="ആകെ "+d.total+", അപൂർണ്ണം "+d.red+" | പേജ് "+(page+1)+"/"+d.pages+(d.canEdit?"":" | കാണാൻ മാത്രം");
    d.items.forEach(function(it){var k=el(list,"div");k.style.cssText="border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0";el(k,"b",it.name+" ("+it.id+")");el(k,"br");var area=null;
+    var dm=function(x){return x.split("-").reverse().join("-")};
+    el(k,"div",it.start?"📅 "+dm(it.start)+(it.end!==it.start?" – "+dm(it.end):"")+(it.past?" (കഴിഞ്ഞു)":""):"📅 തീയതി ഇല്ല");
+    if(it.past){k.style.background="#d9d9d9";k.style.borderColor="#999"}
     it.vals.forEach(function(v){var b=el(k,"button");b.type="button";paint(b,v.ok,v.label);if(v.ok||!d.canEdit)return;
      b.onclick=function(){if(area)area.remove();area=el(k,"div");var i=el(area,"input");i.type="text";i.placeholder=v.label;i.style.cssText="width:100%;font-size:16px;padding:8px;margin-top:6px;box-sizing:border-box";
       var s=el(area,"button","സേവ്");s.type="button";s.onclick=function(){s.disabled=true;
