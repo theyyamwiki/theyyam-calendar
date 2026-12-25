@@ -785,7 +785,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       btn.disabled = true; btn.textContent = 'അയക്കുന്നു...';
       try {
         const r = await api('submit', {
-          fileName: pubName, mimeType: pubMime, base64Data: pubB64, fileHash: pubHash,
+          fileName: kid ? 'kavu-' + kid + '-' + pubName : pubName, mimeType: pubMime, base64Data: pubB64, fileHash: pubHash,
           matchedKavuId: kid, submitType: kid ? 'update' : 'new', isNewKavu: !kid, confirmedDifferent: confirmed,
           typedKavuName: name, typedPlace: place
         });
@@ -1572,6 +1572,11 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         if (!items || !items.length) { container.innerHTML = '<div class="alert alert-ok">പ്രോസസ് ചെയ്യാൻ പുതിയ പെൻഡിംഗ് നോട്ടീസുകൾ ഇല്ല.</div>'; return; }
         container.innerHTML = items.map((item, idx) => noticeCardHtml(item, idx)).join('');
         items.forEach((it, idx) => {
+          const m = String(it.file_name || '').match(/kavu-(kav_\d+)/i);
+          if (!it.matched_kavu_id && m) {   // ഫയൽ പേരിൽ നിന്ന് കാവ് ID
+            it.matched_kavu_id = m[1]; it.is_new_kavu = 'NO';
+            document.getElementById('f_kavu_id_' + idx).value = m[1];
+          }
           noticeLang[idx] = it.lang || 'ml';
           pinnedCards[idx] = Boolean(it.matched_kavu_id);
           delete prefilled[idx];
