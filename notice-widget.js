@@ -153,6 +153,10 @@
       '<div class="tcn-msg warn tcn-hide" data-r="dup"><div data-r="duptxt"></div>' +
       '<label class="tcn-chk"><input type="checkbox" data-r="dupok" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ്</label></div>' +
 
+      '<label class="tcn-chk" data-r="latestbox"><input type="checkbox" data-r="latest" /> <span>ഇത് <b>' +
+      esc([both(k.kavu_name_e, k.kavu_name), both(k.place_e, k.place), both(k.district_e, k.district)].filter(Boolean).join(', ')) +
+      '</b> യുടെ ഏറ്റവും പുതിയ നോട്ടീസ് ആണ്</span></label>' +
+
       '<div data-r="staffbox" class="tcn-hide">' +
       '<label class="tcn-lbl">കോൺടാക്ട് നമ്പർ</label><input type="text" data-r="contact" placeholder="+91 ..." />' +
       '<label class="tcn-lbl">Google ലൊക്കേഷൻ ലിങ്ക്</label><input type="text" data-r="map" placeholder="https://maps.app.goo.gl/..." />' +
@@ -264,6 +268,7 @@
       w.innerHTML = '✅ ' + esc(who.role === 'admin' ? 'അഡ്മിൻ' : 'മോഡറേറ്റർ: ' + who.name) + ' — <a data-a="logout" style="cursor:pointer;text-decoration:underline">ലോഗൗട്ട്</a>';
       w.querySelector('[data-a="logout"]').onclick = function () { try { sessionStorage.removeItem(SKEY); } catch (e) {} var k = S.k, l = S.lang; open(k, l); };
       S.q('staffbox').classList.remove('tcn-hide');
+      S.q('latestbox').classList.add('tcn-hide');
       S.q('contact').value = String(S.k.contact_no || '');
       S.q('map').value = String(S.k.googlemap_link || '');
       S.q('dup').classList.add('tcn-hide');
@@ -296,6 +301,7 @@
         }
       } else {                            // പബ്ലിക്: പെൻഡിംഗ് ലിസ്റ്റിലേക്ക്
         if (!S.b64) { msg('warn', 'ആദ്യം നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുക്കുക / പേസ്റ്റ് ചെയ്യുക.'); return; }
+        if (!S.q('latest').checked) { msg('warn', 'ഇത് ഏറ്റവും പുതിയ നോട്ടീസ് ആണെന്ന് ടിക്ക് ചെയ്ത് ഉറപ്പാക്കുക.'); return; }
         var ok = S.q('dupok').checked;
         if (S.dup && !ok) { msg('warn', 'ഇത് നേരത്തെ ലഭിച്ച നോട്ടീസ് ആണ്. വ്യത്യസ്തമാണെങ്കിൽ ടിക്ക് ചെയ്യുക.'); return; }
         btn.disabled = true; btn.textContent = 'അയക്കുന്നു...';
@@ -304,7 +310,7 @@
           matchedKavuId: S.k.kavu_id, isNewKavu: false, confirmedDifferent: ok, lang: S.lang
         });
         msg('ok', res.message || 'സമർപ്പിച്ചു. അഡ്മിൻ അംഗീകരിച്ച ശേഷം പ്രദർശിപ്പിക്കും.');
-        S.b64 = ''; S.q('file').value = ''; S.q('prev').classList.add('tcn-hide'); S.q('dup').classList.add('tcn-hide');
+        S.b64 = ''; S.q('latest').checked = false; S.q('file').value = ''; S.q('prev').classList.add('tcn-hide'); S.q('dup').classList.add('tcn-hide');
       }
     } catch (e) { if (S) msg('warn', e.message); }
     if (S) { btn.disabled = false; btn.textContent = label; }
