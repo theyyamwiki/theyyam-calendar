@@ -2127,5 +2127,29 @@ async function phSubmit() {
 /* സ്വാഗത പേജ് ↔ ഫോം (ബാക്ക് ബട്ടൺ പ്രവർത്തിക്കും) */
 window.addEventListener('hashchange', function () { showMode('public'); window.scrollTo(0, 0); });
 showMode('public');
-</script></body>
+</script><script>
+/* സ്റ്റാഫ്: വിവര പരിശോധന */
+(function(){
+ var bar=document.getElementById("staffBar");if(!bar)return;
+ var box=document.createElement("div");box.style.cssText="margin:12px 0;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#222";
+ box.innerHTML='<button type="button">📋 വിവര പരിശോധന</button><div hidden><input type="text" placeholder="കാവ് / സ്ഥലം തിരയുക" style="width:100%;font-size:16px;padding:8px;margin:8px 0;box-sizing:border-box"><label><input type="checkbox" checked> ചുവപ്പ് ഉള്ളവ മാത്രം</label> <button type="button">കാണിക്കുക</button><p></p><div></div><button type="button">‹ മുൻപ്</button> <button type="button">അടുത്തത് ›</button></div>';
+ bar.parentNode.insertBefore(box,bar.nextSibling);
+ var open=box.firstChild,body=box.children[1],q=body.children[0],only=body.children[1].firstChild,go=body.children[2],info=body.children[3],list=body.children[4],prev=body.children[5],next=body.children[6],page=0;
+ function el(p,t,x){var e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e}
+ function paint(b,ok,t){b.textContent=(ok?"✓ ":"✗ ")+t;b.style.cssText="border:0;border-radius:12px;color:#fff;padding:9px 12px;margin:4px 4px 0 0;background:"+(ok?"#2e7d32":"#c62828")}
+ function call(a,x){return api(a,Object.assign({pin:adminPinVerified,name:staffName},x))}
+ function load(){list.textContent="";info.textContent="ലോഡ് ചെയ്യുന്നു...";
+  call("fillList",{q:q.value,onlyRed:only.checked,page:page}).then(function(d){page=d.page;
+   info.textContent="ആകെ "+d.total+", അപൂർണ്ണം "+d.red+" | പേജ് "+(page+1)+"/"+d.pages+(d.canEdit?"":" | കാണാൻ മാത്രം");
+   d.items.forEach(function(it){var k=el(list,"div");k.style.cssText="border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0";el(k,"b",it.name+" ("+it.id+")");el(k,"br");var area=null;
+    it.vals.forEach(function(v){var b=el(k,"button");b.type="button";paint(b,v.ok,v.label);if(v.ok||!d.canEdit)return;
+     b.onclick=function(){if(area)area.remove();area=el(k,"div");var i=el(area,"input");i.type="text";i.placeholder=v.label;i.style.cssText="width:100%;font-size:16px;padding:8px;margin-top:6px;box-sizing:border-box";
+      var s=el(area,"button","സേവ്");s.type="button";s.onclick=function(){s.disabled=true;
+       call("fillSave",{kavu_id:it.id,key:v.key,value:i.value}).then(function(){paint(b,true,v.label);b.onclick=null;area.remove()}).catch(function(e){alert(e.message);s.disabled=false})}}})})
+  }).catch(function(e){info.textContent=e.message})}
+ open.onclick=function(){body.hidden=!body.hidden;if(!body.hidden){page=0;load()}else list.textContent=""};
+ go.onclick=only.onchange=function(){page=0;load()};prev.onclick=function(){page--;load()};next.onclick=function(){page++;load()};
+})();
+</script>
+</body>
 </html>
