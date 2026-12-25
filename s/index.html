@@ -165,6 +165,7 @@
         <div id="pubDupText"></div>
         <label class="chk"><input type="checkbox" id="pubConfirm" /> ഇത് വ്യത്യസ്തമായ നോട്ടീസ് ആണ് (തീയതി / വിവരങ്ങൾ മാറിയത്)</label>
       </div>
+      <label class="chk hidden" id="latestWrap"><input type="checkbox" id="pubLatest" /> <span id="latestText">ഇത് ഈ കാവിലെ ഏറ്റവും പുതിയ നോട്ടീസ് ആണ്</span></label>
       <label for="pubCap">സുരക്ഷാ പരിശോധന (സ്പാം ഒഴിവാക്കാൻ): <b id="pubCapQ"></b></label>
       <input type="text" id="pubCap" inputmode="numeric" autocomplete="off" style="max-width:140px;" />
       <div class="actions-bar">
@@ -493,10 +494,19 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
     }
 
     /* ====================== മോഡ് മാറ്റം ====================== */
+    // കലണ്ടറിലെ കാവ് ബ്ലോക്കിൽ നിന്ന് വന്നതാണോ (/s/?kavu=ID)
+    function kavuParam() {
+      try { return (new URLSearchParams(location.search).get('kavu') || '').trim(); } catch (e) { return ''; }
+    }
     function showMode(m) {
       const staff = m === 'staff';
       const ph = !!adminPinVerified && window._cat === 'photo', inf = !!adminPinVerified && window._cat === 'info';
-      const view = location.hash === '#notice' ? 'notice' : location.hash === '#photo' ? 'photo' : '';
+      const view = kavuParam() ? 'notice' : location.hash === '#notice' ? 'notice' : location.hash === '#photo' ? 'photo' : '';
+      if (kavuParam()) {   // നോട്ടീസ് അപ്‌ലോഡ് മാത്രം
+        document.querySelector('#publicSection .wback').classList.add('hidden');
+        document.getElementById('pubTypedName').closest('.row').classList.add('hidden');
+        document.getElementById('latestWrap').classList.remove('hidden');
+      }
       document.getElementById('welcomeSection').classList.toggle('hidden', staff || ph || inf || !!view);
       document.getElementById('partNotice').classList.toggle('hidden', view !== 'notice');
       document.getElementById('partPhoto').classList.toggle('hidden', view !== 'photo');
@@ -597,9 +607,9 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       const k = kavuIndex.find(x => x.kavu_id.toLowerCase() === id);
       kavuParamDone = true;
       if (!k) return;
-      pubPick(k);
       document.getElementById('pubTypedName').value = k.kavu_name || '';
       document.getElementById('pubTypedPlace').value = k.place || '';
+      document.getElementById('latestText').textContent = 'ഇത് ' + [k.kavu_name, k.place, k.district].filter(Boolean).join(', ') + ' യുടെ ഏറ്റവും പുതിയ നോട്ടീസ് ആണ്';
       const f = document.getElementById('pubFile');
       if (f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -764,17 +774,19 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
 
     async function pubSubmit() {
       const name = document.getElementById('pubTypedName').value.trim(), place = document.getElementById('pubTypedPlace').value.trim();
-      if (!name) { setMsg('pubMsg', 'warn', 'കാവിന്റെ പേര് നൽകുക.'); return; }
+      const kid = kavuParam();
+      if (!name && !kid) { setMsg('pubMsg', 'warn', 'കാവിന്റെ പേര് നൽകുക.'); return; }
       if (!pubB64) { setMsg('pubMsg', 'warn', 'ആദ്യം നോട്ടീസ് ചിത്രം തിരഞ്ഞെടുക്കുക.'); return; }
       const confirmed = document.getElementById('pubConfirm').checked;
       if (pubDup && !confirmed) { setMsg('pubMsg', 'warn', 'ഇത് നേരത്തെ ലഭിച്ച നോട്ടീസ് ആണ്. വ്യത്യസ്തമാണെങ്കിൽ ടിക്ക് ചെയ്യുക.'); return; }
       if (Number(document.getElementById('pubCap').value.trim()) !== pubCapAns) { setMsg('pubMsg', 'warn', 'സുരക്ഷാ പരിശോധനയിലെ ഉത്തരം ശരിയല്ല. വീണ്ടും ശ്രമിക്കുക.'); pubCapNew(); return; }
+      if (kid && !document.getElementById('pubLatest').checked) { setMsg('pubMsg', 'warn', 'ഇത് ഏറ്റവും പുതിയ നോട്ടീസ് ആണെന്ന് ടിക്ക് ചെയ്യുക.'); return; }
       const btn = document.getElementById('pubBtn');
       btn.disabled = true; btn.textContent = 'അയക്കുന്നു...';
       try {
         const r = await api('submit', {
           fileName: pubName, mimeType: pubMime, base64Data: pubB64, fileHash: pubHash,
-          matchedKavuId: '', submitType: 'new', isNewKavu: true, confirmedDifferent: confirmed,
+          matchedKavuId: kid, submitType: kid ? 'update' : 'new', isNewKavu: !kid, confirmedDifferent: confirmed,
           typedKavuName: name, typedPlace: place
         });
         setMsg('pubMsg', 'ok', r.message || 'സമർപ്പിച്ചു.');
@@ -782,7 +794,8 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         document.getElementById('pubPreview').classList.add('hidden');
         document.getElementById('pubDupBox').classList.add('hidden');
         document.getElementById('pubConfirm').checked = false;
-        document.getElementById('pubTypedName').value = ''; document.getElementById('pubTypedPlace').value = '';
+        if (!kid) { document.getElementById('pubTypedName').value = ''; document.getElementById('pubTypedPlace').value = ''; }
+        document.getElementById('pubLatest').checked = false;
         pubB64 = ''; pubHash = ''; pubDup = null;
         pubCapNew();
       } catch (e) { setMsg('pubMsg', 'warn', e.message); }
