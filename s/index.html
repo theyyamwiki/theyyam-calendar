@@ -1558,7 +1558,12 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
         const items = await api('getPendingNotices', { pin: adminPinVerified });
         if (!items || !items.length) { container.innerHTML = '<div class="alert alert-ok">പ്രോസസ് ചെയ്യാൻ പുതിയ പെൻഡിംഗ് നോട്ടീസുകൾ ഇല്ല.</div>'; return; }
         container.innerHTML = items.map((item, idx) => noticeCardHtml(item, idx)).join('');
-        items.forEach((it, idx) => { if (it.matched_kavu_id) loadExistingKavuPreview(idx); });
+        items.forEach((it, idx) => {
+          noticeLang[idx] = it.lang || 'ml';
+          pinnedCards[idx] = Boolean(it.matched_kavu_id);
+          delete prefilled[idx];
+          if (it.matched_kavu_id) loadExistingKavuPreview(idx);
+        });
       } catch (err) { container.innerHTML = '<div class="alert alert-warn">ലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: ' + escapeHtml(err.message) + '</div>'; }
     }
 
@@ -1737,7 +1742,35 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
       loadExistingKavuPreview(idx);
     }
 
+    /* പഴയ ഷീറ്റ് വിവരങ്ങൾ ഫോമിൽ തനിയെ നിറയ്ക്കൽ */
+    const prefilled = {}, noticeLang = {};
+    function clearPrefill(idx) {
+      const p = prefilled[idx] || {};
+      Object.keys(p).forEach(function(k) {
+        const el = document.getElementById('f_' + k + '_' + idx);
+        if (el && el.value === p[k]) el.value = '';
+      });
+      delete prefilled[idx];
+    }
+    function prefillFromSheet(idx, info) {
+      const skip = { en: 'image_url_en', hi: 'image_url_hi' }[noticeLang[idx]];   // പുതിയ നോട്ടീസിന്റെ ലിങ്ക് പഴയതാകരുത്
+      prefilled[idx] = {};
+      ALL_KEYS.forEach(function(k) {
+        const el = document.getElementById('f_' + k + '_' + idx);
+        if (!el || !info[k] || k === skip || el.value.trim()) return;
+        el.value = String(info[k]).trim();
+        if (el.value) prefilled[idx][k] = el.value;
+        if (el.tagName === 'TEXTAREA') autoGrow(el);
+      });
+      ['start_date', 'end_date'].forEach(function(k) {   // തിരുത്തേണ്ട തീയതികൾ എടുത്തു കാണിക്കുന്നു
+        const el = document.getElementById('f_' + k + '_' + idx);
+        if (el) el.style.background = '#fef9c3';
+      });
+      markNeedsReview(idx);
+    }
+
     async function loadExistingKavuPreview(idx) {
+      clearPrefill(idx);
       const kavuId = document.getElementById('f_kavu_id_' + idx).value.trim();
       const boxEl = document.getElementById('existing_kavu_box_' + idx);
       const bodyEl = document.getElementById('existing_kavu_body_' + idx);
@@ -1758,6 +1791,7 @@ After the JSON, add nothing else. Then wait for the next notice image.`;
           return;
         }
         existingKavuCache[idx] = info;
+        prefillFromSheet(idx, info);
         bodyEl.innerHTML =
           '<div class="wrapall"><strong>കാവ്:</strong> ' + escapeHtml(info.kavu_name || '-') + ' (' + escapeHtml(info.place || '-') + ', ' + escapeHtml(info.district || '-') + ') | <strong>Status:</strong> ' + escapeHtml(info.status || '-') + '</div>' +
           '<div class="cmp-legend" style="margin-top:6px;"><span style="color:#b91c1c;">🟥 ചുവപ്പ് = ഷീറ്റിൽ ഇപ്പോൾ ഉള്ളത്</span><span style="color:#15803d;">🟩 പച്ച = പുതിയത് (നേരിട്ട് എഡിറ്റ് ചെയ്യാം)</span><span style="color:#6b7280;">ചാരനിറം = മാറ്റമില്ല</span></div>' +
