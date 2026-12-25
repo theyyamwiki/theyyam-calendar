@@ -140,6 +140,7 @@
       <a class="wblk" href="#notice"><b>📜 തെയ്യം നോട്ടീസ്</b><small>കളിയാട്ടം നോട്ടീസ് ചേർക്കാം</small></a>
       <a class="wblk" href="#photo"><b>📷 കാവ് ഫോട്ടോ</b><small>കാവിന്റെ ഫോട്ടോയും ആ കാവിലെ തെയ്യം ഫോട്ടോയും</small></a>
       <a class="wblk" href="../t/"><b>📝 തെയ്യം / അനുബന്ധ വിവരങ്ങൾ</b><small>പുരാവൃത്തം, വിശ്വാസം, അണിയലം തുടങ്ങിയവ</small></a>
+      <a class="wblk" href="fill.html" style="background:#e3f4e1;color:#14532d;border-color:#7bbf77"><b style="color:#14532d">📍 സ്ഥല വിവരങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്യാം</b><small style="color:#14532d">ലൊക്കേഷൻ, ഫോൺ, ടൗൺ, വില്ലേജ്</small></a>
       <div class="staff-link"><a onclick="showMode('staff')">തെയ്യംകലണ്ടർ ടീം ലോഗിൻ</a></div>
     </section>
 
@@ -2151,7 +2152,7 @@ showMode('public');
       var s=el(area,"button","സേവ്");s.type="button";s.onclick=function(){s.disabled=true;
        call("fillSave",{kavu_id:it.id,key:v.key,value:i.value}).then(function(){paint(b,true,v.label);b.onclick=null;area.remove()}).catch(function(e){alert(e.message);s.disabled=false})}}})})
   }).catch(function(e){info.textContent=e.message})}
- function share(k,it){var miss=it.vals.filter(function(v){return !v.ok&&(v.key==="contact_no"||v.key==="googlemap_link")});if(!miss.length)return;
+ function share(k,it){var miss=it.vals.filter(function(v){return !v.ok&&["contact_no","googlemap_link","town","village"].indexOf(v.key)>-1});if(!miss.length)return;
   var w=el(k,"a","📤 WhatsApp-ൽ സഹായം ചോദിക്കുക");w.target="_blank";w.rel="noopener";w.style.cssText="display:block;margin-top:8px;font-weight:700;color:#128c4a";
   w.href="https://wa.me/?text="+encodeURIComponent("🙏 "+it.name+"\nഈ കാവിന്റെ താഴെ പറയുന്ന വിവരങ്ങൾ തെയ്യം കലണ്ടറിൽ ഇല്ല: "+miss.map(function(v){return v.label}).join(", ")+"\nഇവ പൂരിപ്പിക്കാൻ സഹായിക്കാമോ?\n"+new URL("fill.html?id="+encodeURIComponent(it.id),location.href).href)}
  var pb=el(box,"button","📥 പൊതു സമർപ്പണങ്ങൾ (അഡ്മിൻ)"),pl=el(box,"div");pb.type="button";
