@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>കാവ് വിവരം ചേർക്കാം | തെയ്യം കലണ്ടർ</title>
+<style>body{font:16px sans-serif;background:#f7f0e6;color:#241612;max-width:480px;margin:auto;padding:14px;line-height:1.6}input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 12px}button{background:#8b0000;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;margin-bottom:12px}</style></head><body>
+<h2>കാവ് വിവരം ചേർക്കാം</h2><h3 id="h"></h3><div id="f"></div><p id="m" role="status">ലോഡ് ചെയ്യുന്നു...</p>
+<script src="config.js"></script>
+<script>
+var id=new URLSearchParams(location.search).get("id")||"",f=document.getElementById("f"),m=document.getElementById("m"),box={};
+var L={contact_no:"ബന്ധപ്പെടാനുള്ള ഫോൺ (കാവ് കമ്മിറ്റി)",googlemap_link:"Google Maps ലിങ്ക്"};
+function call(a,x){return fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({action:a,kavu_id:id},x))}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function el(t,x){var e=document.createElement(t);if(x)e.textContent=x;f.appendChild(e);return e}
+function input(t){el("label",t);return el("input")}
+call("fillPublicInfo").then(function(d){
+ document.getElementById("h").textContent=[d.name,d.place,d.district].filter(Boolean).join(", ");m.textContent="";
+ if(!d.missing.length){m.textContent="ഈ കാവിന്റെ വിവരങ്ങൾ പൂർണ്ണമാണ്. നന്ദി!";return}
+ d.missing.forEach(function(k){box[k]=input(L[k])});
+ if(box.googlemap_link)el("small","Google Maps-ൽ കാവ് കണ്ടെത്തി Share → Copy link ചെയ്ത് ഇവിടെ ഇടുക.");
+ var n=input("നിങ്ങളുടെ പേര് *"),ph=input("നിങ്ങളുടെ മൊബൈൽ നമ്പർ * (പ്രസിദ്ധീകരിക്കില്ല)"),s=el("button","അയക്കുക");
+ s.onclick=function(){var v={};Object.keys(box).forEach(function(k){v[k]=box[k].value});s.disabled=true;m.textContent="അയക്കുന്നു...";
+  call("fillPublicSubmit",{values:v,reporter_name:n.value,reporter_phone:ph.value}).then(function(r){f.textContent="";m.textContent=r.message}).catch(function(e){m.textContent=e.message;s.disabled=false})};
+}).catch(function(e){m.textContent=e.message});
+</script></body></html>

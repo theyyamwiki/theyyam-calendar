@@ -2145,11 +2145,22 @@ showMode('public');
     var dm=function(x){return x.split("-").reverse().join("-")};
     el(k,"div",it.start?"📅 "+dm(it.start)+(it.end!==it.start?" – "+dm(it.end):"")+(it.past?" (കഴിഞ്ഞു)":""):"📅 തീയതി ഇല്ല");
     if(it.past){k.style.background="#d9d9d9";k.style.borderColor="#999"}
+    setTimeout(function(){share(k,it)},0);
     it.vals.forEach(function(v){var b=el(k,"button");b.type="button";paint(b,v.ok,v.label);if(v.ok||!d.canEdit)return;
      b.onclick=function(){if(area)area.remove();area=el(k,"div");var i=el(area,"input");i.type="text";i.placeholder=v.label;i.style.cssText="width:100%;font-size:16px;padding:8px;margin-top:6px;box-sizing:border-box";
       var s=el(area,"button","സേവ്");s.type="button";s.onclick=function(){s.disabled=true;
        call("fillSave",{kavu_id:it.id,key:v.key,value:i.value}).then(function(){paint(b,true,v.label);b.onclick=null;area.remove()}).catch(function(e){alert(e.message);s.disabled=false})}}})})
   }).catch(function(e){info.textContent=e.message})}
+ function share(k,it){var miss=it.vals.filter(function(v){return !v.ok&&(v.key==="contact_no"||v.key==="googlemap_link")});if(!miss.length)return;
+  var w=el(k,"a","📤 WhatsApp-ൽ സഹായം ചോദിക്കുക");w.target="_blank";w.rel="noopener";w.style.cssText="display:block;margin-top:8px;font-weight:700;color:#128c4a";
+  w.href="https://wa.me/?text="+encodeURIComponent("🙏 "+it.name+"\nഈ കാവിന്റെ താഴെ പറയുന്ന വിവരങ്ങൾ തെയ്യം കലണ്ടറിൽ ഇല്ല: "+miss.map(function(v){return v.label}).join(", ")+"\nഇവ പൂരിപ്പിക്കാൻ സഹായിക്കാമോ?\n"+new URL("fill.html?id="+encodeURIComponent(it.id),location.href).href)}
+ var pb=el(box,"button","📥 പൊതു സമർപ്പണങ്ങൾ (അഡ്മിൻ)"),pl=el(box,"div");pb.type="button";
+ function pend(){pl.textContent="ലോഡ് ചെയ്യുന്നു...";call("fillPending",{}).then(function(items){pl.textContent=items.length?"":"പെൻഡിംഗ് ഇല്ല.";
+  items.forEach(function(it){var k=el(pl,"div");k.style.cssText="border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0";el(k,"b",it.name+" ("+it.id+")");
+   Object.keys(it.values).forEach(function(n){el(k,"div",n+": "+it.values[n])});el(k,"small","അയച്ചത്: "+it.by);el(k,"br");
+   [["അംഗീകരിക്കുക",true],["നിരസിക്കുക",false]].forEach(function(o){var y=el(k,"button",o[0]);y.type="button";y.onclick=function(){y.disabled=true;call("fillDecide",{row:it.row,approve:o[1]}).then(pend).catch(function(e){alert(e.message);y.disabled=false})}})})
+  }).catch(function(e){pl.textContent=e.message})}
+ pb.onclick=pend;
  open.onclick=function(){body.hidden=!body.hidden;if(!body.hidden){page=0;load()}else list.textContent=""};
  go.onclick=only.onchange=function(){page=0;load()};prev.onclick=function(){page--;load()};next.onclick=function(){page++;load()};
 })();
