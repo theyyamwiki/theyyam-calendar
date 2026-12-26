@@ -365,8 +365,9 @@ window.Major = {
   liveRows: function () { return csv("scroll.csv").then(function (rows) { return liveOnly(rows, "live").map(function (r) { return {kavu_id: r.kavu_id, live_video_link: r.message}; }); }).catch(function () { return []; }); },
   home: function (host, events) {
     if (DEMO) return renderHome(host, prepare(demo()));
-    renderHome(host, events);
-    csv("theyyam.csv").then(function (rows) { attach(events, rows); renderHome(host, events); }).catch(function () {});
+    var list = prepare(events.map(function (r) { return Object.assign({}, r); })); /* തീയതികൾ തയ്യാറാക്കണം */
+    renderHome(host, list);
+    csv("theyyam.csv").then(function (rows) { attach(list, rows); renderHome(host, list); }).catch(function () {});
   },
   eventPage: eventPage,
   kettuPage: kettuPage
