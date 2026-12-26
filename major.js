@@ -315,6 +315,68 @@ document.addEventListener("click", function (ev) {
   root.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== v; });
 });
 
+/* ---------- ഭാഷ, ഫോട്ടോ ഗാലറി, വീഡിയോ, അപ്‌ലോഡ് ---------- */
+var UPLOAD_URL = ""; /* Apps Script web app /exec ലിങ്ക് ഇവിടെ */
+var GAL = "https://raw.githubusercontent.com/theyyamwiki/Perumkaliyattam2027/main/";
+var GX = {ml:["ഫോട്ടോ ഗാലറി","വീഡിയോ","ഫോട്ടോ / വീഡിയോ ചേർക്കുക","അപ്‌ലോഡ് കോഡ്","പേര്","വീഡിയോ ലിങ്ക്","അപ്‌ലോഡ് ചെയ്യുക","അപ്‌ലോഡ് ചെയ്യുന്നു…","ചേർത്തു. 5 മിനിറ്റിനകം കാണാം","ഫോട്ടോകൾ ഉടൻ ചേർക്കും"],
+en:["Photo gallery","Videos","Add photo / video","Upload code","Your name","Video link","Upload","Uploading…","Added. Visible within 5 minutes","Photos coming soon"],
+hi:["फोटो गैलरी","वीडियो","फोटो / वीडियो जोड़ें","अपलोड कोड","आपका नाम","वीडियो लिंक","अपलोड करें","अपलोड हो रहा है…","जोड़ा गया। 5 मिनट में दिखेगा","फोटो जल्द आएँगी"]};
+function langBar(host) {
+  var d = document.createElement("div"); d.className = "mj-tabs";
+  [["ml","മലയാളം"],["en","English"],["hi","हिन्दी"]].forEach(function (x) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[1]; if (x[0] === LANG) b.className = "on";
+    b.onclick = function () { try { localStorage.setItem("theyyam_lang", x[0]); } catch (e) {} location.reload(); };
+    d.appendChild(b);
+  });
+  host.insertBefore(d, host.firstChild);
+}
+function video(u) {
+  u = safeUrl(u);
+  var y = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/.exec(u);
+  return y ? '<iframe loading="lazy" allowfullscreen title="video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-bottom:8px" src="https://www.youtube-nocookie.com/embed/' + y[1] + '"></iframe>'
+    : '<p><a href="' + esc(u) + '" target="_blank" rel="noopener">▶ ' + esc(u) + "</a></p>";
+}
+function shrink(file) {
+  return createImageBitmap(file).then(function (im) {
+    var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  });
+}
+function gallery(box, e, news) {
+  var x = GX[LANG], dir = String(e.kavu_id || "").trim().replace(/[^\w-]/g, "_") || "general";
+  fetch(GAL + dir + "/gallery.json?_=" + Date.now()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
+    var ph = list.filter(function (i) { return i.file; });
+    var vd = list.filter(function (i) { return i.video; }).map(function (i) { return i.video; })
+      .concat((news || []).filter(function (r) { return String(r.type).trim() === "video" && mine(r, e); }).map(function (r) { return r.message; }));
+    var h = "<h3>📷 " + x[0] + "</h3>" + (ph.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">' + ph.map(function (i) {
+      var s = esc(GAL + dir + "/" + i.file);
+      return '<a href="' + s + '" target="_blank" rel="noopener" title="' + esc(i.by || "") + '"><img loading="lazy" alt="' + esc(i.by || x[0]) + '" src="' + s + '" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"></a>';
+    }).join("") + "</div>" : '<div class="mj-empty">' + x[9] + "</div>");
+    if (vd.length) h += "<h3>🎥 " + x[1] + "</h3>" + vd.map(video).join("");
+    if (UPLOAD_URL) {
+      var st = 'style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:9px;font:inherit"';
+      h += "<details class=\"mj-item\"><summary><b>➕ " + x[2] + '</b></summary><div class="mj-body"><input id="gK" type="password" placeholder="' + x[3] + '" ' + st + '><input id="gN" placeholder="' + x[4] + '" ' + st + '><input id="gF" type="file" accept="image/*" multiple ' + st + '><input id="gV" type="url" placeholder="' + x[5] + '" ' + st + '><div class="mj-acts"><button type="button" id="gB">' + x[6] + '</button></div><div id="gS" role="status"></div></div></details>';
+    }
+    box.innerHTML = h;
+    var b = box.querySelector("#gB"); if (!b) return;
+    function v(id) { return box.querySelector(id).value.trim(); }
+    function send(d) {
+      d.kavu = dir; d.key = v("#gK"); d.by = v("#gN");
+      return fetch(UPLOAD_URL, {method: "POST", body: JSON.stringify(d)}).then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error(r.error); });
+    }
+    b.onclick = function () {
+      var files = [].slice.call(box.querySelector("#gF").files), s = box.querySelector("#gS"), q = Promise.resolve();
+      if (!files.length && !v("#gV")) return;
+      b.disabled = true; s.textContent = x[7];
+      files.forEach(function (f) { q = q.then(function () { return shrink(f); }).then(function (data) { return send({image: data}); }); });
+      if (v("#gV")) q = q.then(function () { return send({video: v("#gV")}); });
+      q.then(function () { s.textContent = x[8]; box.querySelector("#gF").value = box.querySelector("#gV").value = ""; })
+       .catch(function (err) { s.textContent = "⚠️ " + err.message; }).then(function () { b.disabled = false; });
+    };
+  });
+}
+
 /* ---------- രണ്ട് പേജുകൾ ---------- */
 function shell(host) {
   document.documentElement.lang = LANG;
@@ -324,12 +386,14 @@ function shell(host) {
 function fail(main) { return function (err) { console.error(err); main.innerHTML = '<div class="mj-empty">' + esc(T("none")) + "</div>"; }; }
 function eventPage(host) {
   var main = shell(host), id = String(Q.get("k") || "").trim();
+  langBar(host);
   load().then(function (d) {
     var mine = d.events.filter(function (e) { return key(e) === id && yes(e.perumkaliyattam); });
     var e = mine.filter(function (x) { return x.e >= today(); })[0] || mine[mine.length - 1];
     if (!e) return fail(main)("not found");
     document.title = L(e, "kavu_name") + " - " + T("pk");
-    main.innerHTML = '<div class="mj-head"><span class="mj-tag">' + esc(T("pk")) + "</span><h1>" + esc(L(e, "kavu_name")) + "</h1><div>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br>" + esc(range(e)) + '</div><div class="mj-count">' + esc(phase(e).text) + "</div></div><div>" + detail(e, d.cultural, withDemo("event.html?k=" + encodeURIComponent(id)), d.scroll) + "</div>";
+    main.innerHTML = '<div class="mj-head"><span class="mj-tag">' + esc(T("pk")) + "</span><h1>" + esc(L(e, "kavu_name")) + "</h1><div>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br>" + esc(range(e)) + '</div><div class="mj-count">' + esc(phase(e).text) + "</div></div><div>" + detail(e, d.cultural, withDemo("event.html?k=" + encodeURIComponent(id)), d.scroll) + "</div><div id=\"mjGal\"></div>";
+    gallery(main.querySelector("#mjGal"), e, d.scroll);
   }).catch(fail(main));
 }
 function kettuPage(host) {

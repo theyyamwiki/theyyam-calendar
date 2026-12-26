@@ -1,5 +1,5 @@
 // ⚠️ സൈറ്റിൽ (index.html) മാറ്റം വരുത്തുമ്പോൾ ഈ നമ്പർ ഒന്ന് കൂട്ടിയാൽ മൊബൈലിലെ പഴയ ഫയലുകൾ മായ്ച്ച് പുതിയത് എടുക്കും.
-const CACHE_NAME = 'theyyam-cache-v2';
+const CACHE_NAME = 'theyyam-cache-v3';
 
 const APP_SHELL = [
   '/',
