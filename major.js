@@ -71,6 +71,15 @@ function items(seg) {
   }).filter(function (x) { return x.name; });
 }
 function schedule(e) {
+  /* theyyam.csv-ൽ വരികൾ ഉണ്ടെങ്കിൽ അത്; ഇല്ലെങ്കിൽ description-ലെ D1, D2 */
+  if (e.th && e.th.length) {
+    var by = {};
+    e.th.forEach(function (r) {
+      var n = diff(parseDate(r.date), e.s) + 1;
+      (by[n] = by[n] || []).push({time: clock(r.time), name: L(r, "name")}); /* ഫയലിലെ ക്രമം തന്നെ: അർദ്ധരാത്രി കഴിഞ്ഞവ അതേ ദിവസത്തിൽ */
+    });
+    return {days: by, note: ""};
+  }
   var raw = L(e, "description"), days = {}, total = diff(e.e, e.s) + 1;
   var re = /(?:^|[\s;,.])D\s?(\d{1,2})(?:\s*(?:upto|up\s*to|to|till|until|[-–—])\s*D?\s?(\d{1,2}))?\s*:/gi, marks = [], m;
   if (!/D\s?\d{1,2}\s*[:\-–—ut]/i.test(raw) && LANG !== "ml") raw = String(e.description || "").trim();
@@ -138,7 +147,34 @@ function demoCultural() {
 function load() {
   var a = DEMO ? Promise.resolve(demo()) : csv("data.csv");
   var b = DEMO ? Promise.resolve(demoCultural()) : csv("cultural.csv").catch(function () { return []; });
-  return Promise.all([a, b]).then(function (r) { return {events: prepare(r[0]), cultural: r[1]}; });
+  var c = DEMO ? Promise.resolve([]) : csv("scroll.csv").catch(function () { return []; });
+  var th = DEMO ? Promise.resolve([]) : csv("theyyam.csv").catch(function () { return []; });
+  return Promise.all([a, b, c, th]).then(function (r) {
+    var events = prepare(r[0]);
+    events.forEach(function (e) { /* scroll.csv-ലെ live, cultural_live വരികൾ */
+      [["live", "live_video_link"], ["cultural_live", "cultural_live_link"]].forEach(function (p) {
+        liveOnly(r[2], p[0]).forEach(function (x) { if (mine(x, e)) e[p[1]] = x.message; });
+      });
+    });
+    attach(events, r[3]);
+    return {events: events, cultural: r[1], scroll: r[2]};
+  });
+}
+function attach(events, rows) {
+  events.forEach(function (e) {
+    e.th = rows.filter(function (r) {
+      var d = parseDate(r.date);
+      return d && mine(r, e) && d >= addDays(e.s, -30) && d <= addDays(e.e, 7) && String(r.name || "").trim();
+    });
+  });
+}
+/* live വരികൾ: date ഒഴിഞ്ഞതോ ഇന്നത്തേതോ; message-ൽ ലിങ്ക്. ഇന്നത്തെ തീയതിയുള്ളതിന് മുൻഗണന */
+function liveOnly(rows, type) {
+  var now = ymd(today());
+  return rows.filter(function (r) {
+    var d = String(r.date || "").trim();
+    return String(r.type || "").trim() === type && String(r.message || "").trim() && (!d || (parseDate(d) && ymd(parseDate(d)) === now));
+  }).sort(function (a, b) { return (a.date ? 1 : 0) - (b.date ? 1 : 0); });
 }
 function key(e) { return String(e.kavu_id || e.kavu_name || "").trim(); }
 function ofType(list, type) {
@@ -198,17 +234,34 @@ function renderHome(host, events) {
 }
 
 /* ---------- വിശദാംശങ്ങൾ ---------- */
+function mine(row, e) { var k = String(row.kavu_id || "").trim(); return !!k && (k === key(e) || k === String(e.kavu_name || "").trim()); }
+/* scroll.csv: ഇന്നത്തെ അറിയിപ്പ്; ഇല്ലെങ്കിൽ അടുത്ത തീയതിയിലേത്; എല്ലാം കഴിഞ്ഞാൽ ഒന്നുമില്ല. വരി ഒന്നുമില്ലെങ്കിൽ ഷീറ്റിലെ പൊതു അറിയിപ്പ്. */
+function scrollText(e, rows, type, fallback) {
+  var list = (rows || []).filter(function (r) {
+    var d = parseDate(r.date);
+    return d && mine(r, e) && String(r.type || "").trim() === type && d >= addDays(e.s, -30) && d <= addDays(e.e, 7);
+  });
+  if (!list.length) return fallback;
+  var next = list.map(function (r) { return ymd(parseDate(r.date)); }).filter(function (d) { return d >= ymd(today()); }).sort()[0];
+  if (!next) return "";
+  var label = next === ymd(today()) ? T("today") : fmt(parseDate(next));
+  return label + ": " + list.filter(function (r) { return ymd(parseDate(r.date)) === next; }).map(function (r) { return L(r, "message"); }).join("   •   ");
+}
+function clock(v) {
+  var m = /^(\d{1,2})[:.](\d{2})(?::\d{2})?$/.exec(String(v || "").trim());
+  return m ? (+m[1] % 12 || 12) + ":" + m[2] + " " + (+m[1] < 12 ? "AM" : "PM") : String(v || "");
+}
 function ticker(text) { return text ? '<div class="mj-scroll"><span>' + esc(text) + "</span></div>" : ""; }
 function liveBtn(u) { u = safeUrl(u); return u ? '<div class="mj-acts"><a class="red" href="' + esc(u) + '" target="_blank" rel="noopener">🔴 ' + esc(T("live")) + "</a></div>" : ""; }
 function dayBlock(date, title, rows) {
   return '<div class="mj-day' + (ymd(date) === ymd(today()) ? " on" : "") + '"><h3>' + esc(title + date.toLocaleDateString(LANG + "-IN", {weekday: "long", day: "numeric", month: "long"})) + "</h3>" + rows + "</div>";
 }
-function rituals(e) {
-  var sc = schedule(e), h = ticker(L(e, "scroll_box")) + liveBtn(e.live_video_link);
+function rituals(e, news) {
+  var sc = schedule(e), h = ticker(scrollText(e, news, "ritual", L(e, "scroll_box"))) + liveBtn(e.live_video_link);
   var ann = L(e, "thirumuttam").replace(/<[^>]*>/g, " ").trim();
   if (ann) h += '<div class="mj-day"><div class="mj-row" style="display:block">' + esc(ann) + "</div></div>";
   Object.keys(sc.days).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
-    h += dayBlock(addDays(e.s, n - 1), T("dayN", n) + " · ", sc.days[n].map(function (x) { return '<div class="mj-row"><i>' + esc(x.time) + "</i><span>" + esc(x.name) + "</span></div>"; }).join(""));
+    h += dayBlock(addDays(e.s, n - 1), n > 0 ? T("dayN", n) + " · " : "", sc.days[n].map(function (x) { return '<div class="mj-row"><i>' + esc(x.time) + "</i><span>" + esc(x.name) + "</span></div>"; }).join(""));
   });
   if (sc.note) h += "<p>" + esc(sc.note) + "</p>";
   if (!Object.keys(sc.days).length && !sc.note) h += '<div class="mj-empty">' + esc(T("soon")) + "</div>";
@@ -216,20 +269,21 @@ function rituals(e) {
   if (img) h += "<h3>" + esc(T("notice")) + '</h3><img class="mj-img" loading="lazy" src="' + esc(img) + '" alt="' + esc(T("notice")) + '">';
   return h;
 }
-function cultural(e, all) {
-  var h = ticker(L(e, "cultural_scroll")) + liveBtn(e.cultural_live_link), by = {};
+function cultural(e, all, news) {
+  var h = ticker(scrollText(e, news, "cultural", L(e, "cultural_scroll"))) + liveBtn(e.cultural_live_link), by = {};
   all.forEach(function (c) {
     var d = parseDate(c.date);
-    if (!d || String(c.kavu_id || "").trim() !== key(e)) return;
+    if (!d || !mine(c, e)) return;
     if (d < addDays(e.s, -30) || d > addDays(e.e, 7)) return; /* മറ്റ് വർഷത്തെ പരിപാടികൾ ഒഴിവാക്കാൻ */
     (by[ymd(d)] = by[ymd(d)] || []).push(c);
   });
   var keys = Object.keys(by).sort();
   keys.forEach(function (k) {
-    by[k].sort(function (a, b) { return String(a.time).padStart(5, "0").localeCompare(String(b.time).padStart(5, "0")); });
+    by[k].sort(function (a, b) { var x = String(a.time), y = String(b.time);
+      return /^\d/.test(x) && /^\d/.test(y) ? x.padStart(5, "0").localeCompare(y.padStart(5, "0")) : 0; /* സമയമില്ലാത്തവ ഷീറ്റിലെ ക്രമത്തിൽ */ });
     h += dayBlock(parseDate(k), "", by[k].map(function (c) {
       var g = L(c, "special_guest");
-      return '<div class="mj-row"><i>' + esc(c.time) + "</i><span>" + esc(L(c, "name")) + (g ? "<br><small>" + esc(T("guest") + ": " + g) + "</small>" : "") + "</span></div>";
+      return '<div class="mj-row"><i>' + esc(clock(c.time)) + "</i><span>" + esc(L(c, "name")) + (g ? "<br><small>" + esc(T("guest") + ": " + g) + "</small>" : "") + "</span></div>";
     }).join(""));
   });
   return keys.length ? h : h + '<div class="mj-empty">' + esc(T("soon")) + "</div>";
@@ -242,10 +296,10 @@ function actions(e, url) {
   h += '<button type="button" data-share="' + esc(text) + '">' + esc(T("share")) + "</button>";
   return '<div class="mj-acts">' + h + "</div>";
 }
-function detail(e, all, url) {
+function detail(e, all, url, news) {
   return actions(e, url) +
     '<div class="mj-tabs"><button type="button" class="on" data-tab="r">' + esc(T("rit")) + '</button><button type="button" data-tab="c">' + esc(T("cul")) + "</button></div>" +
-    '<div data-pane="r">' + rituals(e) + '</div><div data-pane="c" hidden>' + cultural(e, all) + "</div>";
+    '<div data-pane="r">' + rituals(e, news) + '</div><div data-pane="c" hidden>' + cultural(e, all, news) + "</div>";
 }
 document.addEventListener("click", function (ev) {
   var b = ev.target.closest && ev.target.closest("[data-tab],[data-share]");
@@ -264,7 +318,7 @@ document.addEventListener("click", function (ev) {
 /* ---------- രണ്ട് പേജുകൾ ---------- */
 function shell(host) {
   document.documentElement.lang = LANG;
-  host.innerHTML = '<a class="mj-back" href="' + esc(withDemo("index-test.html")) + '">' + esc(T("home")) + "</a>" + (DEMO ? '<div class="mj-demo">' + esc(T("demo")) + "</div>" : "") + '<div id="mjMain"><div class="mj-empty">' + esc(T("load")) + "</div></div>";
+  host.innerHTML = '<a class="mj-back" href="' + esc(withDemo("index.html")) + '">' + esc(T("home")) + "</a>" + (DEMO ? '<div class="mj-demo">' + esc(T("demo")) + "</div>" : "") + '<div id="mjMain"><div class="mj-empty">' + esc(T("load")) + "</div></div>";
   return host.querySelector("#mjMain");
 }
 function fail(main) { return function (err) { console.error(err); main.innerHTML = '<div class="mj-empty">' + esc(T("none")) + "</div>"; }; }
@@ -275,7 +329,7 @@ function eventPage(host) {
     var e = mine.filter(function (x) { return x.e >= today(); })[0] || mine[mine.length - 1];
     if (!e) return fail(main)("not found");
     document.title = L(e, "kavu_name") + " - " + T("pk");
-    main.innerHTML = '<div class="mj-head"><span class="mj-tag">' + esc(T("pk")) + "</span><h1>" + esc(L(e, "kavu_name")) + "</h1><div>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br>" + esc(range(e)) + '</div><div class="mj-count">' + esc(phase(e).text) + "</div></div><div>" + detail(e, d.cultural, withDemo("event.html?k=" + encodeURIComponent(id))) + "</div>";
+    main.innerHTML = '<div class="mj-head"><span class="mj-tag">' + esc(T("pk")) + "</span><h1>" + esc(L(e, "kavu_name")) + "</h1><div>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br>" + esc(range(e)) + '</div><div class="mj-count">' + esc(phase(e).text) + "</div></div><div>" + detail(e, d.cultural, withDemo("event.html?k=" + encodeURIComponent(id)), d.scroll) + "</div>";
   }).catch(fail(main));
 }
 function kettuPage(host) {
@@ -287,11 +341,11 @@ function kettuPage(host) {
     var order = list.filter(function (e) { return e.e >= t; }).concat(list.filter(function (e) { return e.e < t; }).reverse());
     var dists = [];
     order.forEach(function (e) { var x = L(e, "district"); if (x && dists.indexOf(x) < 0) dists.push(x); });
-    var news = order.filter(function (e) { return e.e >= t && L(e, "scroll_box"); }).map(function (e) { return L(e, "kavu_name") + ": " + L(e, "scroll_box"); }).join("   •   ");
+    var news = order.filter(function (e) { return e.e >= t; }).map(function (e) { var x = scrollText(e, d.scroll, "ritual", L(e, "scroll_box")); return x ? L(e, "kavu_name") + " - " + x : ""; }).filter(Boolean).join("   •   ");
     function draw() {
       var rows = order.filter(function (e) { return !district || L(e, "district") === district; });
       main.querySelector("#mjList").innerHTML = rows.map(function (e) {
-        return '<details class="mj-item"><summary><em>' + esc(phase(e).text) + "</em><b>" + esc(L(e, "kavu_name")) + "</b><br>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br><small>" + esc(range(e)) + '</small></summary><div class="mj-body">' + detail(e, d.cultural, withDemo("theyyamkettu.html")) + "</div></details>";
+        return '<details class="mj-item"><summary><em>' + esc(phase(e).text) + "</em><b>" + esc(L(e, "kavu_name")) + "</b><br>" + esc([L(e, "place"), L(e, "district")].filter(Boolean).join(", ")) + "<br><small>" + esc(range(e)) + '</small></summary><div class="mj-body">' + detail(e, d.cultural, withDemo("theyyamkettu.html"), d.scroll) + "</div></details>";
       }).join("") || '<div class="mj-empty">' + esc(T("none")) + "</div>";
     }
     main.innerHTML = '<div class="mj-head"><h1>' + esc(T("tk")) + " (" + order.length + ")</h1></div>" + ticker(news) +
@@ -308,9 +362,11 @@ function kettuPage(host) {
 }
 
 window.Major = {
+  liveRows: function () { return csv("scroll.csv").then(function (rows) { return liveOnly(rows, "live").map(function (r) { return {kavu_id: r.kavu_id, live_video_link: r.message}; }); }).catch(function () { return []; }); },
   home: function (host, events) {
     if (DEMO) return renderHome(host, prepare(demo()));
     renderHome(host, events);
+    csv("theyyam.csv").then(function (rows) { attach(events, rows); renderHome(host, events); }).catch(function () {});
   },
   eventPage: eventPage,
   kettuPage: kettuPage
