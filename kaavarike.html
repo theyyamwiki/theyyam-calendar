@@ -112,18 +112,23 @@ $("list").onclick=e=>{const h=e.target.closest(".h");if(!h)return;y=scrollY;open
 addEventListener("popstate",e=>{open=e.state&&e.state.i>=0?e.state:null;show();scrollTo(0,y)});
 [0,1,2].forEach(i=>$("t"+i).onclick=()=>{tab=i;[0,1,2].forEach(j=>$("t"+j).className=i==j?"on":"");$("dbar").hidden=i!=2;draw()});
 $("date").onchange=()=>{pick=$("date").value;draw()};
-function setLang(l){lang=l;try{localStorage.setItem("theyyam_lang",l)}catch(e){}
+function setLang(l){lang=l;try{if(chosen)localStorage.setItem("theyyam_lang",l)}catch(e){}
 document.documentElement.lang=l;$("guide").textContent=w("guide");$("why").textContent=w("why");document.querySelector("header").firstChild.textContent="📍 "+w("title")+" ";
 [["t0","today"],["t1","tom"],["t2","date"],["loc","near"]].forEach(a=>$(a[0]).textContent=w(a[1]));
 document.querySelectorAll("#langs button").forEach(b=>b.className=b.dataset.l==l?"on":"");
 const o=$("dist").options;if(o&&o.length){o[0].text=w("all");for(let i=1;i<o.length;i++){const r=rows.find(x=>x.district==o[i].value)||(o[i].value=="വയനാട്"?{district:"വയനാട്",district_e:"Wayanad",district_h:"वायनाड"}:null);if(r)o[i].text=F(r,"district")}}
 [...$("km").options].forEach(o=>o.text=o.value?w("upto").replace("{n}",o.value):w("anyd"));
 if(rows.length)draw()}
-$("langs").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.l)};
+let chosen=false;try{chosen=!!localStorage.getItem("theyyam_lang")}catch(e){}
+if(chosen)$("langs").style.display="none";
+$("langs").onclick=e=>{const b=e.target.closest("button");if(!b)return;chosen=true;setLang(b.dataset.l);$("langs").style.display="none"};
 setInterval(()=>rows.length&&draw(),60000);
 $("dist").onchange=draw;
 $("km").onchange=()=>{draw();if($("km").value&&!me)$("loc").click()};
-$("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";$("why").hidden=true;draw()},()=>$("msg").textContent=w("denied"))};
+/* never keep a location: read the current one every time */
+try{localStorage.removeItem("theyyam_loc")}catch(e){}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)$("loc").click()});
+$("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";$("why").hidden=true;draw()},err=>{me=null;for(const k in road)delete road[k];$("loc").className="";draw();$("msg").textContent=err.code==1?w("denied"):{ml:"സ്ഥലം കിട്ടിയില്ല. GPS ഓൺ ആണോ എന്ന് നോക്കി വീണ്ടും തൊടൂ.",en:"Could not get your location. Check that GPS is on and tap again.",hi:"स्थान नहीं मिला। GPS चालू करके फिर दबाएँ।"}[lang]},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
 const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
 get("data.csv").catch(()=>get(RAW)).then(t=>{if(!t.slice(0,300).includes(","))t=new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set([...rows.map(r=>r.district).filter(Boolean),"വയനാട്"])].filter(d=>d!="തൃശ്ശൂർ").forEach(d=>$("dist").add(new Option(d,d)));setLang(lang);if(history.state&&history.state.i>=0){open=history.state;show()}$("loc").click()}).catch(()=>$("msg").textContent=w("load"));
