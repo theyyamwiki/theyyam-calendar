@@ -156,13 +156,14 @@ body{font-family:'Noto Sans Malayalam','Noto Sans Devanagari','Nirmala UI','Kart
 <div class="header-red-section"><div class="lang-card"><div class="lang-title"><span>🌐</span><span>ഭാഷ തിരഞ്ഞെടുക്കുക</span><span class="lang-dot">•</span><span>भाषा चुनें</span><span class="lang-dot">•</span><span>Select Language</span></div><div class="lang-pill-group" role="group" aria-label="Language switcher"><button id="langBtnEn" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>English</span></button><button id="langBtnHi" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>हिन्दी</span></button><button id="langBtnMl" class="lang-option" type="button" aria-pressed="false"><span class="check-mark">✓</span><span>മലയാളം</span></button></div></div><div class="main-banner"><img id="mainBannerImage" src="https://raw.githubusercontent.com/theyyamwiki/setting/main/hed-mal.webp" alt="Theyyam Calendar" class="banner-image"></div><div class="top-nav-bar" id="topNavBar"><a class="top-nav-block nav-about" href="about.html"><i class="fas fa-info-circle"></i><span id="navAboutText"></span></a><a class="top-nav-block nav-contact" href="contact.html"><i class="fas fa-envelope"></i><span id="navContactText"></span></a><a class="top-nav-block nav-contribute" href="contribute.html"><i class="fas fa-hands-helping"></i><span id="navContributeText"></span></a></div></div>
 <a class="pt-back" href="index.html">← <span id="ptBack"></span></a>
 <h1 class="pt-pagetitle" id="ptPageTitle"></h1>
+<div id="ptIntro" hidden></div>
 <div class="pt-row">
   <a class="pt-card" href="theyyangal.html"><div class="pt-circle" id="ptCircleTy"></div><div class="pt-label r" id="ptLblTy"></div></a>
   <a class="pt-card" href="kavukal.html"><div class="pt-circle g" id="ptCircleKv"></div><div class="pt-label g" id="ptLblKv"></div></a>
 </div>
 <div class="pt-cats" id="ptCats"></div>
-<section class="pt-sec red"><h2 id="ptSpTyH"></h2><div class="pt-grid" id="ptSpTy"></div></section>
-<section class="pt-sec green"><h2 id="ptSpKvH"></h2><div class="pt-grid" id="ptSpKv"></div></section>
+<section class="pt-sec red" hidden><h2 id="ptSpTyH"></h2><div class="pt-grid" id="ptSpTy"></div></section>
+<section class="pt-sec green" hidden><h2 id="ptSpKvH"></h2><div class="pt-grid" id="ptSpKv"></div></section>
 <div style="text-align:center;margin:14px 0 4px"><a class="pt-back" href="index.html">← <span id="ptBack2"></span></a></div>
 </div>
 <div id="ptToast"></div>
@@ -254,4 +255,13 @@ Promise.all([pCsv("home_menu.csv"),pCsv("featured_theyyam.csv"),pCsv("featured_k
 render();
 })();
 </script>
-<script src="icons.js"></script></body></html>
+<script src="icons.js"></script><style>.pt-sec[hidden]{display:none!important}
+#ptIntro{background:#fff;border:3px solid #ffd700;border-radius:14px;padding:16px;margin:14px 0;font-size:1.1em;line-height:1.8;white-space:pre-line}
+.pt-row{gap:14px}.pt-row .pt-card{width:calc(50% - 7px);max-width:300px}.pt-row .pt-circle{width:100%;height:auto;aspect-ratio:1}.pt-row .pt-label{font-size:1.6em}
+.pt-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pt-cats .pt-chip{display:flex;align-items:center;justify-content:center;min-height:78px;padding:10px 6px;border-radius:14px;font-size:1.25em;text-align:center;box-sizing:border-box}
+@media(min-width:700px){.pt-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
+<script>(function(){var box=document.getElementById("ptIntro"),parts={};
+function show(){var l=document.documentElement.lang,s=parts[l]||parts.ml||"";box.textContent=s;box.hidden=!s}
+new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+fetch("patola.txt?_="+Date.now()).then(function(r){return r.ok?r.text():""}).then(function(x){var a=x.replace(/^\uFEFF/,"").replace(/\r/g,"").split(/^\s*\[(ml|en|hi)\]\s*$/m);if(a[0].trim())parts.ml=a[0].trim();for(var i=1;i<a.length;i+=2)parts[a[i]]=a[i+1].trim();show()}).catch(function(){})})();</script>
+</body></html>
