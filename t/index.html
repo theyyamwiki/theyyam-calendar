@@ -8,7 +8,6 @@
 .frame{max-width:760px;margin:auto;background:linear-gradient(180deg,#7a0000,#4a0000);border:8px double #ffd700;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.6)}
 @media(max-width:520px){.frame{border-width:5px;padding:12px}}
 a{color:#ffd700}h1{margin:6px 0;text-align:center;font-size:1.9em;text-shadow:2px 2px 8px #000}.sub{text-align:center;color:#f0d9a0;font-size:.95em;margin-bottom:10px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs a,.tabs span{flex:1;min-width:120px;text-align:center;padding:8px;border-radius:10px;border:1px solid #ffd700;font-weight:700}.tabs .on{background:#ffd700;color:#000}.tabs .soon{opacity:.45}
 .box{background:rgba(0,0,0,.3);border:1px solid #ffd700;border-radius:12px;padding:14px;margin:14px 0}.box h3{color:#ffd700;margin:0 0 8px}
 label{display:block;margin:12px 0 4px;font-weight:700}input[type=text],input[type=url],input[type=search],input[type=file],textarea{display:block;width:100%;padding:10px;border:0;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:#000}textarea{min-height:90px}
 button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px 20px;background:#ffd700;color:#000;cursor:pointer}button:disabled{opacity:.5}
@@ -17,9 +16,9 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px
 .hid{display:none}.fig{text-align:center}
 .tb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tb button{background:transparent;color:#ffd700;border:1px solid #ffd700;padding:5px 12px}.tb button.on{background:#ffd700;color:#000}</style></head><body><main class="frame">
 <p><a href="../index.html">← തെയ്യം കലണ്ടർ</a> &nbsp;|&nbsp; <a href="../theyyangal.html">എല്ലാ തെയ്യങ്ങളും</a></p>
-<h1><img src="../theyyam-icon.webp" alt="" style="width:44px;height:44px;border-radius:50%;vertical-align:middle;margin-right:8px">തെയ്യം അനുബന്ധ വിവരങ്ങൾ</h1>
+<h1><img src="../theyyam-icon.webp" alt="" style="width:44px;height:44px;border-radius:50%;vertical-align:middle;margin-right:8px">തെയ്യം വിവരങ്ങൾ</h1>
 <div class="sub">നിങ്ങൾക്ക് അറിയുന്ന വിവരങ്ങളും ഫോട്ടോകളും ചേർക്കൂ. അഡ്മിൻ പരിശോധിച്ച ശേഷം തെയ്യം പേജിൽ വരും.</div>
-<div class="tabs" id="blocks"></div>
+<p style="text-align:center">അനുബന്ധ വിവരങ്ങൾ ഇനി <a href="../pattola.html">ചായില്യം പട്ടോലയിൽ</a></p>
 
 <div class="box"><h3>1. തെയ്യം തിരഞ്ഞെടുക്കുക</h3>
 <input type="search" id="q" autocomplete="off" placeholder="മലയാളം / English / Manglish — ഉദാ: muthappan / മുത്തപ്പൻ">
@@ -37,12 +36,13 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px
 <div class="tb" id="tb"></div><div id="flds"></div>
 <label>നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)<input type="text" id="credit" maxlength="60"></label>
 <label class="chk"><input type="checkbox" id="ok"> ഇത് ഞാൻ എഴുതിയതോ പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ളതോ ആയ വിവരമാണ്</label>
+<label>സുരക്ഷാ പരിശോധന (സ്പാം ഒഴിവാക്കാൻ): <b id="capQ"></b><input type="text" id="cap" inputmode="numeric" autocomplete="off" style="max-width:140px"></label>
 <p><button id="go">വിവരങ്ങൾ അയക്കുക</button></p><div class="msg" id="msg" role="status"></div></div>
 <div class="box"><h3>3. ഫോട്ടോ ചേർക്കുക</h3><p><button type="button" id="pi">ക്ലിപ്ബോർഡിലെ ചിത്രം പേസ്റ്റ് ചെയ്യുക</button></p><div class="msg" id="pm" role="status"></div><div id="up"></div></div>
 </div>
-<p><button type="button" id="am_open">അഡ്മിൻ അംഗീകാരം</button></p>
-<div class="box hid" id="admin"><h3>അഡ്മിൻ അംഗീകാരം</h3>
-<label>അഡ്മിൻ പിൻ<input type="password" id="pin" autocomplete="off"></label>
+<p><button type="button" id="am_open" class="hid">അഡ്മിൻ ഉപകരണങ്ങൾ</button> <a id="am_login" href="../s/">ടീം ലോഗിൻ</a></p>
+<div class="box hid" id="admin"><h3>അഡ്മിൻ ഉപകരണങ്ങൾ</h3>
+<input type="hidden" id="pin">
 <p><button type="button" id="load">പെൻഡിംഗ് കാണുക</button> <button type="button" id="exp">വിവരം സൈറ്റിലേക്ക് വീണ്ടും അയക്കുക</button></p>
 <input type="search" id="pf" placeholder="തെയ്യത്തിന്റെ പേര് തിരയുക" aria-label="പെൻഡിംഗ് തിരയൽ">
 <div class="msg" id="adm" role="status"></div><div id="list"></div>
@@ -53,12 +53,13 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:9px
 </main>
 <script src="../pages.js"></script>
 <script>
-var G=[["പുരാവൃത്തം",[["story_puravriththam1","പുരാവൃത്തം (1)","a",1],["story_puravriththam2","പുരാവൃത്തം (2)","a",1],["story_puravriththam3","പുരാവൃത്തം (3)","a",1]]],
+/* ടാബുകൾ theyyam_info ഷീറ്റിലെ കോളം ക്രമത്തിൽ */
+var G=[["പേരുകൾ",[["english_name","English പേര്","t"],["theyyam_name_e","പേര് (Latin)","t"],["theyyam_name_h","പേര് (हिन्दी)","t"],["other_name1","മറ്റു പേര് 1","t"],["other_name2","മറ്റു പേര് 2","t"],["other_name3","മറ്റു പേര് 3","t"],["other_name4","മറ്റു പേര് 4","t"],["other_name5","മറ്റു പേര് 5","t"]]],
+["സമുദായം",[["community1","കോലം കെട്ടുന്ന സമുദായം 1","t"],["community2","സമുദായം 2","t"],["community3","സമുദായം 3","t"]]],
+["പുരാവൃത്തം",[["story_puravriththam1","പുരാവൃത്തം (1)","a",1],["story_puravriththam2","പുരാവൃത്തം (2)","a",1],["story_puravriththam3","പുരാവൃത്തം (3)","a",1]]],
 ["വിശ്വാസം",[["beliefs","വിശ്വാസങ്ങൾ","a",1]]],
 ["അണിയലം",[["aniyal_name","അണിയലങ്ങൾ","a",1],["mukhathezhuth_name","മുഖത്തെഴുത്ത്","a",1],["mekkezhuth_name","മേക്കെഴുത്ത്","a"],["crown_name","തിരുമുടി","a"],["thiruvayudham_name","തിരുവായുധം","a"]]],
 ["തോറ്റം",[["thottam_text","തോറ്റം / വെള്ളാട്ടം","a",1],["thottam_audio_mp3","തോറ്റം ഓഡിയോ ലിങ്ക് (mp3)","t"]]],
-["സമുദായം",[["community1","കോലം കെട്ടുന്ന സമുദായം 1","t"],["community2","സമുദായം 2","t"],["community3","സമുദായം 3","t"]]],
-["പേരുകൾ",[["english_name","English പേര്","t"],["theyyam_name_e","പേര് (Latin)","t"],["theyyam_name_h","പേര് (हिन्दी)","t"],["other_name1","മറ്റു പേര് 1","t"],["other_name2","മറ്റു പേര് 2","t"],["other_name3","മറ്റു പേര് 3","t"],["other_name4","മറ്റു പേര് 4","t"],["other_name5","മറ്റു പേര് 5","t"]]],
 ["ലിങ്ക്",[["gallery_link","ചിത്രശാല ലിങ്ക്","t"],["youtube_link","YouTube ലിങ്ക്","t"]]]];
 var F=[];
 function addTab(g){var i=$("flds").children.length,h="";g[1].forEach(function(f){
@@ -70,12 +71,8 @@ function addTab(g){var i=$("flds").children.length,h="";g[1].forEach(function(f)
   $("tb").appendChild(b)}
 G.forEach(addTab);
 /* CSV-യിൽ പുതിയ കോളം ചേർത്താൽ അത് "മറ്റുള്ളവ" ടാബിൽ തനിയെ വരും */
-function addNewColumns(row){var extra=Object.keys(row||{}).filter(function(k){return k&&!/^(theyyam_name|kavu_count|has_photo|image\d*)$|_img$/.test(k)&&!F.some(function(f){return f[0]===k})});
+function addNewColumns(row){var extra=Object.keys(row||{}).filter(function(k){return k&&!/^(theyyam_name|kavu_count|has_photo|cover|image\d*)$|_img$/.test(k)&&!F.some(function(f){return f[0]===k})});
  if(extra.length)addTab(["മറ്റുള്ളവ",extra.map(function(k){return[k,k,"a"]})])}
-/* ബ്ലോക്കുകൾ: ഒരു ബ്ലോക്ക് തുറക്കാൻ active:true ആക്കി അതിന്റെ ഫോം പേജ് url-ൽ കൊടുക്കുക */
-var BLOCKS=[{name:"തെയ്യം",active:true},{name:"കാവ്",active:false,url:""},{name:"വാദ്യങ്ങൾ",active:false,url:""},{name:"തോറ്റങ്ങൾ",active:false,url:""}];
-BLOCKS.forEach(function(k,i){var e=document.createElement(k.active&&k.url?"a":"span");e.textContent=k.name+(k.active?"":" (ഉടൻ)");e.className=i?(k.active?"":"soon"):"on";if(e.href!==undefined&&k.url)e.href=k.url;$("blocks").appendChild(e)});
-
 /* പ്രോംപ്റ്റ്, JSON, ചിത്രം */
 function note(id,t,ok){$(id).textContent=t;$(id).className="msg "+(ok?"ok":"err")}
 function prompt_(){var keys=["theyyam_name"].concat(F.map(function(f){return f[0]}).filter(function(k){return!/thottam|_link/.test(k)}));
@@ -103,6 +100,10 @@ function lat(s){s=String(s).replace(/ന്\u200d/g,"ൻ").replace(/ര്\u200d
 function lnorm(s){return String(s||"").toLowerCase().replace(/zh/g,"l").replace(/sh/g,"s").replace(/th/g,"t").replace(/dh/g,"d").replace(/([bkgcjp])h/g,"$1").replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u").replace(/w/g,"v").replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1")}
 function isMl(s){return /[\u0D00-\u0D7F]/.test(s)}
 var L=[],INFO=[],cur="";
+/* s/ പേജിലെ അതേ ലളിത ക്യാപ്ച */
+var CAP={};
+function capNew(id){var a=1+Math.floor(Math.random()*8),b=1+Math.floor(Math.random()*8);CAP[id]=a+b;document.getElementById(id+"Q").textContent=a+" + "+b+" = ?";document.getElementById(id).value=""}
+function capOk(id){return Number(document.getElementById(id).value.trim())===CAP[id]}
 function say(t,ok){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err")}
 function pick(name){cur=name;$("res").innerHTML="";$("q").value="";$("sel").textContent="തിരഞ്ഞെടുത്തത്: "+name;$("sel").className="sel";$("work").className="";
  var row=INFO.filter(function(r){return norm(r.theyyam_name)===norm(name)})[0]||{};
@@ -117,8 +118,10 @@ $("go").onclick=function(){if(!cur)return say("ആദ്യം തെയ്യ�
  var row=INFO.filter(function(r){return norm(r.theyyam_name)===norm(cur)})[0]||{},fields={};
  F.forEach(function(f){var v=$("f_"+f[0]).value.trim();if(v&&v!==(row[f[0]]||""))fields[f[0]]=v});
  if(!Object.keys(fields).length)return say("പുതിയതോ മാറ്റിയതോ ആയ വിവരം ഒന്നും ഇല്ല.");
+ if(!capOk("cap"))return say("സുരക്ഷാ പരിശോധനയിലെ ഉത്തരം ശരിയല്ല.");
  var b=this;b.disabled=true;say("അയക്കുന്നു...",true);
- direct({action:"theyyamInfoSubmit",theyyamName:cur,fields:fields,credit:$("credit").value.trim()}).then(function(j){say(j.message||"സമർപ്പിച്ചു.",true)}).catch(function(e){say(e.message)}).then(function(){b.disabled=false})};
+ direct({action:"theyyamInfoSubmit",theyyamName:cur,fields:fields,credit:$("credit").value.trim()}).then(function(j){say(j.message||"സമർപ്പിച്ചു.",true);capNew("cap")}).catch(function(e){say(e.message)}).then(function(){b.disabled=false})};
+capNew("cap");
 Promise.all([csv("../data.csv").catch(function(){return[]}),csv("https://raw.githubusercontent.com/theyyamwiki/theyyam-photos/main/theyyam_info.csv").catch(function(){return csv("../theyyam_info.csv")}).catch(function(){return[]})]).then(function(a){var m=new Map();
  a[0].forEach(function(r){tyList(r.theyyam_list).forEach(function(n){var k=norm(n);if(k&&!m.has(k))m.set(k,{ml:n,nk:k,lk:lnorm(lat(n))})})});
  a[1].forEach(function(r){var n=r.theyyam_name,k=norm(n);if(k&&!m.has(k))m.set(k,{ml:n,nk:k,lk:lnorm(lat(n))})});
@@ -215,51 +218,7 @@ el("save").onclick=function(){var f={},b=this;el("all").querySelectorAll("[data-
  document.addEventListener("paste",function(e){if(cur&&Array.from(e.clipboardData.files).some(function(f){return/^image\//.test(f.type)}))show("photo")});
 })();
 </script>
-<script>
-/* AI സഹായം അഡ്മിന് മാത്രം: പിൻ ശരിയെന്ന് സെർവർ ഉറപ്പാക്കിയാൽ മാത്രം കാണിക്കും */
-(function(){
- var box=document.getElementById("cp").closest("details");box.classList.add("hid");
- document.getElementById("load").addEventListener("click",function(){
-  direct({action:"login",pin:document.getElementById("pin").value.trim()})
-   .then(function(){box.classList.remove("hid")}).catch(function(){box.classList.add("hid")})});
-})();
-</script>
-<style>
-#two,#anu{display:grid;gap:10px;margin:12px 0}
-#two{grid-template-columns:1fr 1fr}
-#anu{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-#two button{padding:18px 8px;font-size:1.1em}
-#anu button{padding:12px 8px;text-align:left}
-#anu small{display:block;font-weight:400;margin-top:4px}
-#two button.on,#anu button.on{outline:3px solid #ffd700}
-</style>
-<script>
-/* രണ്ട് ബ്ലോക്ക്: തെയ്യം (നിലവിലെ ഫോം) + അനുബന്ധ വിവരങ്ങൾ (12 വിഭാഗങ്ങൾ) */
-(function(){
- var el=function(i){return document.getElementById(i)};
- var old=el("blocks");old.classList.add("hid");
- var ty=document.createElement("div");
- var first=el("q").closest(".box"),p=first.parentNode;p.insertBefore(ty,first);
- ty.appendChild(first);ty.appendChild(el("cp").closest("details"));ty.appendChild(el("work"));
- var two=document.createElement("div");two.id="two";
- two.innerHTML='<button type="button" class="on">തെയ്യം</button><button type="button">അനുബന്ധ വിവരങ്ങൾ</button>';
- var sec=document.createElement("div");sec.className="hid";
- sec.innerHTML='<p>നിങ്ങളുടെ വിവരം ഏത് വിഭാഗത്തിൽ വരും എന്ന് നോക്കുക.</p><div id="anu"></div><div class="box hid" id="anuInfo" role="status"></div>';
- p.insertBefore(two,ty);p.insertBefore(sec,ty);
- function tab(a){ty.classList.toggle("hid",a);sec.classList.toggle("hid",!a);
-  two.children[0].className=a?"":"on";two.children[1].className=a?"on":""}
- two.children[0].onclick=function(){tab(false)};two.children[1].onclick=function(){tab(true)};
- [["ആമുഖം","തെയ്യത്തെക്കുറിച്ചുള്ള പൊതുവിവരം"],["കോലക്കാർ","തെയ്യം കെട്ടുന്നവരെക്കുറിച്ച്"],["വാദ്യങ്ങൾ","ചെണ്ട മുതലായ വാദ്യങ്ങൾ"],["തോറ്റങ്ങൾ","തോറ്റംപാട്ടുകൾ"],
-  ["മുഖത്തെഴുത്ത്","മുഖത്തെഴുത്തിന്റെ രീതികൾ"],["അണിയലങ്ങൾ","വേഷവും ആഭരണങ്ങളും"],["കോമരങ്ങൾ","കോമരം / വെളിച്ചപ്പാട്"],["തിരുവായുധങ്ങൾ","തെയ്യത്തിന്റെ ആയുധങ്ങൾ"],
-  ["തെയ്യം സാഹിത്യം","പുസ്തകങ്ങൾ, ലേഖനങ്ങൾ"],["സ്വരൂപങ്ങൾ","സ്വരൂപങ്ങളെക്കുറിച്ച്"],["അവാർഡുകൾ","പുരസ്കാരങ്ങൾ ലഭിച്ചവർ"],["ചടങ്ങുകൾ","കാവിലെ തെയ്യച്ചടങ്ങുകൾ"]].forEach(function(x){
-  var b=document.createElement("button");b.type="button";b.textContent=x[0];
-  var m=document.createElement("small");m.textContent=x[1];b.appendChild(m);
-  b.onclick=function(){Array.from(el("anu").children).forEach(function(c){c.className=""});b.className="on";
-   var i=el("anuInfo");i.className="box";i.textContent=x[0]+": "+x[1]+". ഇവിടെ നേരിട്ട് അയക്കാനുള്ള ഫോം ഉടൻ വരും. ";
-   var a=document.createElement("a");a.href="https://chat.whatsapp.com/EZtQFGebQVrFyOR738EDMZ";a.textContent="ഇപ്പോൾ WhatsApp ഗ്രൂപ്പിൽ അയക്കാം";i.appendChild(a);i.scrollIntoView({block:"nearest"})};
-  el("anu").appendChild(b)});
-})();
-</script>
+
 <style>#rtBox video,#rtBox img,#rtList video,#rtList img{width:100%;max-height:60vh;border-radius:10px;background:#000}#rtBox button{margin:6px 6px 0 0;padding:12px}</style>
 <script>
 /* ചടങ്ങ്: ക്യാമറ വഴി ഫോട്ടോ / 60 സെക്കൻഡ് വീഡിയോ */
@@ -267,7 +226,7 @@ el("save").onclick=function(){var f={},b=this;el("all").querySelectorAll("[data-
  var el=function(i){return document.getElementById(i)},bar=el("pickWhat"),work=el("work");
  var tab=document.createElement("button");tab.type="button";tab.textContent="🎥 ചടങ്ങ്";bar.appendChild(tab);
  var box=document.createElement("div");box.id="rtBox";box.className="box hid";
- box.innerHTML='<h3>ചടങ്ങ് ഫോട്ടോ / വീഡിയോ</h3><label>ചടങ്ങിന്റെ പേര് *<input type="text" id="rtName" maxlength="80" placeholder="ഉദാ: പുറപ്പാട്, മുടി അഴിക്കൽ, അഗ്നിപ്രവേശം"></label><p>ചടങ്ങിന് തടസ്സമാകാതെ അകലം പാലിക്കുക. വിലക്കുള്ള കാവുകളിൽ ചിത്രീകരിക്കരുത്.</p><video id="rtCam" playsinline muted class="hid"></video><div id="rtPrev"></div><button type="button" id="rtOpen">ക്യാമറ തുറക്കുക</button><button type="button" id="rtShot" class="hid">📷 ഫോട്ടോ</button><button type="button" id="rtRec" class="hid">⏺ വീഡിയോ</button><label>നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)<input type="text" id="rtBy" maxlength="60"></label><label class="chk"><input type="checkbox" id="rtOk"> ഇത് ഞാൻ എടുത്തതാണ്, പ്രസിദ്ധീകരിക്കാം</label><button type="button" id="rtSend">അയക്കുക</button><div class="msg" id="rtMsg" role="status"></div>';
+ box.innerHTML='<h3>ചടങ്ങ് ഫോട്ടോ / വീഡിയോ</h3><label>ചടങ്ങിന്റെ പേര് *<input type="text" id="rtName" maxlength="80" placeholder="ഉദാ: പുറപ്പാട്, മുടി അഴിക്കൽ, അഗ്നിപ്രവേശം"></label><p>ചടങ്ങിന് തടസ്സമാകാതെ അകലം പാലിക്കുക. വിലക്കുള്ള കാവുകളിൽ ചിത്രീകരിക്കരുത്.</p><video id="rtCam" playsinline muted class="hid"></video><div id="rtPrev"></div><button type="button" id="rtOpen">ക്യാമറ തുറക്കുക</button><button type="button" id="rtShot" class="hid">📷 ഫോട്ടോ</button><button type="button" id="rtRec" class="hid">⏺ വീഡിയോ</button><label>നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)<input type="text" id="rtBy" maxlength="60"></label><label class="chk"><input type="checkbox" id="rtOk"> ഇത് ഞാൻ എടുത്തതാണ്, പ്രസിദ്ധീകരിക്കാം</label><label>സുരക്ഷാ പരിശോധന (സ്പാം ഒഴിവാക്കാൻ): <b id="rtCapQ"></b><input type="text" id="rtCap" inputmode="numeric" autocomplete="off" style="max-width:140px"></label><button type="button" id="rtSend">അയക്കുക</button><div class="msg" id="rtMsg" role="status"></div>';
  work.appendChild(box);
  var cam=el("rtCam"),stream=null,rec=null,file=null,timer=null;
  function say(t,ok){el("rtMsg").textContent=t;el("rtMsg").className="msg "+(ok?"ok":"err")}
@@ -290,10 +249,12 @@ el("save").onclick=function(){var f={},b=this;el("all").querySelectorAll("[data-
   timer=setInterval(function(){el("rtRec").textContent="⏹ നിർത്തുക ("+(--left)+")";if(left<=0){clearInterval(timer);rec.stop()}},1000)};
  el("rtSend").onclick=function(){var r=el("rtName").value.trim(),b=this;
   if(!r)return say("ചടങ്ങിന്റെ പേര് നൽകുക.");if(!file)return say("ആദ്യം ഫോട്ടോയോ വീഡിയോയോ എടുക്കുക.");if(!el("rtOk").checked)return say("അനുമതി ടിക്ക് ചെയ്യുക.");
+  if(!capOk("rtCap"))return say("സുരക്ഷാ പരിശോധനയിലെ ഉത്തരം ശരിയല്ല.");
   b.disabled=true;say("അയക്കുന്നു... പേജ് അടയ്ക്കരുത്.",true);var f=new FileReader();
   f.onload=function(){direct({action:"ritualSubmit",theyyamName:cur,ritual:r,mimeType:file.type,base64Data:f.result.split(",")[1],credit:el("rtBy").value})
-   .then(function(d){say(d.message,true);file=null;el("rtPrev").textContent="";b.disabled=false}).catch(function(e){say(e.message);b.disabled=false})};
+   .then(function(d){say(d.message,true);capNew("rtCap");file=null;el("rtPrev").textContent="";b.disabled=false}).catch(function(e){say(e.message);b.disabled=false})};
   f.readAsDataURL(file)};
+ capNew("rtCap");
  addEventListener("pagehide",stop);
  /* അഡ്മിൻ */
  var adm=el("admin"),btn=document.createElement("button"),list=document.createElement("div");btn.type="button";btn.textContent="ചടങ്ങ് പെൻഡിംഗ് കാണുക";list.id="rtList";adm.appendChild(btn);adm.appendChild(list);
@@ -306,6 +267,17 @@ el("save").onclick=function(){var f={},b=this;el("all").querySelectorAll("[data-
    [["അംഗീകരിക്കുക",true],["നിരസിക്കുക",false]].forEach(function(o){var y=mk(c,"button",o[0]);y.type="button";y.onclick=function(){y.disabled=true;call("ritualDecide",{row:it.row,approve:o[1],ritual:name.value}).then(load).catch(function(e){alert(e.message);y.disabled=false})}})})})
   .catch(function(e){list.textContent=e.message})}
  btn.onclick=load;
+})();
+</script>
+<script>
+/* ടീം ലോഗിൻ: s/ പേജിൽ ലോഗിൻ ചെയ്ത സെഷൻ (6 മണിക്കൂർ, അതേ ടാബ്). അഡ്മിൻ ആണെങ്കിൽ മാത്രം ഉപകരണങ്ങൾ കാണിക്കും. */
+(function(){
+ var box=document.getElementById("cp").closest("details");box.classList.add("hid");
+ var s=null;try{s=JSON.parse(sessionStorage.getItem("tc_staff_session")||"null")}catch(e){}
+ if(!s||!s.pin||Date.now()-s.t>=216e5)return;
+ direct({action:"login",pin:s.pin}).then(function(who){if(who&&who.role&&who.role!=="admin")return;
+  document.getElementById("pin").value=s.pin;box.classList.remove("hid");
+  document.getElementById("am_open").classList.remove("hid");document.getElementById("am_login").classList.add("hid")}).catch(function(){});
 })();
 </script>
 </body></html>
