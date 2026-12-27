@@ -14,7 +14,7 @@ body{background:#f1f8e9}button,select,input{border-color:#1b5e20}button.on{backg
 .lv{margin-top:6px;padding:6px 10px;border-radius:10px;border:1.5px solid #c62828;background:#fff5f5}.lv.started{border-color:#1b5e20;background:#e8f5e9}.lv.done{border-color:#999;background:#eee}
 #why{margin:0 0 8px;padding:6px 12px;border-radius:12px;background:#e3f2fd;color:#0d47a1;font-size:.95rem}
 .nt{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #f2ba6f;cursor:pointer}.loc{font-weight:700;padding:4px 0}
-#pop{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}#pop .box{background:#ffe1e1;color:#8a1111;border:3px solid #e24b4a;border-radius:18px;padding:12px;width:100%;max-width:420px;max-height:80%;overflow:auto}#pop .ph{display:flex;justify-content:space-between;align-items:center}#pop button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px}#pop .pi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;color:#3b0d0d;margin-top:8px}#pop em{color:#8a1111;font-style:normal}#pop .more{display:block;margin:10px auto 0;background:#c62828;color:#fff;font-weight:700}
+#pop .box{background:#ffe1e1;color:#8a1111;border:3px solid #e24b4a;border-radius:18px;padding:12px;margin:10px 0}#pop .ph{display:flex;justify-content:space-between;align-items:center}#pop button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px}#pop .pi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;color:#3b0d0d;margin-top:8px}#pop em{color:#8a1111;font-style:normal}#pop .more{display:block;margin:10px auto 0;background:#c62828;color:#fff;font-weight:700}
 </style></head><body>
 <header>📍 കാവരികെ <a id="close" href="home-test.html" aria-label="Close">✕</a></header><main><div id="home"><div class="bar" id="langs"><button data-l="ml">മലയാളം</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div>
 <div class="bar tabs"><button id="t0" class="on">ഇന്ന്</button><button id="t1">നാളെ</button><button id="t2">📅 തീയതി</button></div><div class="bar" id="dbar" hidden><input type="date" id="date" aria-label="തീയതി"></div>
@@ -44,7 +44,7 @@ ask:["സമയം ചേർത്തിട്ടില്ല, വിളിച�
 car:["കാറിൽ ഏകദേശം {n} മിനിറ്റ്","About {n} min by car","कार से लगभग {n} मिनट"],leave:["{t}-ന് മുമ്പ് ഇറങ്ങുക","leave before {t}","{t} से पहले निकलें"],
 late:["തുടക്കം കിട്ടിയേക്കില്ല","you may miss the start","शुरुआत छूट सकती है"],bus:["🚌 ബസ് വഴി","🚌 By bus","🚌 बस से"]});
 W.loc2=["ലൊക്കേഷൻ","Location","लोकेशन"];
-Object.assign(W,{popT:["ഇപ്പോൾ നടക്കുന്ന തെയ്യം","Theyyam happening now","अभी चल रहे तेय्यम"],popN:["നോട്ടീസ് സമയം പ്രകാരം","As per notice timings","सूचना के समय अनुसार"],more:["കൂടുതൽ","More","और देखें"]});
+Object.assign(W,{popNone:["ഇപ്പോൾ തെയ്യം നടക്കുന്നില്ല","No Theyyam is on right now","अभी कोई तेय्यम नहीं चल रहा"],popT:["ഇപ്പോൾ നടക്കുന്ന തെയ്യം","Theyyam happening now","अभी चल रहे तेय्यम"],popN:["നോട്ടീസ് സമയം പ്രകാരം","As per notice timings","सूचना के समय अनुसार"],more:["കൂടുതൽ","More","और देखें"]});
 const w=k=>W[k][{ml:0,en:1,hi:2}[lang]||0],F=(r,k)=>(lang=="en"?r[k+"_e"]:lang=="hi"?r[k+"_h"]:"")||r[k]||"";
 let rows=[],me=null,pick="",tab=0;
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -102,15 +102,16 @@ W.why=["📍 കാവിലേക്കുള്ള ദൂരം കണക്�
 let open=null,y=0;
 const GO=new URLSearchParams(location.search).get("go");
 function openKavu(i,k){y=scrollY;open={i,k};history.pushState(open,"","#kavu");show();scrollTo(0,0)}
-function livePop(all){const k=day(new Date()),now=[];rows.forEach((r,i)=>{if(!(r.start_date<=k&&(r.end_date||r.start_date)>=k))return;const s=status(r,k);if(s.t=="running")now.push({r,i,e:s.e})});
+let popAll=false;
+function livePop(){const all=popAll;const k=day(new Date()),now=[];rows.forEach((r,i)=>{if(!(r.start_date<=k&&(r.end_date||r.start_date)>=k))return;const s=status(r,k);if(s.t=="running")now.push({r,i,e:s.e})});
 /* same list and order as the LIVE box on the home page, when it is fresh */
 try{const h=JSON.parse(sessionStorage.getItem("theyyam_now"));if(h&&Date.now()-h.at<3e5){const m=h.list.map(x=>({i:rows.findIndex(r=>String(r.kavu_id)==x.id),ty:x.ty,kv:x.kv})).filter(x=>x.i>=0);if(m.length){now.length=0;m.forEach(x=>now.push({r:rows[x.i],i:x.i,e:{x:x.ty,at:0}}))}}}catch(e){}
-let p=$("pop");if(p)p.remove();if(!now.length)return;now.sort((a,b)=>a.e.at-b.e.at);
-p=document.createElement("div");p.id="pop";p.innerHTML=`<div class="box"><div class="ph"><b>🔴 ${w("popT")}</b><button data-x>✕</button></div><small>${w("popN")}</small>${now.slice(0,all?now.length:3).map(x=>`<button class="pi" data-i="${x.i}"><span>${esc(x.e.x||"")}<br><em>${esc(F(x.r,"kavu_name"))}</em></span><span>➜</span></button>`).join("")}${!all&&now.length>3?`<button class="more" data-more>${w("more")} (${now.length-3}) ▾</button>`:""}</div>`;
-p.onclick=e=>{const t=e.target;if(t.closest("[data-more]"))return livePop(true);const i=t.closest(".pi");if(i){p.remove();return openKavu(+i.dataset.i,k)}if(t==p||t.closest("[data-x]"))p.remove()};document.body.append(p)}
-function start(){const i=GO?rows.findIndex(r=>String(r.kavu_id)==GO):-1;if(GO)history.replaceState(null,"",location.pathname);if(i>=0)openKavu(i,day(new Date()));else if(!open)livePop()}
+let p=$("pop");if(!p){p=document.createElement("div");p.id="pop";$("list").before(p)}now.sort((a,b)=>a.e.at-b.e.at);
+p.innerHTML=`<div class="box"><div class="ph"><b>🔴 ${w("popT")}</b></div><small>${w("popN")}</small>${now.length?"":`<p>${w("popNone")}</p>`}${now.slice(0,all?now.length:3).map(x=>`<button class="pi" data-i="${x.i}"><span>${esc(x.e.x||"")}<br><em>${esc(F(x.r,"kavu_name"))}</em></span><span>➜</span></button>`).join("")}${!all&&now.length>3?`<button class="more" data-more>${w("more")} (${now.length-3}) ▾</button>`:""}</div>`;
+p.onclick=e=>{const t=e.target;if(t.closest("[data-more]")){popAll=true;return livePop()}const i=t.closest(".pi");if(i)openKavu(+i.dataset.i,k)}}
+function start(){const i=GO?rows.findIndex(r=>String(r.kavu_id)==GO):-1;if(GO)history.replaceState(null,"",location.pathname);if(i>=0)openKavu(i,day(new Date()));}
 function show(){$("home").hidden=!!open;$("one").hidden=!open;if(open){$("one").innerHTML=detail(rows[open.i],open.k);$("back").onclick=()=>history.back()}}
-function draw(){const today=day(new Date()),k=tab==0?today:tab==1?plus(today,1):pick;
+function draw(){livePop();const today=day(new Date()),k=tab==0?today:tab==1?plus(today,1):pick;
 if(!k){$("list").innerHTML="";$("msg").textContent=w("pick");return}
 let L=rows.filter(r=>on(r,k)&&(!$("dist").value||r.district==$("dist").value)).map(r=>({r,v:km(r)}));
 if(me)L.sort((a,b)=>(road[rk(a.r)]??a.v??1e9)-(road[rk(b.r)]??b.v??1e9));const max=+$("km").value;
