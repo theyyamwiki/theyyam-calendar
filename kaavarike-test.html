@@ -1,4 +1,4 @@
-<!doctype html><html lang="ml"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>കാവരികെ</title>
+<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>കാവരികെ</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap"><style>body{margin:0;font-family:Manjari,"Noto Sans Malayalam",sans-serif;letter-spacing:normal;background:#fff6ea;color:#2a0d05}header{background:#bb0403;color:#ffe7b8;padding:14px;text-align:center;border-bottom:4px solid #f2ba6f;font-size:1.3rem;font-weight:700}
 main{max-width:520px;margin:auto;padding:10px}button,select,input{font:inherit;letter-spacing:normal;min-height:44px;border-radius:99px;border:1.5px solid #bb0403;background:#fff;padding:0 14px}
 h3{color:#bb0403;margin:16px 0 4px}.bar{display:flex;gap:8px;margin-bottom:8px}.bar>*{flex:1}button.on{background:#bb0403;color:#fff}
@@ -11,11 +11,15 @@ body{background:#f1f8e9}button,select,input{border-color:#1b5e20}button.on{backg
 .c{border-color:#81c784}#list .c{border-left:8px solid #2e7d32}#list .h b{color:#1b5e20}.km,.dist{color:#1b5e20}
 .side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px}.tm{background:#bb0403;color:#fff;border-color:#bb0403;font-weight:700;font-size:.9rem;white-space:nowrap;cursor:pointer}.x{float:right;width:44px;padding:0;font-size:1.2rem}.go{display:inline-block;border:1.5px solid #1b5e20;border-radius:99px;padding:8px 14px;text-decoration:none}
 #guide{background:#fff3c4;border-radius:12px;padding:8px 12px;margin:4px 0 8px;font-weight:700}.nx{margin-top:6px;padding:6px 10px;border-radius:10px;background:#e8f5e9}.nx.running{background:#c8e6c9}.nx.over,.nx.ask{background:#eee;color:#555}a{display:inline-block;padding:8px 0}
+.lv{margin-top:6px;padding:6px 10px;border-radius:10px;border:1.5px solid #c62828;background:#fff5f5}.lv.started{border-color:#1b5e20;background:#e8f5e9}.lv.done{border-color:#999;background:#eee}
+#why{margin:0 0 8px;padding:6px 12px;border-radius:12px;background:#e3f2fd;color:#0d47a1;font-size:.95rem}
 .nt{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #f2ba6f;cursor:pointer}.loc{font-weight:700;padding:4px 0}
+#pop{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}#pop .box{background:#ffe1e1;color:#8a1111;border:3px solid #e24b4a;border-radius:18px;padding:12px;width:100%;max-width:420px;max-height:80%;overflow:auto}#pop .ph{display:flex;justify-content:space-between;align-items:center}#pop button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px}#pop .pi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;color:#3b0d0d;margin-top:8px}#pop em{color:#8a1111;font-style:normal}#pop .more{display:block;margin:10px auto 0;background:#c62828;color:#fff;font-weight:700}
 </style></head><body>
 <header>📍 കാവരികെ <a id="close" href="home-test.html" aria-label="Close">✕</a></header><main><div id="home"><div class="bar" id="langs"><button data-l="ml">മലയാളം</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div>
 <div class="bar tabs"><button id="t0" class="on">ഇന്ന്</button><button id="t1">നാളെ</button><button id="t2">📅 തീയതി</button></div><div class="bar" id="dbar" hidden><input type="date" id="date" aria-label="തീയതി"></div>
 <div class="bar"><button id="loc">📍 അടുത്തുള്ള തെയ്യം</button><select id="dist"><option value="">എല്ലാ ജില്ലയും</option></select></div>
+<p id="why">📍 കാവിലേക്കുള്ള ദൂരം കണക്കാക്കാനാണ് ലൊക്കേഷൻ ചോദിക്കുന്നത്.</p>
 <div class="bar"><select id="km" aria-label="ദൂരം"><option value="">എല്ലാ ദൂരവും</option><option value="5">5 കി.മീ. വരെ</option><option value="10">10 കി.മീ. വരെ</option><option value="15">15 കി.മീ. വരെ</option><option value="20">20 കി.മീ. വരെ</option><option value="25">25 കി.മീ. വരെ</option><option value="30">30 കി.മീ. വരെ</option><option value="40">40 കി.മീ. വരെ</option><option value="50">50 കി.മീ. വരെ</option></select></div>
 <p id="guide"></p><small id="msg">ലോഡ് ചെയ്യുന്നു…</small><div id="list"></div></div><div id="one" hidden></div></main>
 <script>
@@ -40,6 +44,7 @@ ask:["സമയം ചേർത്തിട്ടില്ല, വിളിച�
 car:["കാറിൽ ഏകദേശം {n} മിനിറ്റ്","About {n} min by car","कार से लगभग {n} मिनट"],leave:["{t}-ന് മുമ്പ് ഇറങ്ങുക","leave before {t}","{t} से पहले निकलें"],
 late:["തുടക്കം കിട്ടിയേക്കില്ല","you may miss the start","शुरुआत छूट सकती है"],bus:["🚌 ബസ് വഴി","🚌 By bus","🚌 बस से"]});
 W.loc2=["ലൊക്കേഷൻ","Location","लोकेशन"];
+Object.assign(W,{popT:["ഇപ്പോൾ നടക്കുന്ന തെയ്യം","Theyyam happening now","अभी चल रहे तेय्यम"],popN:["നോട്ടീസ് സമയം പ്രകാരം","As per notice timings","सूचना के समय अनुसार"],more:["കൂടുതൽ","More","और देखें"]});
 const w=k=>W[k][{ml:0,en:1,hi:2}[lang]||0],F=(r,k)=>(lang=="en"?r[k+"_e"]:lang=="hi"?r[k+"_h"]:"")||r[k]||"";
 let rows=[],me=null,pick="",tab=0;
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -75,10 +80,35 @@ const pic=r=>{const u=(lang=="hi"&&r.image_url_hi)||(lang!="ml"&&r.image_url_en)
 const thumb=r=>pic(r)?`<img class="nt" src="${esc(pic(r))}" alt="${esc(w("card"))}" loading="lazy" onerror="this.remove()">`:"";
 const loc=r=>{const u=r.googlemap_link||"";return/^https:/.test(u)?`<a class="loc" href="${esc(u)}" target="_blank" rel="noopener">📍 ${w("loc2")}</a>`:""};
 document.addEventListener("click",e=>{const t=e.target;if(t.closest(".loc"))return e.stopPropagation();if(t.id=="big")return t.remove();if(t.classList.contains("nt")){e.stopPropagation();const o=document.createElement("div");o.id="big";o.style.cssText="position:fixed;inset:0;z-index:99;background:#000d center/contain no-repeat";o.style.backgroundImage=`url("${t.src}")`;o.textContent="✕";o.style.color="#fff";o.style.fontSize="2rem";o.style.textAlign="right";document.body.append(o)}},true);
-function card(r,k,v){return`<div class="c"><div class="h" data-i="${rows.indexOf(r)}" data-k="${k}"><div><b>${esc(F(r,"kavu_name"))}</b><br><small>${esc(F(r,"place"))} · ${esc(F(r,"district"))}</small><br><small>${esc(F(r,"theyyam_list"))}</small>${soon(r,k)}</div><div class="side"><span class="km">${far(r,v)}</span>${thumb(r)}${loc(r)}<button type="button" class="tm">${w("tm")} ➜</button></div></div></div>`}
+function card(r,k,v){return`<div class="c"><div class="h" data-i="${rows.indexOf(r)}" data-k="${k}"><div><b>${esc(F(r,"kavu_name"))}</b><br><small>${esc(F(r,"place"))} · ${esc(F(r,"district"))}</small><br><small>${esc(F(r,"theyyam_list"))}</small>${liveHtml(r,k,1)}${soon(r,k)}</div><div class="side"><span class="km">${far(r,v)}</span>${thumb(r)}${loc(r)}<button type="button" class="tm">${w("tm")} ➜</button></div></div></div>`}
 function detail(r,k){const q=+r.lat&&+r.lng?"https://www.google.com/maps/dir/?api=1&destination="+(+r.lat)+","+(+r.lng):r.googlemap_link.startsWith("https://")?r.googlemap_link:"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(r.kavu_name+", "+r.place+", "+r.district),tel=r.contact_no.split(/[\/,]/)[0].replace(/[^\d+]/g,""),v=km(r);
-return`<button id="back" class="x" aria-label="${w("back")}">✕</button><div class="c"><h3><a href="./?date=${k}&kavu=${encodeURIComponent(r.kavu_name)}">${esc(F(r,"kavu_name"))} ›</a></h3><a class="go" href="./?date=${k}&kavu=${encodeURIComponent(r.kavu_name)}">📋 ${w("card")}</a><small>${esc(F(r,"place"))} · ${esc(F(r,"district"))}</small><p>${esc(F(r,"theyyam_list"))}</p>${soon(r,k)}<div class="key"><span style="color:#c00">● ${w("past")}</span><span style="color:#087a1e">● ${w("now")}</span><span style="color:#4caf50">● ${w("soon")}</span><span>● ${w("later")}</span></div>${line(r,k)}<hr><p class="dist">${far(r,v)||(me?w("noloc"):w("allow"))}</p>${trip(r,k)}<a href="${esc(q)}" target="_blank" rel="noopener">${w("map")}</a><a href="${esc(q.includes("/maps/dir/")?q+"&travelmode=transit":q)}" target="_blank" rel="noopener">${w("bus")}</a>${tel?`<a href="tel:${tel}">${w("call")}</a>`:""}</div>`}
+return`<button id="back" class="x" aria-label="${w("back")}">✕</button><div class="c"><h3><a href="./?date=${k}&kavu=${encodeURIComponent(r.kavu_name)}">${esc(F(r,"kavu_name"))} ›</a></h3><a class="go" href="./?date=${k}&kavu=${encodeURIComponent(r.kavu_name)}">📋 ${w("card")}</a><small>${esc(F(r,"place"))} · ${esc(F(r,"district"))}</small><p>${esc(F(r,"theyyam_list"))}</p>${liveHtml(r,k,9)}${soon(r,k)}<div class="key"><span style="color:#c00">● ${w("past")}</span><span style="color:#087a1e">● ${w("now")}</span><span style="color:#4caf50">● ${w("soon")}</span><span>● ${w("later")}</span></div>${line(r,k)}<hr><p class="dist">${far(r,v)||(me?w("noloc"):w("allow"))}</p>${trip(r,k)}<a href="${esc(q)}" target="_blank" rel="noopener">${w("map")}</a><a href="${esc(q.includes("/maps/dir/")?q+"&travelmode=transit":q)}" target="_blank" rel="noopener">${w("bus")}</a>${tel?`<a href="tel:${tel}">${w("call")}</a>`:""}</div>`}
+/* ലൈവ് വിവരം: ഹോം പേജിലെ അതേ Apps Script (?action=live). 5 മണിക്കൂർ വരെ പഴയത് മാത്രം. */
+const LIVE_API="https://script.google.com/macros/s/AKfycbyQTfSgfBaM_7rziDdYzVXlE6Y9-89MISo93WHviLzSimbx6yy_3JHIl71mhbdKJUgj/exec";let live=[];
+Object.assign(W,{lv:["ലൈവ്","LIVE","लाइव"],lvall:["എല്ലാ ചടങ്ങും","All rituals","सभी अनुष्ठान"],lvlate:["{n} മിനിറ്റ് വൈകും","late by {n} min","{n} मिनट देरी"],lvstarted:["തുടങ്ങി","Started","शुरू हुआ"],lvdone:["കഴിഞ്ഞു","Finished","समाप्त"],lvupd:["{t}-ന് അറിയിച്ചത്","reported {t}","{t} को बताया गया"]});
+const clock=ms=>ampm(new Date(ms).toTimeString().slice(0,5));
+/* ഒരു കാവിലെ ഓരോ ചടങ്ങിന്റെയും ഏറ്റവും പുതിയ വിവരം, പുതിയത് ആദ്യം */
+function liveFor(r,k){if(k!=day(new Date())||!r.kavu_id)return[];const now=Date.now(),seen={};
+return live.filter(x=>x.kid===r.kavu_id&&now-x.upd<=18e6&&x.upd<=now+3e5).sort((a,b)=>b.upd-a.upd).filter(x=>!seen[x.ritual]&&(seen[x.ritual]=1))}
+function liveHtml(r,k,max){return liveFor(r,k).slice(0,max).map(x=>{const e=events(r,k).find(e=>e.h===x.ritual),name=x.ritual?(e&&e.x?e.x:ampm(x.ritual)):w("lvall"),
+st=x.status=="late"?w("lvlate").replace("{n}",x.delay):w("lv"+x.status);
+return`<div class="lv ${x.status}"><b>🔴 ${w("lv")}:</b> ${esc(name)} – <b>${st}</b><br><small>${w("lvupd").replace("{t}",clock(x.upd))}</small></div>`}).join("")}
+function normLive(x){const s=String(x.status||"").trim().toLowerCase(),status=/^(late|delay|delayed|വൈകും)$/.test(s)?"late":/^(started|start|began|തുടങ്ങി)$/.test(s)?"started":/^(done|finished|over|ended|കഴിഞ്ഞു)$/.test(s)?"done":"",upd=Date.parse(x.updated_at),m=/^(\d{1,2})[:.](\d{2})/.exec(String(x.ritual||"").trim()),delay=Math.max(0,parseInt(x.delay_min,10)||0);
+if(!status||isNaN(upd)||(status=="late"&&!delay))return null;return{kid:String(x.kavu_id||"").trim(),ritual:m?m[1].padStart(2,"0")+":"+m[2]:"",status,delay,upd}}
+function getLive(){fetch(LIVE_API+"?action=live&_="+Date.now()).then(r=>r.json()).then(j=>{if(!Array.isArray(j.live))return;live=j.live.map(normLive).filter(Boolean);if(rows.length)draw()}).catch(()=>{})}
+getLive();setInterval(getLive,300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)getLive()});
+W.why=["📍 കാവിലേക്കുള്ള ദൂരം കണക്കാക്കാനാണ് ലൊക്കേഷൻ ചോദിക്കുന്നത്.","📍 We ask for your location to calculate the distance to each kavu.","📍 कावु तक की दूरी निकालने के लिए आपकी लोकेशन माँगी जाती है।"];
 let open=null,y=0;
+const GO=new URLSearchParams(location.search).get("go");
+function openKavu(i,k){y=scrollY;open={i,k};history.pushState(open,"","#kavu");show();scrollTo(0,0)}
+function livePop(all){const k=day(new Date()),now=[];rows.forEach((r,i)=>{if(!(r.start_date<=k&&(r.end_date||r.start_date)>=k))return;const s=status(r,k);if(s.t=="running")now.push({r,i,e:s.e})});
+/* same list and order as the LIVE box on the home page, when it is fresh */
+try{const h=JSON.parse(sessionStorage.getItem("theyyam_now"));if(h&&Date.now()-h.at<3e5){const m=h.list.map(x=>({i:rows.findIndex(r=>String(r.kavu_id)==x.id),ty:x.ty,kv:x.kv})).filter(x=>x.i>=0);if(m.length){now.length=0;m.forEach(x=>now.push({r:rows[x.i],i:x.i,e:{x:x.ty,at:0}}))}}}catch(e){}
+let p=$("pop");if(p)p.remove();if(!now.length)return;now.sort((a,b)=>a.e.at-b.e.at);
+p=document.createElement("div");p.id="pop";p.innerHTML=`<div class="box"><div class="ph"><b>🔴 ${w("popT")}</b><button data-x>✕</button></div><small>${w("popN")}</small>${now.slice(0,all?now.length:3).map(x=>`<button class="pi" data-i="${x.i}"><span>${esc(x.e.x||"")}<br><em>${esc(F(x.r,"kavu_name"))}</em></span><span>➜</span></button>`).join("")}${!all&&now.length>3?`<button class="more" data-more>${w("more")} (${now.length-3}) ▾</button>`:""}</div>`;
+p.onclick=e=>{const t=e.target;if(t.closest("[data-more]"))return livePop(true);const i=t.closest(".pi");if(i){p.remove();return openKavu(+i.dataset.i,k)}if(t==p||t.closest("[data-x]"))p.remove()};document.body.append(p)}
+function start(){const i=GO?rows.findIndex(r=>String(r.kavu_id)==GO):-1;if(GO)history.replaceState(null,"",location.pathname);if(i>=0)openKavu(i,day(new Date()));else if(!open)livePop()}
 function show(){$("home").hidden=!!open;$("one").hidden=!open;if(open){$("one").innerHTML=detail(rows[open.i],open.k);$("back").onclick=()=>history.back()}}
 function draw(){const today=day(new Date()),k=tab==0?today:tab==1?plus(today,1):pick;
 if(!k){$("list").innerHTML="";$("msg").textContent=w("pick");return}
@@ -93,19 +123,24 @@ $("list").onclick=e=>{const h=e.target.closest(".h");if(!h)return;y=scrollY;open
 addEventListener("popstate",e=>{open=e.state&&e.state.i>=0?e.state:null;show();scrollTo(0,y)});
 [0,1,2].forEach(i=>$("t"+i).onclick=()=>{tab=i;[0,1,2].forEach(j=>$("t"+j).className=i==j?"on":"");$("dbar").hidden=i!=2;draw()});
 $("date").onchange=()=>{pick=$("date").value;draw()};
-function setLang(l){lang=l;try{localStorage.setItem("theyyam_lang",l)}catch(e){}
-document.documentElement.lang=l;$("guide").textContent=w("guide");document.querySelector("header").firstChild.textContent="📍 "+w("title")+" ";
+function setLang(l){lang=l;try{if(chosen)localStorage.setItem("theyyam_lang",l)}catch(e){}
+document.documentElement.lang=l;$("guide").textContent=w("guide");$("why").textContent=w("why");document.querySelector("header").firstChild.textContent="📍 "+w("title")+" ";
 [["t0","today"],["t1","tom"],["t2","date"],["loc","near"]].forEach(a=>$(a[0]).textContent=w(a[1]));
 document.querySelectorAll("#langs button").forEach(b=>b.className=b.dataset.l==l?"on":"");
 const o=$("dist").options;if(o&&o.length){o[0].text=w("all");for(let i=1;i<o.length;i++){const r=rows.find(x=>x.district==o[i].value)||(o[i].value=="വയനാട്"?{district:"വയനാട്",district_e:"Wayanad",district_h:"वायनाड"}:null);if(r)o[i].text=F(r,"district")}}
 [...$("km").options].forEach(o=>o.text=o.value?w("upto").replace("{n}",o.value):w("anyd"));
 if(rows.length)draw()}
-$("langs").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.l)};
+let chosen=false;try{chosen=!!localStorage.getItem("theyyam_lang")}catch(e){}
+if(chosen)$("langs").style.display="none";
+$("langs").onclick=e=>{const b=e.target.closest("button");if(!b)return;chosen=true;setLang(b.dataset.l);$("langs").style.display="none"};
 setInterval(()=>rows.length&&draw(),60000);
 $("dist").onchange=draw;
 $("km").onchange=()=>{draw();if($("km").value&&!me)$("loc").click()};
-$("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";draw()},()=>$("msg").textContent=w("denied"))};
+/* never keep a location: read the current one every time */
+try{localStorage.removeItem("theyyam_loc")}catch(e){}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)$("loc").click()});
+$("loc").onclick=()=>{if(!navigator.geolocation){$("msg").textContent=w("nogeo");return}navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];for(const k in road)delete road[k];$("loc").className="on";$("why").hidden=true;draw()},err=>{me=null;for(const k in road)delete road[k];$("loc").className="";draw();$("msg").textContent=err.code==1?w("denied"):{ml:"സ്ഥലം കിട്ടിയില്ല. GPS ഓൺ ആണോ എന്ന് നോക്കി വീണ്ടും തൊടൂ.",en:"Could not get your location. Check that GPS is on and tap again.",hi:"स्थान नहीं मिला। GPS चालू करके फिर दबाएँ।"}[lang]},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
 const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
 get("data.csv").catch(()=>get(RAW)).then(t=>{if(!t.slice(0,300).includes(","))t=new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set([...rows.map(r=>r.district).filter(Boolean),"വയനാട്"])].filter(d=>d!="തൃശ്ശൂർ").forEach(d=>$("dist").add(new Option(d,d)));setLang(lang);if(history.state&&history.state.i>=0){open=history.state;show()}$("loc").click()}).catch(()=>$("msg").textContent=w("load"));
+rows=csv(t.replace(/^\uFEFF/,"")).filter(r=>r.status.toLowerCase()=="yes");[...new Set([...rows.map(r=>r.district).filter(Boolean),"വയനാട്"])].filter(d=>d!="തൃശ്ശൂർ").forEach(d=>$("dist").add(new Option(d,d)));setLang(lang);if(history.state&&history.state.i>=0){open=history.state;show()}start();$("loc").click()}).catch(()=>$("msg").textContent=w("load"));
 </script></body></html>
