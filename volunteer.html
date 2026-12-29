@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>വളണ്ടിയർ ആകൂ | തെയ്യം കലണ്ടർ</title>
+<style>
+body{margin:0;background:#fff7ea;color:#2b1a1a;font:16px/1.6 system-ui,sans-serif}
+header{background:#7a1212;color:#ffd23f;padding:14px;text-align:center;font-weight:700;font-size:20px}
+main{max-width:480px;margin:0 auto;padding:14px}
+label{display:block;margin-top:12px;font-weight:700;font-size:14px}
+input,select{box-sizing:border-box;width:100%;padding:11px;margin-top:4px;border:1px solid #cbb;border-radius:10px;font:inherit;background:#fff;color:inherit}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}.ck input{width:20px;height:20px;flex:none}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:30px;background:#0b5d2a;color:#ffd23f;font:inherit;font-weight:700}
+#msg{margin-top:12px;font-weight:700;text-align:center}.hp{position:absolute;left:-9999px}a{color:#7a1212}
+</style>
+</head>
+<body>
+<header>🤝 <span data-t="title"></span></header>
+<main>
+<p><a href="./" data-t="home"></a></p>
+<p data-t="intro"></p>
+<form id="f">
+<label><span data-t="name"></span> *<input name="name" required maxlength="80" autocomplete="name"></label>
+<label><span data-t="phone"></span> *<input name="phone" type="tel" required pattern="[0-9+ \-]{10,15}" maxlength="15" autocomplete="tel"></label>
+<label><span data-t="email"></span><input name="email" type="email" maxlength="100" autocomplete="email"></label>
+<label><span data-t="district"></span> *<select name="district" required><option value=""></option><option>Kasaragod</option><option>Kannur</option><option>Wayanad</option><option>Kozhikode</option><option>Other</option></select></label>
+<label><span data-t="kavu"></span><input name="kavu" maxlength="150"></label>
+<label><span data-t="help"></span><select name="help"><option value="timing" data-t="h1"></option><option value="notice" data-t="h2"></option><option value="photos" data-t="h3"></option><option value="all" data-t="h4"></option></select></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off">
+<label class="ck"><input type="checkbox" required><span data-t="ok"></span></label>
+<button data-t="send"></button>
+<div id="msg" role="status"></div>
+</form>
+</main>
+<script>
+/* Apps Script web app URL (volunteer.gs deploy ചെയ്യുമ്പോൾ കിട്ടുന്ന /exec ലിങ്ക്) */
+const URL_="";
+const W={
+title:["വളണ്ടിയർ ആകൂ","Become a volunteer","स्वयंसेवक बनें"],home:["← ഹോം","← Home","← होम"],
+intro:["നിങ്ങളുടെ നാട്ടിലെ കാവുകളുടെ വിവരം ചേർക്കാൻ സഹായിക്കൂ.","Help us add details of the kavus in your area.","अपने इलाके के कावु की जानकारी जोड़ने में मदद करें।"],
+name:["പേര്","Name","नाम"],phone:["ഫോൺ / വാട്സ്ആപ്പ്","Phone / WhatsApp","फ़ोन / व्हाट्सऐप"],email:["ഇമെയിൽ","Email","ईमेल"],district:["ജില്ല","District","ज़िला"],
+kavu:["സ്ഥലം / അടുത്തുള്ള കാവ്","Place / nearby kavu","स्थान / पास का कावु"],help:["എങ്ങനെ സഹായിക്കാം","How you can help","आप कैसे मदद करेंगे"],
+h1:["തെയ്യം സമയം","Theyyam timings","तेय्यम का समय"],h2:["നോട്ടീസ്","Notices","सूचनाएँ"],h3:["ഫോട്ടോ","Photos","फ़ोटो"],h4:["എല്ലാം","All of these","सभी"],
+ok:["എന്റെ വിവരങ്ങൾ തെയ്യം കലണ്ടർ ടീം സൂക്ഷിക്കാനും എന്നെ ബന്ധപ്പെടാനും സമ്മതിക്കുന്നു.","I agree that the Theyyam Calendar team may keep these details and contact me.","मैं सहमत हूँ कि तेय्यम कैलेंडर टीम यह जानकारी रखे और मुझसे संपर्क करे।"],
+send:["രജിസ്റ്റർ ചെയ്യുക","Register","रजिस्टर करें"],wait:["അയക്കുന്നു...","Sending...","भेज रहे हैं..."],
+done:["നന്ദി! രജിസ്ട്രേഷൻ ലഭിച്ചു.","Thank you! You are registered.","धन्यवाद! पंजीकरण हो गया।"],
+fail:["അയക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.","Could not send. Please try again.","भेज नहीं सका। फिर कोशिश करें।"],
+off:["രജിസ്ട്രേഷൻ ഉടൻ ആരംഭിക്കും.","Registration opens soon.","पंजीकरण जल्द शुरू होगा।"]};
+let lang="ml";try{lang=localStorage.getItem("theyyam_lang")||"ml"}catch(e){}
+const n={ml:0,en:1,hi:2}[lang]??0,w=k=>W[k][n];document.documentElement.lang=lang;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=w(e.dataset.t));
+const f=document.getElementById("f"),m=document.getElementById("msg"),b=f.querySelector("button");
+f.onsubmit=async e=>{e.preventDefault();if(!URL_){m.textContent=w("off");return}
+b.disabled=true;m.textContent=w("wait");
+try{const r=await fetch(URL_,{method:"POST",body:new URLSearchParams(new FormData(f))});const j=await r.json();if(!j.ok)throw 0;f.reset();m.textContent=w("done")}
+catch(x){m.textContent=w("fail")}b.disabled=false};
+</script>
+</body>
+</html>
