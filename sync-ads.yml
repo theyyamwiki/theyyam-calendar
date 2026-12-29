@@ -1,0 +1,26 @@
+name: Sync adcsv tab to ad.csv
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download adcsv tab
+        env:
+          # adcsv ടാബിന്റെ gid ഇവിടെ PUT_GID_HERE എന്നതിനു പകരം കൊടുക്കുക
+          AD_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbsDUu6WdIssNTVWre5N99TiMBIfIzjEUnyJluR_6h-KJ06kVK7KrXHoh_0A-UF1g6hoWlBX8ERDCp/pub?gid=PUT_GID_HERE&single=true&output=csv"
+        run: |
+          curl -fL -sS -A "Mozilla/5.0" -o new.csv "$AD_URL"
+          if head -c 200 new.csv | grep -qi "<html\|<!doctype"; then echo "Not a CSV"; exit 1; fi
+          mv new.csv ad.csv
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ad.csv
+          git diff --staged --quiet || { git commit -m "Auto-sync ad.csv from Google Sheet"; git pull --rebase; git push; }
