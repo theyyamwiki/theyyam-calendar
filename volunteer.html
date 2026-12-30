@@ -22,21 +22,22 @@ button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:30px;backg
 <p data-t="intro"></p>
 <form id="f">
 <label><span data-t="name"></span> *<input name="name" required maxlength="80" autocomplete="name"></label>
-<label><span data-t="phone"></span> *<input name="phone" type="tel" required pattern="[0-9+ \-]{10,15}" maxlength="15" autocomplete="tel"></label>
-<label><span data-t="email"></span><input name="email" type="email" maxlength="100" autocomplete="email"></label>
+<label><span data-t="phone"></span> *<input name="phone" type="tel" inputmode="numeric" required pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national"></label>
+<label><span data-t="email"></span><input name="email" type="email" pattern="[^@ ]+@[^@ ]+\.[A-Za-z]{2,}" maxlength="100" autocomplete="email"></label>
 <label><span data-t="district"></span> *<select name="district" required><option value=""></option><option>Kasaragod</option><option>Kannur</option><option>Wayanad</option><option>Kozhikode</option><option>Other</option></select></label>
-<label><span data-t="kavu"></span><input name="kavu" maxlength="150"></label>
+<label><span data-t="kavu"></span> *<input name="kavu" required maxlength="150"></label>
 <label><span data-t="help"></span><select name="help"><option value="timing" data-t="h1"></option><option value="notice" data-t="h2"></option><option value="photos" data-t="h3"></option><option value="all" data-t="h4"></option></select></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off">
 <label class="ck"><input type="checkbox" required><span data-t="ok"></span></label>
 <label class="ck"><input type="checkbox" required><span data-t="age"></span></label>
+<label><span id="q"></span> *<input id="ans" inputmode="numeric" required maxlength="2" autocomplete="off"></label>
 <button data-t="send"></button>
 <div id="msg" role="status"></div>
 </form>
 </main>
 <script>
 /* Apps Script web app URL (volunteer.gs deploy ചെയ്യുമ്പോൾ കിട്ടുന്ന /exec ലിങ്ക്) */
-const URL_="";
+const URL_="https://script.google.com/macros/s/AKfycbznRh0sA52lUbf5MBwbraYwfxozLiY9sjN0kiUQxO29OkvjKws5xl8LfQ2jWyPIPFZv/exec";
 const W={
 title:["വളണ്ടിയർ ആകൂ","Become a volunteer","स्वयंसेवक बनें"],home:["← ഹോം","← Home","← होम"],
 intro:["നിങ്ങളുടെ നാട്ടിലെ കാവുകളുടെ വിവരം ചേർക്കാൻ സഹായിക്കൂ.","Help us add details of the kavus in your area.","अपने इलाके के कावु की जानकारी जोड़ने में मदद करें।"],
@@ -45,6 +46,9 @@ kavu:["സ്ഥലം / അടുത്തുള്ള കാവ്","Place / n
 h1:["തെയ്യം സമയം","Theyyam timings","तेय्यम का समय"],h2:["നോട്ടീസ്","Notices","सूचनाएँ"],h3:["ഫോട്ടോ","Photos","फ़ोटो"],h4:["എല്ലാം","All of these","सभी"],
 ok:["എന്റെ വിവരങ്ങൾ തെയ്യം കലണ്ടർ ടീം സൂക്ഷിക്കാനും എന്നെ ബന്ധപ്പെടാനും സമ്മതിക്കുന്നു.","I agree that the Theyyam Calendar team may keep these details and contact me.","मैं सहमत हूँ कि तेय्यम कैलेंडर टीम यह जानकारी रखे और मुझसे संपर्क करे।"],
 age:["എനിക്ക് 18 വയസ്സ് തികഞ്ഞു.","I am 18 or older.","मेरी उम्र 18 साल या अधिक है।"],
+sum:["ഉത്തരം എഴുതുക:","Answer this:","उत्तर लिखें:"],badsum:["കണക്കിന്റെ ഉത്തരം തെറ്റാണ്.","Wrong answer to the sum.","जोड़ का उत्तर गलत है।"],
+badph:["10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.","Enter a 10-digit mobile number.","10 अंकों का मोबाइल नंबर दें।"],badmail:["ശരിയായ ഇമെയിൽ നൽകുക.","Enter a valid email.","सही ईमेल दें।"],
+limit:["ഈ ഫോൺ / നമ്പർ / ഇമെയിലിൽ നിന്ന് 2 തവണയിൽ കൂടുതൽ അയക്കാൻ കഴിയില്ല.","Only 2 submissions are allowed per phone, number or email.","एक फ़ोन / नंबर / ईमेल से 2 से अधिक बार नहीं भेज सकते।"],
 send:["രജിസ്റ്റർ ചെയ്യുക","Register","रजिस्टर करें"],wait:["അയക്കുന്നു...","Sending...","भेज रहे हैं..."],
 done:["നന്ദി! രജിസ്ട്രേഷൻ ലഭിച്ചു.","Thank you! You are registered.","धन्यवाद! पंजीकरण हो गया।"],
 fail:["അയക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.","Could not send. Please try again.","भेज नहीं सका। फिर कोशिश करें।"],
@@ -53,9 +57,17 @@ let lang="ml";try{lang=localStorage.getItem("theyyam_lang")||"ml"}catch(e){}
 const n={ml:0,en:1,hi:2}[lang]??0,w=k=>W[k][n];document.documentElement.lang=lang;
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=w(e.dataset.t));
 const f=document.getElementById("f"),m=document.getElementById("msg"),b=f.querySelector("button");
-f.onsubmit=async e=>{e.preventDefault();if(!URL_){m.textContent=w("off");return}
+let x1,x2;const ans=document.getElementById("ans"),sum=()=>{x1=1+Math.floor(Math.random()*8);x2=1+Math.floor(Math.random()*8);document.getElementById("q").textContent=w("sum")+" "+x1+" + "+x2+" = ?";ans.value=""};sum();
+const sent=()=>{try{return +localStorage.getItem("vol_sent")||0}catch(e){return 0}};
+f.phone.oninput=()=>{f.phone.value=f.phone.value.replace(/\D/g,"").slice(0,10);f.phone.setCustomValidity("")};
+f.phone.oninvalid=()=>f.phone.setCustomValidity(w("badph"));
+f.email.oninput=()=>f.email.setCustomValidity("");f.email.oninvalid=()=>f.email.setCustomValidity(w("badmail"));
+f.onsubmit=async e=>{e.preventDefault();
+if(+ans.value!==x1+x2){m.textContent=w("badsum");sum();return}
+if(!f.name.value.trim()||!f.kavu.value.trim()){f.name.value=f.name.value.trim();f.kavu.value=f.kavu.value.trim();f.reportValidity();return}
+if(sent()>=2){m.textContent=w("limit");return}if(!URL_){m.textContent=w("off");return}
 b.disabled=true;m.textContent=w("wait");
-try{const r=await fetch(URL_,{method:"POST",body:new URLSearchParams(new FormData(f))});const j=await r.json();if(!j.ok)throw 0;f.reset();m.textContent=w("done")}
+try{const r=await fetch(URL_,{method:"POST",body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.limit){m.textContent=w("limit")}else{if(!j.ok)throw 0;try{localStorage.setItem("vol_sent",sent()+1)}catch(x){}f.reset();sum();m.textContent=w("done")}}
 catch(x){m.textContent=w("fail")}b.disabled=false};
 </script>
 </body>
