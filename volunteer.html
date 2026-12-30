@@ -40,9 +40,9 @@ button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:30px;backg
 const URL_="https://script.google.com/macros/s/AKfycbznRh0sA52lUbf5MBwbraYwfxozLiY9sjN0kiUQxO29OkvjKws5xl8LfQ2jWyPIPFZv/exec";
 const W={
 title:["വളണ്ടിയർ ആകൂ","Become a volunteer","स्वयंसेवक बनें"],home:["← ഹോം","← Home","← होम"],
-intro:["നിങ്ങളുടെ നാട്ടിലെ കാവുകളുടെ വിവരം ചേർക്കാൻ സഹായിക്കൂ.","Help us add details of the kavus in your area.","अपने इलाके के कावु की जानकारी जोड़ने में मदद करें।"],
+intro:["നിങ്ങളുടെ നാട്ടിലെ കാവുകൾ, ക്ഷേത്രങ്ങൾ, ദേവസ്ഥാനങ്ങൾ എന്നിവയുടെ വിവരം ചേർക്കാൻ സഹായിക്കൂ.","Help us add details of the kavus, temples and devasthanams in your area.","अपने इलाके के कावु, मंदिर और देवस्थानों की जानकारी जोड़ने में मदद करें।"],
 name:["പേര്","Name","नाम"],phone:["ഫോൺ / വാട്സ്ആപ്പ്","Phone / WhatsApp","फ़ोन / व्हाट्सऐप"],email:["ഇമെയിൽ","Email","ईमेल"],district:["ജില്ല","District","ज़िला"],
-kavu:["സ്ഥലം / അടുത്തുള്ള കാവ്","Place / nearby kavu","स्थान / पास का कावु"],help:["എങ്ങനെ സഹായിക്കാം","How you can help","आप कैसे मदद करेंगे"],
+kavu:["സ്ഥലം / അടുത്തുള്ള കാവ്, ക്ഷേത്രം, ദേവസ്ഥാനം","Place / nearby kavu, temple or devasthanam","स्थान / पास का कावु, मंदिर या देवस्थान"],help:["എങ്ങനെ സഹായിക്കാം","How you can help","आप कैसे मदद करेंगे"],
 h1:["തെയ്യം സമയം","Theyyam timings","तेय्यम का समय"],h2:["നോട്ടീസ്","Notices","सूचनाएँ"],h3:["ഫോട്ടോ","Photos","फ़ोटो"],h4:["എല്ലാം","All of these","सभी"],
 ok:["എന്റെ വിവരങ്ങൾ തെയ്യം കലണ്ടർ ടീം സൂക്ഷിക്കാനും എന്നെ ബന്ധപ്പെടാനും സമ്മതിക്കുന്നു.","I agree that the Theyyam Calendar team may keep these details and contact me.","मैं सहमत हूँ कि तेय्यम कैलेंडर टीम यह जानकारी रखे और मुझसे संपर्क करे।"],
 age:["എനിക്ക് 18 വയസ്സ് തികഞ്ഞു.","I am 18 or older.","मेरी उम्र 18 साल या अधिक है।"],
@@ -67,8 +67,8 @@ if(+ans.value!==x1+x2){m.textContent=w("badsum");sum();return}
 if(!f.name.value.trim()||!f.kavu.value.trim()){f.name.value=f.name.value.trim();f.kavu.value=f.kavu.value.trim();f.reportValidity();return}
 if(sent()>=2){m.textContent=w("limit");return}if(!URL_){m.textContent=w("off");return}
 b.disabled=true;m.textContent=w("wait");
-try{const r=await fetch(URL_,{method:"POST",body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.limit){m.textContent=w("limit")}else{if(!j.ok)throw 0;try{localStorage.setItem("vol_sent",sent()+1)}catch(x){}f.reset();sum();m.textContent=w("done")}}
-catch(x){m.textContent=w("fail")}b.disabled=false};
+try{const r=await fetch(URL_,{method:"POST",body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.limit){m.textContent=w("limit")}else{if(!j.ok)throw 0;try{localStorage.setItem("vol_sent",sent()+1)}catch(x){}f.reset();m.textContent=w("done")}}
+catch(x){m.textContent=w("fail")}sum();b.disabled=false};/* ഓരോ തവണ അയച്ചാലും പുതിയ ക്യാപ്ച */
 </script>
 </body>
 </html>
