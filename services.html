@@ -14,8 +14,13 @@ main{max-width:640px;margin:auto;padding:10px;display:grid;grid-template-columns
 .c .run{overflow:hidden;white-space:nowrap;background:#7a1010;color:#ffd23f;padding:8px 0;font-weight:700}.run span{display:inline-block;padding-left:100%;animation:run 14s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
 .num{display:flex;gap:8px;margin:8px 0 0}.num a{flex:1;text-align:center;padding:10px;border-radius:22px;background:#8b0000;color:#fff;text-decoration:none;font-weight:700}.num a.g{background:#128c4a}
 @media (prefers-reduced-motion:reduce){.live,.run span{animation:none}.run span{padding:0 8px;white-space:normal}.c .run{white-space:normal}}
+.thumb{clear:both;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:8px}.thumb img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #ffd23f}.thumb h1{clear:none;padding:0}
+header .adbtn{float:none;display:inline-block;margin-top:10px;padding:9px 18px;border-radius:22px;background:#ffd23f;color:#5c0909;font-weight:700;text-decoration:none}
+.c.live{animation:none;border:1px solid #e0a020;box-shadow:0 2px 8px rgba(90,40,0,.2)}.sep{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#c68a00}.sep:before,.sep:after{content:"";flex:1;border-top:2px solid #e0a020}
+.foot{grid-column:1/-1;margin-top:14px}.foot img{width:100%;display:block;border-radius:12px}.first{grid-column:1/-1;text-align:center;font-weight:700}
+.c .run{background:#eefaf0;color:#0a7a32;font-weight:700;font-size:1.05rem}
 </style></head><body>
-<header><a id="back"></a><button id="lang"></button><h1 id="title"></h1></header>
+<header><a id="back"></a><button id="lang"></button><div id="head"><h1 id="title"></h1></div><div id="cta"></div></header>
 <main id="m"></main>
 <script src="srv/data.js"></script>
 <script src="ads/ads.js"></script>
@@ -23,7 +28,7 @@ main{max-width:640px;margin:auto;padding:10px;display:grid;grid-template-columns
 let i=srvLang(),ADS=[];
 const E=s=>String(s).replace(/[&<>"']/g,x=>"&#"+x.charCodeAt(0)+";");
 const calls=a=>String(a.nums||"").split(/[,\n|]+/).map(t=>{const d=t.replace(/\D/g,"").slice(-10);if(d.length<10)return"";const n=t.replace(/[\d+:()\-]/g,"").trim();return `<p class="num"><a href="tel:+91${d}">📞 ${E(n||d)}</a><a class="g" href="https://wa.me/91${d}" target="_blank" rel="noopener">💬 WhatsApp</a></p>`}).join("");
-const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one live">${a.mine?`<p style="margin:0;padding:8px;background:#ffd23f;text-align:center;font-weight:700">👁 ${["നിങ്ങളുടെ പരസ്യം (പ്രിവ്യൂ)","Your ad (preview)"][i]}</p>`:""}${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}${a.caption?`<div class="run"><span>✨ ${E(a.caption)}</span></div>`:""}<div><b>${E(a.name)}</b>${calls(a)}</div></div>`}).join("");
+const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one live">${a.mine?`<p style="margin:0;padding:8px;background:#ffd23f;text-align:center;font-weight:700">👁 ${["നിങ്ങളുടെ പരസ്യം (പ്രിവ്യൂ)","Your ad (preview)"][i]}</p>`:""}${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}${a.caption?`<div class="run"><span>✨ ${E(a.caption)}</span></div>`:""}<div><b>${E(a.name)}</b>${calls(a)}</div></div>`}).join(`<div class="sep">✦</div>`);
 const c=new URLSearchParams(location.search).get("c"),one=SRV.find(x=>x[0]===c);
 const card=(x,cls,tag)=>`<${tag} class="c ${cls}" href="services.html?c=${x[0]}"><img src="srv/${x[0]}.jpg" alt=""><div><b>${x[1+i]}</b>${x[3+i]}</div></${tag}>`;
 const WA="919497338203"; /* പരസ്യ അന്വേഷണം വരുന്ന വാട്സാപ്പ് നമ്പർ */
@@ -32,10 +37,15 @@ const waLink=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent([
 `Theyyam Calendar – Other Services\nI would like to advertise in the "${x[2]}" section.\n\nName: \nPlace: \nNumber to call: \nWhatsApp number: `][i]);
 function draw(){
   document.documentElement.lang=["ml","en"][i];
-  title.textContent=one?one[1+i]:["മറ്റു സേവനങ്ങൾ","Other Services"][i];
   back.textContent="← "+["പിന്നോട്ട്","Back"][i];back.href=one?"services.html":"/";
   lang.textContent=["English","മലയാളം"][i];
-  m.innerHTML=one?card(one,"one","div")+adList()+`<div class="ad">${["ഈ വിഭാഗത്തിൽ പരസ്യം നൽകാൻ","To advertise in this section"][i]}<br><a class="wa" href="${waLink(one)}" target="_blank" rel="noopener">💬 ${["വാട്സാപ്പിൽ ബന്ധപ്പെടുക","Contact us on WhatsApp"][i]}</a></div>`:SRV.map(x=>card(x,"","a")).join("");
+  const has=one&&ADS.length;
+  head.className=has?"thumb":"";
+  head.innerHTML=(has?`<img src="srv/${one[0]}.jpg" alt="">`:"")+`<h1>${one?one[1+i]:["മറ്റു സേവനങ്ങൾ","Other Services"][i]}</h1>`;
+  cta.innerHTML=one?`<a class="adbtn" href="${waLink(one)}" target="_blank" rel="noopener">📢 ${["ഈ വിഭാഗത്തിൽ പരസ്യം ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക","Click here to advertise in this section"][i]}</a>`:"";
+  if(!one){m.innerHTML=SRV.map(x=>card(x,"","a")).join("");return}
+  m.innerHTML=has?adList()+`<div class="foot"><img src="srv/${one[0]}.jpg" alt=""></div>`
+    :card(one,"one","div")+`<div class="first">${["ആദ്യ പരസ്യം നിങ്ങളുടേതാകട്ടെ","Be the first to advertise here"][i]}</div>`;
 }
 lang.onclick=()=>{i=1-i;try{localStorage.setItem("theyyam_lang",["ml","en"][i])}catch(e){}draw()};
 draw();
