@@ -23,7 +23,7 @@ let i=srvLang(),ADS=[];
 const API="https://script.google.com/macros/s/AKfycbwF3Z17vFEcA6g1z6Zi-WxyvDOgaDeLUNnidrkg7dQQGiv4QyUXmss0ekzVgYkdCg-q/exec"; /* ആഡ് മാനേജർ Web App URL ഇവിടെ ഇടുക */
 const E=s=>String(s).replace(/[&<>"']/g,x=>"&#"+x.charCodeAt(0)+";");
 const calls=a=>String(a.nums||"").split(/[,\n|]+/).map(t=>{const d=t.replace(/\D/g,"").slice(-10);if(d.length<10)return"";const n=t.replace(/[\d+:()\-]/g,"").trim();return `<p class="num"><a href="tel:+91${d}">📞 ${E(n||d)}</a><a class="g" href="https://wa.me/91${d}" target="_blank" rel="noopener">💬 WhatsApp</a></p>`}).join("");
-const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one live">${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}${a.caption?`<div class="run"><span>✨ ${E(a.caption)}</span></div>`:""}<div><b>${E(a.name)}</b>${calls(a)}</div></div>`}).join("");
+const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one live">${a.mine?`<p style="margin:0;padding:8px;background:#ffd23f;text-align:center;font-weight:700">👁 ${["നിങ്ങളുടെ പരസ്യം (പ്രിവ്യൂ)","Your ad (preview)"][i]}</p>`:""}${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}${a.caption?`<div class="run"><span>✨ ${E(a.caption)}</span></div>`:""}<div><b>${E(a.name)}</b>${calls(a)}</div></div>`}).join("");
 const c=new URLSearchParams(location.search).get("c"),one=SRV.find(x=>x[0]===c);
 const card=(x,cls,tag)=>`<${tag} class="c ${cls}" href="services.html?c=${x[0]}"><img src="srv/${x[0]}.jpg" alt=""><div><b>${x[1+i]}</b>${x[3+i]}</div></${tag}>`;
 const WA="919497338203"; /* പരസ്യ അന്വേഷണം വരുന്ന വാട്സാപ്പ് നമ്പർ */
@@ -39,6 +39,7 @@ function draw(){
 }
 lang.onclick=()=>{i=1-i;try{localStorage.setItem("theyyam_lang",["ml","en"][i])}catch(e){}draw()};
 draw();
-if(one&&API)fetch(API+"?c="+encodeURIComponent(c)).then(r=>r.json()).then(l=>{ADS=l;draw()}).catch(()=>{});
+const q=new URLSearchParams(location.search),pv=q.get("preview");
+if(one&&API)fetch(API+"?c="+encodeURIComponent(c)+(pv?"&preview="+encodeURIComponent(pv)+"&k="+encodeURIComponent(q.get("k")||""):"")).then(r=>r.json()).then(l=>{ADS=l;draw();if(pv&&!l.some(a=>a.mine))alert("പ്രിവ്യൂ ലഭ്യമല്ല / Preview not available")}).catch(()=>{if(pv)alert("പ്രിവ്യൂ ലോഡ് ആയില്ല / Preview did not load")});
 </script><script src="admin-share.js"></script>
 </body></html>
