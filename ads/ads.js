@@ -1,6 +1,6 @@
 /* പരസ്യ ലിസ്റ്റ് ads/ads.csv-ൽ നിന്ന്. കോളം: section,name,image,phone,link,start,end,show,text */
 /* Google Sheet ടാബ് CSV ആയി publish ചെയ്ത ലിങ്ക് ഇവിടെ ഇടുക. ഒഴിച്ചിട്ടാൽ ads/ads.csv വായിക്കും. */
-var SHEET="";
+var SHEET="https://docs.google.com/spreadsheets/d/e/2PACX-1vRbrrA9GGPMzsG8KE5jXvOlEQlW6e5aI7wcjtldAtNkfYN_GO6qnIhfyFlFoEt_-QxYtLcA1UjO05ZR/pub?gid=0&single=true&output=csv";
 window.loadAds=function(){
 var pv=new URLSearchParams(location.search).get("preview")||"";
 function rows(t){var out=[],r=[],f="",q=false,i,c;t=t.replace(/^\uFEFF/,"");
