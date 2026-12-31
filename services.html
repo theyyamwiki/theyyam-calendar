@@ -17,15 +17,6 @@ main{max-width:640px;margin:auto;padding:10px;display:grid;grid-template-columns
 let i=srvLang(),ADS=[];
 const API="https://script.google.com/macros/s/AKfycbwF3Z17vFEcA6g1z6Zi-WxyvDOgaDeLUNnidrkg7dQQGiv4QyUXmss0ekzVgYkdCg-q/exec"; /* ആഡ് മാനേജർ Web App URL ഇവിടെ ഇടുക */
 const E=s=>String(s).replace(/[&<>"']/g,x=>"&#"+x.charCodeAt(0)+";");
-/* Web App കിട്ടിയില്ലെങ്കിൽ കാണിക്കുന്ന താരിഫ്: [പ്ലാൻ, ദിവസം, നിരക്ക്] */
-let TAR=[["ബാനർ - 1 ആഴ്ച",7,500,"1080 x 1350"],["ബാനർ - 1 മാസം",30,1500,"1080 x 1350"],["ബാനർ - 3 മാസം",90,4000,"1080 x 1350"],["ഉത്സവ സ്പെഷ്യൽ",15,750,"1080 x 1350"]];
-const share=text=>`<a class="wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">📤 ${["വാട്സാപ്പിൽ ഷെയർ ചെയ്യുക","Share on WhatsApp"][i]}</a>`;
-const extra=()=>{const url=location.origin+location.pathname+(one?"?c="+one[0]:""),
-name=one?one[1+i]:["മറ്റു സേവനങ്ങൾ","Other Services"][i],
-head=["പരസ്യ താരിഫ്","Advertising tariff"][i],
-rows=TAR.map(t=>[i?t[1]+" days":t[0]+" ("+t[1]+" ദിവസം)","₹"+t[2]+(t[3]?" ("+["ബാനർ","Banner"][i]+": "+t[3]+" px)":"")]);
-return `<div class="ad"><b>${name}</b><br>${share("തെയ്യം കലണ്ടർ – "+name+"\n"+url)}</div>`
-+`<div class="ad"><b>${head}</b>${rows.map(r=>`<p>${E(r[0])} – <b>${E(r[1])}</b></p>`).join("")}${share("തെയ്യം കലണ്ടർ – "+head+" ("+name+")\n\n"+rows.map(r=>r.join(" – ")).join("\n")+"\n\nWhatsApp: +"+WA+"\n"+url)}</div>`};
 const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one">${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}</div>`}).join("");
 const c=new URLSearchParams(location.search).get("c"),one=SRV.find(x=>x[0]===c);
 const card=(x,cls,tag)=>`<${tag} class="c ${cls}" href="services.html?c=${x[0]}"><img src="srv/${x[0]}.jpg" alt=""><div><b>${x[1+i]}</b>${x[3+i]}</div></${tag}>`;
@@ -39,10 +30,9 @@ function draw(){
   back.textContent="← "+["പിന്നോട്ട്","Back"][i];back.href=one?"services.html":"/";
   lang.textContent=["English","മലയാളം"][i];
   m.innerHTML=one?card(one,"one","div")+adList()+`<div class="ad">${["ഈ വിഭാഗത്തിൽ പരസ്യം നൽകാൻ","To advertise in this section"][i]}<br><a class="wa" href="${waLink(one)}" target="_blank" rel="noopener">💬 ${["വാട്സാപ്പിൽ ബന്ധപ്പെടുക","Contact us on WhatsApp"][i]}</a></div>`:SRV.map(x=>card(x,"","a")).join("");
-  m.insertAdjacentHTML("beforeend",extra());
 }
 lang.onclick=()=>{i=1-i;try{localStorage.setItem("theyyam_lang",["ml","en"][i])}catch(e){}draw()};
 draw();
 if(one&&API)fetch(API+"?c="+encodeURIComponent(c)).then(r=>r.json()).then(l=>{ADS=l;draw()}).catch(()=>{});
-if(API)fetch(API+"?c=tariff").then(r=>r.json()).then(l=>{if(l.length){TAR=l;draw()}}).catch(()=>{});
-</script></body></html>
+</script><script src="admin-share.js"></script>
+</body></html>
