@@ -1,4 +1,6 @@
-/* പരസ്യ ലിസ്റ്റ് ads/ads.csv-ൽ നിന്ന്. കോളം: section,name,image,phone,link,start,end,show */
+/* പരസ്യ ലിസ്റ്റ് ads/ads.csv-ൽ നിന്ന്. കോളം: section,name,image,phone,link,start,end,show,text */
+/* Google Sheet ടാബ് CSV ആയി publish ചെയ്ത ലിങ്ക് ഇവിടെ ഇടുക. ഒഴിച്ചിട്ടാൽ ads/ads.csv വായിക്കും. */
+var SHEET="";
 window.loadAds=function(){
 var pv=new URLSearchParams(location.search).get("preview")||"";
 function rows(t){var out=[],r=[],f="",q=false,i,c;t=t.replace(/^\uFEFF/,"");
@@ -7,13 +9,14 @@ else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);
 if(f||r.length){r.push(f);out.push(r)}return out}
 function date(s){var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return new Date(+m[1],m[2]-1,+m[3]);
 m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);return m?new Date(+m[3],m[2]-1,+m[1]):null}
-return fetch("ads/ads.csv?_="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+return fetch(SHEET?SHEET+"&_="+Date.now():"ads/ads.csv?_="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
 var now=new Date();now.setHours(0,0,0,0);var list=[];
 rows(t).slice(1).forEach(function(c){c=c.map(function(x){return x.trim()});
 var img=c[2]||"";if(!img)return;
-var mine=!!pv&&img===pv,s=date(c[5]||""),e=date(c[6]||"");
+var d=img.match(/drive\.google\.com\/(?:file\/d\/|.*[?&]id=)([\w-]+)/),key=d?d[1]:img;
+var mine=!!pv&&key===pv,s=date(c[5]||""),e=date(c[6]||"");
 var live=(c[7]||"").toLowerCase()=="yes"&&s&&e&&now>=s&&now<=e;
 if(!live&&!mine)return;
-var a={section:(c[0]||"").toLowerCase(),name:c[1],img:/^https:\/\//.test(img)?img:"ads/"+img,nums:c[3]||"",link:c[4]||"",mine:mine};
+var a={section:(c[0]||"").toLowerCase(),name:c[1],img:d?"https://drive.google.com/thumbnail?id="+d[1]+"&sz=w1600":/^https:\/\//.test(img)?img:"ads/"+img,nums:c[3]||"",link:c[4]||"",caption:c[8]||"",mine:mine};
 if(mine)list.unshift(a);else list.push(a)});
 return list})};
