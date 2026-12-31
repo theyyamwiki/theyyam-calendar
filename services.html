@@ -10,6 +10,10 @@ main{max-width:640px;margin:auto;padding:10px;display:grid;grid-template-columns
 .c{background:#fff;border:1px solid #e0b25a;border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.c img{width:100%;display:block}.c div{padding:8px;font-size:.85rem}.c b{display:block;font-size:1rem}
 .one{grid-column:1/-1}.ad{grid-column:1/-1;text-align:center;padding:16px;border:2px dashed #b45309;border-radius:12px}
 .wa{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:24px;background:#128c4a;color:#fff;text-decoration:none;font-weight:700}
+.live{border:2px solid #e0a020;animation:glow 2s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 16px #ffb300}}
+.c .run{overflow:hidden;white-space:nowrap;background:#7a1010;color:#ffd23f;padding:8px 0;font-weight:700}.run span{display:inline-block;padding-left:100%;animation:run 14s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
+.num{display:flex;gap:8px;margin:8px 0 0}.num a{flex:1;text-align:center;padding:10px;border-radius:22px;background:#8b0000;color:#fff;text-decoration:none;font-weight:700}.num a.g{background:#128c4a}
+@media (prefers-reduced-motion:reduce){.live,.run span{animation:none}.run span{padding:0 8px;white-space:normal}.c .run{white-space:normal}}
 </style></head><body>
 <header><a id="back"></a><button id="lang"></button><h1 id="title"></h1></header>
 <main id="m"></main>
@@ -18,7 +22,8 @@ main{max-width:640px;margin:auto;padding:10px;display:grid;grid-template-columns
 let i=srvLang(),ADS=[];
 const API="https://script.google.com/macros/s/AKfycbwF3Z17vFEcA6g1z6Zi-WxyvDOgaDeLUNnidrkg7dQQGiv4QyUXmss0ekzVgYkdCg-q/exec"; /* ആഡ് മാനേജർ Web App URL ഇവിടെ ഇടുക */
 const E=s=>String(s).replace(/[&<>"']/g,x=>"&#"+x.charCodeAt(0)+";");
-const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one">${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}</div>`}).join("");
+const calls=a=>String(a.nums||"").split(/[,\n|]+/).map(t=>{const d=t.replace(/\D/g,"").slice(-10);if(d.length<10)return"";const n=t.replace(/[\d+:()\-]/g,"").trim();return `<p class="num"><a href="tel:+91${d}">📞 ${E(n||d)}</a><a class="g" href="https://wa.me/91${d}" target="_blank" rel="noopener">💬 WhatsApp</a></p>`}).join("");
+const adList=()=>ADS.map(a=>{const p=`<img src="${E(a.img)}" alt="${E(a.name)}" referrerpolicy="no-referrer">`;return `<div class="c one live">${/^(https:|tel:)/.test(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener sponsored">${p}</a>`:p}${a.caption?`<div class="run"><span>✨ ${E(a.caption)}</span></div>`:""}<div><b>${E(a.name)}</b>${calls(a)}</div></div>`}).join("");
 const c=new URLSearchParams(location.search).get("c"),one=SRV.find(x=>x[0]===c);
 const card=(x,cls,tag)=>`<${tag} class="c ${cls}" href="services.html?c=${x[0]}"><img src="srv/${x[0]}.jpg" alt=""><div><b>${x[1+i]}</b>${x[3+i]}</div></${tag}>`;
 const WA="919497338203"; /* പരസ്യ അന്വേഷണം വരുന്ന വാട്സാപ്പ് നമ്പർ */
