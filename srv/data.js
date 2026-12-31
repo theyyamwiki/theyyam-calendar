@@ -10,5 +10,6 @@ var SRV=[
 ["ayudham","തിരുവായുധം","Sacred Arms","തിരുവായുധങ്ങളുടെ നിർമ്മാണവും അറ്റകുറ്റപ്പണിയും.","Making and care of ceremonial arms."],
 ["peedham","പീഠങ്ങൾ","Peedhams","കൊത്തുപണിയുള്ള മരപ്പീഠങ്ങൾ.","Carved wooden peedhams."],
 ["mini","മിനിയേച്ചർ","Miniatures","കൈകൊണ്ട് ഉണ്ടാക്കിയ തെയ്യം രൂപങ്ങൾ.","Handcrafted Theyyam figurines."],
-["programs","കലാപരിപാടികൾ","Cultural Programmes","ഉത്സവത്തിനുള്ള കലാസംഘങ്ങൾ.","Performing troupes for festivals."]];
+["programs","കലാപരിപാടികൾ","Cultural Programmes","ഉത്സവത്തിനുള്ള കലാസംഘങ്ങൾ.","Performing troupes for festivals."],
+["general","പൊതുവിഭാഗം","General","ലിസ്റ്റിൽ ഇല്ലാത്ത മറ്റു പരസ്യങ്ങൾ.","Other advertisements not listed above."]];
 function srvLang(){var l="ml";try{l=localStorage.getItem("theyyam_lang")||"ml"}catch(e){}return l==="ml"?0:1}
