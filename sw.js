@@ -1,5 +1,5 @@
 // ⚠️ സൈറ്റിൽ (index.html) മാറ്റം വരുത്തുമ്പോൾ ഈ നമ്പർ ഒന്ന് കൂട്ടിയാൽ മൊബൈലിലെ പഴയ ഫയലുകൾ മായ്ച്ച് പുതിയത് എടുക്കും.
-const CACHE_NAME = 'theyyam-cache-v5';
+const CACHE_NAME = 'theyyam-cache-v6';
 
 const APP_SHELL = [
   '/',
@@ -52,6 +52,15 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(e.request.url);
   const key = url.origin + url.pathname;
+
+  // പരസ്യ ലിസ്റ്റ് (Apps Script) — കാഷെ ചെയ്യരുത്
+  if (url.hostname === 'script.google.com' || url.hostname === 'script.googleusercontent.com') return;
+
+  // JS ഫയലുകൾ — എപ്പോഴും പുതിയത്; ഓഫ്‌ലൈൻ ആണെങ്കിൽ മാത്രം കാഷെ
+  if (url.origin === self.location.origin && url.pathname.endsWith('.js')) {
+    e.respondWith(networkFirst(e.request, key));
+    return;
+  }
 
   // CSV ഫയലുകൾ (data.csv, year_mapping.csv ...) — എപ്പോഴും പുതിയത്; ഓഫ്‌ലൈൻ ആണെങ്കിൽ മാത്രം കാഷെ.
   if (url.pathname.endsWith('.csv')) {

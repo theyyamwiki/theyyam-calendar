@@ -5,7 +5,7 @@
   box.style.cssText = "max-width:640px;margin:16px auto;padding:12px;text-align:center;font-family:sans-serif";
   document.body.appendChild(box);
   const get = () => { try { return sessionStorage.getItem("adPin"); } catch (e) { return null; } };
-  const set = p => { try { p ? sessionStorage.setItem("adPin", p) : sessionStorage.removeItem("adPin"); } catch (e) {} };
+  const set = p => { try { p ? sessionStorage.setItem("adPin", p) : sessionStorage.removeItem("adPin"); } catch (e) {} document.dispatchEvent(new Event("adpin")); };
 
   function btn(text, fn) {
     const b = document.createElement("button");
