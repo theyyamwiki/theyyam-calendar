@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>തെയ്യത്തെ അറിയാം | തെയ്യം കലണ്ടർ</title>
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffaf0;--ink:#231412;--red:#a3120f;--gold:#f2b400;--green:#1f6b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 Manjari,sans-serif}
+nav{position:sticky;top:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px;background:var(--red);border-bottom:6px solid var(--gold)}
+button{font:inherit;padding:2px 14px;border:1px solid #fff;border-radius:20px;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+main{max-width:680px;margin:auto;padding:10px 18px 40px}
+h2{color:var(--red);font-size:1.25rem;line-height:1.5;margin:28px 0 6px;border-left:6px solid var(--gold);padding-left:10px}
+.go{display:block;max-width:644px;margin:0 auto 30px;padding:14px;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:700;border-radius:8px}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="text">Loading...</main>
+<a class="go" href="./">തെയ്യം കലണ്ടർ / Theyyam Calendar ➡️</a>
+<script>
+const LANGS={'മലയാളം':'ml','English':'en','हिन्दी':'hi','தமிழ்':'ta','ಕನ್ನಡ':'kn'};
+const pages={};
+const inline=s=>s.replace(/\\(?=\W)/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+function parse(md){
+  let cur=null,list=false;
+  const end=()=>{if(list){pages[cur]+='</ul>';list=false}};
+  for(const raw of md.split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line)continue;
+    const h=line.match(/^#+\s*(.*)$/), li=line.match(/^[-*+]\s+(.*)$/);
+    const name=h&&h[1].replace(/\*/g,'').trim();
+    if(h&&LANGS[name]){end();cur=name;pages[cur]='';continue}
+    if(!cur)continue;
+    if(li){if(!list){pages[cur]+='<ul>';list=true}pages[cur]+='<li>'+inline(li[1])+'</li>';continue}
+    end();
+    pages[cur]+=h?'<h2>'+inline(h[1])+'</h2>':'<p>'+inline(line)+'</p>';
+  }
+  end();
+}
+function show(name){
+  document.getElementById('text').innerHTML=pages[name];
+  document.documentElement.lang=LANGS[name];
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===name);
+  try{localStorage.setItem('introLang',name)}catch(e){}
+}
+fetch('intro-text.md',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(md=>{
+  parse(md);
+  const names=Object.keys(pages);
+  if(!names.length)throw 0;
+  for(const n of names){
+    const b=document.createElement('button');
+    b.textContent=n;b.onclick=()=>show(n);
+    document.getElementById('nav').append(b);
+  }
+  let saved;try{saved=localStorage.getItem('introLang')}catch(e){}
+  show(pages[saved]!==undefined?saved:names[0]);
+}).catch(()=>{document.getElementById('text').textContent='വിവരങ്ങൾ ലഭ്യമാക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.'});
+</script>
+</body>
+</html>
