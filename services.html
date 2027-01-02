@@ -43,7 +43,7 @@ function draw(){
   head.className=has?"thumb":"";
   head.innerHTML=(has?`<img src="srv/${one[0]}.jpg" alt="">`:"")+`<h1>${one?one[1+i]:["മറ്റു സേവനങ്ങൾ","Other Services"][i]}</h1>`;
   cta.innerHTML=one?`<a class="adbtn" href="${waLink(one)}" target="_blank" rel="noopener">📢 ${["ഈ വിഭാഗത്തിൽ പരസ്യം ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക","Click here to advertise in this section"][i]}</a>`:"";
-  if(!one){m.innerHTML=SRV.map(x=>card(x,"","a")).join("");return}
+  if(!one){cta.innerHTML=`<p style="margin:10px 12px;line-height:1.7">${["തെയ്യം കാണാൻ വരുന്നവർക്കും കളിയാട്ടം നടത്തുന്നവർക്കും ആവശ്യമായ സേവനങ്ങൾ ഇവിടെ കാണാം. വേണ്ട വിഭാഗത്തിൽ ക്ലിക്ക് ചെയ്യൂ.","Find services for Theyyam visitors and Kaliyattam organisers here. Tap the category you need."][i]}</p><p style="margin:10px 12px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#444;font-size:.85em;line-height:1.6">${["പരസ്യങ്ങളിലെ സേവനങ്ങൾക്കും വിവരങ്ങൾക്കും അതത് പരസ്യദാതാക്കളാണ് ഉത്തരവാദികൾ; തെയ്യം കലണ്ടർ അല്ല.","Advertisers, not Theyyam Calendar, are responsible for the services and information in their advertisements."][i]}</p>`;m.innerHTML=SRV.map(x=>card(x,"","a")).join("");return}
   m.innerHTML=has?adList()+`<div class="foot"><img src="srv/${one[0]}.jpg" alt=""></div>`
     :card(one,"one","div")+`<div class="first">${["ആദ്യ പരസ്യം നിങ്ങളുടേതാകട്ടെ","Be the first to advertise here"][i]}</div>`;
 }
